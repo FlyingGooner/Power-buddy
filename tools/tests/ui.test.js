@@ -35,7 +35,7 @@ T.test('Dag: bakåt till igår och tidigare, rubriken tillbaka till idag', async
   q('[data-act="tday"][data-id="-1"]').click(); await T.wait(300);
   T.ok(/^Igår · /.test(q('.day-title').textContent), q('.day-title').textContent);
   q('[data-act="tday"][data-id="-1"]').click(); await T.wait(300);
-  T.ok(/↺/.test(q('.day-title').textContent) && !/Igår|Idag/.test(q('.day-title').textContent));
+  T.ok(!/Igår|Idag/.test(q('.day-title').textContent));
   await T.until(() => qa('.sc').length >= 23, 'den dagens priser');
   q('.day-title').click(); await T.wait(300);
   T.ok(/^Idag · /.test(q('.day-title').textContent));

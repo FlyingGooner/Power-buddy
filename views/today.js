@@ -74,8 +74,7 @@ function planCard(now, day = false) {   // day = en annan dag än idag: utgå fr
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
     ? el('p', { class: 'muted small plan-note', text: 'Olika tider: ingen gemensam start är billig för alla, eftersom programmen har olika längd och startfönster. Ändra under Inställningar → Program.' }) : null;
   // Gemensam tid: bara perioden och procenten (programmen står i Inställningar). Annars en rad per program.
-  if (common != null && r0) return el('section', { class: 'card plan', 'data-common': hhmm(common) }, head,
-    r0.prel ? el('p', { class: 'muted small plan-note', text: 'prel. – alla priser för natten är inte publicerade än (ca kl. 13).' }) : null,
+  if (common != null && r0) return el('section', { class: 'card plan', 'data-common': hhmm(common), ...(r0.prel ? { 'data-prel': '1' } : {}) }, head,
     noGain() ? el('p', { class: 'muted small plan-note', text: 'Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris.' }) : null);
   return el('section', { class: 'card plan' }, head,
     rows.length ? el('ul', { class: 'plan-list' }, rows) : el('p', { class: 'muted', text: 'Inga program än. Lägg till under Inställningar → Program.' }),
@@ -209,10 +208,10 @@ export function viewToday() {
   const name = off === 0 ? 'Idag' : off === 1 ? 'Imorgon' : off === -1 ? 'Igår' : null;
   const nav = el('div', { class: 'day-nav' },
     el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '-1', 'aria-label': 'Dagen före', text: '‹', disabled: k <= FIRST_DAY }),
-    el('button', { class: 'day-title', 'data-act': 'tday', 'data-id': '0', text: name ? `${name} · ${longDate(k)}${off ? ' ↺' : ''}` : `${longDate(k)} ↺` }),
+    el('button', { class: 'day-title', 'data-act': 'tday', 'data-id': '0', text: name ? `${name} · ${longDate(k)}` : longDate(k), title: off ? 'Tillbaka till idag' : '' }),
     el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Dagen efter', text: '›', disabled: off >= (has1 ? 1 : 0) }));
   const pc = planCard(vnow, other), tl3 = pc.querySelector('.tl3');
-  if (tl3) pc.prepend(el('div', { class: 'tl-top' }, el('span', { class: 'muted small', text: unit() }), el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] })));
+  if (tl3) pc.prepend(el('div', { class: 'tl-top' }, el('span', { class: 'muted small', text: unit(), title: pc.dataset.prel ? 'Preliminär – alla priser för natten är inte publicerade än (ca kl. 13)' : '' }, pc.dataset.prel ? el('span', { class: 'prel', text: ' prel.' }) : null), el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] })));
   const out = [nav, ...(tl3 || other ? [pc] : [nowLine(now), pc]), stripCard(now, k), source(), updated()];
   dayK = null;
   return out;

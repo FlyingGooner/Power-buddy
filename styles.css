@@ -541,3 +541,6 @@ main .now-card + .plan { margin-top: 10px; }
 .day-title { border: 0; background: none; color: var(--on-surface); font: inherit; font-size: 1.0625rem; font-weight: 500; min-height: 40px; cursor: pointer; }
 /* Svep över hela ytan ovanför menyn: webbläsaren tar bara lodrät scroll, vågräta drag går till appen (0.1.42) */
 html, body, main, header { touch-action: pan-y; }
+.day-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding: 0 4px; }
+.day-nav { min-height: 40px; }
+.tl-top .prel { margin-left: 6px; }
