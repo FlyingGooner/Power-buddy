@@ -30,10 +30,11 @@ export function saveText(p, r) {
   return d < 1 ? null : `${d} % billigare än nu${kr != null && kr >= 0.005 ? ` · ca ${kr.toFixed(2).replace('.', ',')} kr` : ''}`;
 }
 function planEl(p, r, common) {
-  const full = planText(p, r), why = `Tar ${DUR(p.minutes)} · kan startas ${p.from}–${p.to}`, sv = saveText(p, r);
-  const right = common && r && !r.nodata ? `klar ${hhmm(r.end)}` : full.startsWith(p.name) && r && !r.nodata ? full.slice(p.name.length).trim() : null;
+  const full = planText(p, r), ok = r && !r.nodata, sv = saveText(p, r);
+  // Rad: namn + "Tar 2 h" (+ besparing) till vänster; till höger när den går: "22:00–00:00" (gemensam tid) eller "fr. 22:00".
+  const right = ok ? (common ? `${r.now ? 'nu' : hhmm(r.start)}–${hhmm(r.end)}` : full.startsWith(p.name) ? full.slice(p.name.length).trim() : null) : null;
   return el('span', { class: 'plan-text' + (right ? '' : ' plan-wide') },
-    el('span', { class: 'pn' }, el('span', { text: right ? p.name : full }), el('span', { class: 'why', text: why }), sv ? el('span', { class: 'save', text: sv }) : null),
+    el('span', { class: 'pn' }, el('span', { text: right ? p.name : full }), el('span', { class: 'why', text: `Tar ${DUR(p.minutes)}` }), sv ? el('span', { class: 'save', text: sv }) : null),
     right ? el('span', { class: 'pt' + (common ? ' pt-end' : ''), text: right }) : null);
 }
 export const plan = (now = Date.now()) => planAll(S.st.programs, tl(), now, planOpt());

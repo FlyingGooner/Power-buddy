@@ -256,7 +256,7 @@ I18N.add({
   [/^imorgon fr\. (\d\d:\d\d)$/, 'tomorrow from $1'], [/^fr\. (\d\d:\d\d)$/, 'from $1'], [/^Nu (\d\d:\d\d)–(\d\d:\d\d)$/, 'Now $1–$2'],
   [/^(\d+) % billigare än nu( · ca (.+) kr)?$/, (g) => `${g[1]} % cheaper than now${g[3] ? ` · about ${g[3]} kr` : ''}`], [/^Tar (.+) · kan startas (\d\d:\d\d)–(\d\d:\d\d)$/, (g, tr) => `Takes ${tr(g[1])} · can start ${g[2]}–${g[3]}`], [/^Kronorna för (.+) är uppskattade \(typisk effekt\)\. Ange kW under Inställningar → Program för exakt belopp\.$/, (g, tr) => `The kronor for ${g[1].split(' och ').map((x) => tr(x)).join(' and ')} are estimates (typical power). Set kW under Settings → Programs for an exact amount.`],
   [/^(\d+) % billigare än att starta allt nu( · ca (.+) kr totalt)?$/, (g) => `${g[1]} % cheaper than starting everything now${g[3] ? ` · about ${g[3]} kr in total` : ''}`],
-  [/^klar (\d\d:\d\d)$/, 'done $1'], [/^(.+) · start (\d\d:\d\d)–(\d\d:\d\d)$/, (g, tr) => `${tr(g[1])} · start ${g[2]}–${g[3]}`], [/^Lägst (\d.*\D.*)$/, 'Lowest $1'], [/^Högst (\d.*\D.*)$/, 'Highest $1'],
+  [/^klar (\d\d:\d\d)$/, 'done $1'], [/^Tar (.+)$/, (g, tr) => `Takes ${tr(g[1])}`], [/^nu–(\d\d:\d\d)$/, 'now–$1'], [/^(.+) · start (\d\d:\d\d)–(\d\d:\d\d)$/, (g, tr) => `${tr(g[1])} · start ${g[2]}–${g[3]}`], [/^Lägst (\d.*\D.*)$/, 'Lowest $1'], [/^Högst (\d.*\D.*)$/, 'Highest $1'],
   [/^Lägst (\d\d:\d\d)$/, 'Lowest $1'], [/^Högst (\d\d:\d\d)$/, 'Highest $1'],
   [/^Billigaste timmen: (.+)$/, 'Cheapest hour: $1'], [/^Billigaste (\d) timmarna i följd: (.+)$/, 'Cheapest $1 hours in a row: $2'],
   [/^(SE\d) \((.+)\): medel (.+), lägst (.+), högst (.+)$/, (g, tr) => `${g[1]} (${tr(g[2])}): average ${g[3]}, lowest ${g[4]}, highest ${g[5]}`],
