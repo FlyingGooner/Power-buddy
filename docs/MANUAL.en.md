@@ -6,23 +6,20 @@ The first time you choose a language, your zone and how your electricity is bill
 Billing: nothing is preselected – choose what your bill or contract says (most people have Monthly average). If your bill says hourly price, choose Per hour – the plan then shows whole hours (Dishwasher from 23:00). With Monthly average or Fixed price the plan is still shown, but you save nothing by moving your usage.
 Open the app, read the plan at the top, close. That is all.
 
-## The plan
-At the top of Today there is one line per programme, e.g. Dishwasher from 22:45. It means: start the dishwasher at 22:45 or later – then it is cheap.
-Dishwasher now (in yellow) means now is already a good time.
-tomorrow means today's start window has passed, and the time is for tomorrow.
-prel. means preliminary: not all prices for the period are published yet. Tomorrow's prices come at about 13:00, and the time may change then.
-Tap a line for details: average price, how much cheaper it is than starting now, kronor (if you entered kW) and a curve.
+## Day
+The Day tab shows one day at a time – today first. Swipe left or tap › for tomorrow (once the prices are out, about 13:00), right or ‹ for earlier days. Tap the heading (↺) to go back to today.
+At the top is a timeline: Now (the price right now) → 🌙 when it gets cheap (the average price then, ▼ how much lower) → when the price rises again (▲ how much). Red = expensive, green = cheap. The time applies to everything that can wait: dishwasher, washing, shower, charging.
+For a day other than today the timeline starts with the day's most expensive hour before the evening.
+✅ Cheapest now means now is already a good time.
+prel. means preliminary: not all prices for the night are published yet. Tomorrow's prices arrive about 13:00.
+If the programmes can't start at the same time, one line per programme with its own time is shown instead.
+Below the timeline, Price per hour shows the whole day: the height is the price, the colour cheap (▼ green), average (● yellow) or expensive (▲ red) compared with the day's average. The price is shown at now, the cheapest and the most expensive hour. Hours that have passed are faded.
+Prices are excluding tax and fees, unless you chose With tax and mark-up under Settings → Price.
 
 ## How the time is chosen
 Every programme has a start window – when you can press start, e.g. Dishwasher 18:00–23:00. The app never suggests a time outside the window.
 For every quarter in the window the average price over the whole programme is calculated, even into the night. The cheapest start is B.
 The app shows the earliest start that is at most 10 % more expensive than B (at least 2 öre). So you do not have to wait an hour to save a few öre. Change the margin under Settings → Price.
-
-## Today and Tomorrow
-Below the plan is the price now, coloured cheap (▼ green), average (● yellow) or expensive (▲ red) compared with the day's average.
-The chart shows the day per quarter (or per hour). The dashed line is now. The light area is the cheapest hours in a row – choose how many (1–6) in the box below.
-Tap a bar to see time and price. Back closes it.
-Tomorrow is grey and shows Comes at about 13:00 until the prices are there.
 
 ## All zones
 The Zones tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured cheap/average/expensive against the zone's own average. Your zone has a frame.

@@ -6,23 +6,20 @@ Första gången väljer du språk, elområde och hur din el debiteras. Skriv dit
 Debitering: inget är förvalt – välj det som står på elräkningen eller i avtalet (de flesta har Månadssnitt). Står det timpris på elräkningen, välj Per timme – då visar planen hela timmar (Disk fr. 23:00). Med Månadssnitt eller Fast pris visas planen ändå, men du sparar inget på att flytta förbrukningen.
 Öppna appen, läs planen överst, stäng. Mer behövs inte.
 
-## Planen
-Överst på Idag står en rad per program, t.ex. Disk fr. 22:45. Det betyder: starta disken klockan 22:45 eller senare – då är det billigt.
-Står det Disk nu (i gult) är det bra redan nu.
-Står det imorgon har dagens startfönster passerat, och tiden gäller imorgon.
-prel. betyder preliminär: alla priser för perioden är inte publicerade än. Morgondagens priser kommer ca kl. 13, och då kan tiden ändras.
-Tryck på en rad för detaljer: snittpris, hur mycket billigare det är än att starta nu, kronor (om du angett kW) och en kurva.
+## Dag
+Fliken Dag visar en dag i taget – först idag. Svep åt vänster eller tryck › för imorgon (när priserna finns, ca kl. 13), åt höger eller ‹ för tidigare dagar. Tryck på rubriken (↺) för att komma tillbaka till idag.
+Överst är en tidslinje: Nu (priset just nu) → 🌙 när det blir billigt (snittpriset då, ▼ hur mycket lägre) → när priset stiger igen (▲ hur mycket). Rött = dyrt, grönt = billigt. Tiden gäller för allt du kan vänta med: disk, tvätt, dusch, laddning.
+För en annan dag än idag börjar tidslinjen med dagens dyraste timme före kvällen.
+Står det ✅ Billigast nu är det bra redan nu.
+prel. betyder preliminär: alla priser för natten är inte publicerade än. Morgondagens priser kommer ca kl. 13.
+Om programmen inte kan starta samtidigt visas en rad per program med egen tid i stället.
+Under tidslinjen visar Pris per timme hela dygnet: höjden är priset, färgen billigt (▼ grönt), medel (● gult) eller dyrt (▲ rött) jämfört med dygnets snitt. Priset står vid nu, billigaste och dyraste timmen. Timmar som passerat är tonade.
+Priserna är utan skatt och avgifter, om du inte valt Med skatt och påslag under Inställningar → Pris.
 
 ## Så väljs tiden
 Varje program har ett startfönster – när du kan trycka på start, t.ex. Disk 18:00–23:00. Appen föreslår aldrig en tid utanför fönstret.
 För varje kvart i fönstret räknas snittpriset över hela programmets längd, även in i natten. Den billigaste starten är B.
 Appen visar den tidigaste start som är högst 10 % dyrare än B (minst 2 öre). Då slipper du vänta en timme för att spara några öre. Marginalen ändrar du under Inställningar → Pris.
-
-## Idag och Imorgon
-Under planen står priset nu, färgat billigt (▼ grönt), medel (● gult) eller dyrt (▲ rött) jämfört med dygnets medel.
-Diagrammet visar dygnet per kvart (eller per timme). Den streckade linjen är nu. Det ljusa fältet är de billigaste timmarna i följd – välj hur många (1–6) i rutan under.
-Tryck på en stapel för att se tid och pris. Bakåt stänger.
-Imorgon är grå och visar Kommer ca kl. 13 tills priserna finns.
 
 ## Alla zoner
 Fliken Zoner visar alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat billigt/medel/dyrt mot zonens eget snitt. Ditt område har en ram.
