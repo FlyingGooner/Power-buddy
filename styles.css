@@ -546,7 +546,8 @@ html, body, main, header { touch-action: pan-y; }
 .tl-top .prel { margin-left: 6px; }
 
 /* Billigast nu (2026-11-28): Nu → billigt X h → när priset stiger. */
-.tl-cheap::before { background: linear-gradient(90deg, var(--low), var(--low) 75%, var(--high)); opacity: .8; height: 4px; }
+.tl3::before { height: 4px; opacity: .8; }
+.tl-cheap::before { background: linear-gradient(90deg, var(--low), var(--low) 75%, var(--high)); }
 .tl-cheap.tl3-open::before { background: var(--low); }
 .tl-now .tl-dot { width: 20px; height: 20px; margin-top: -2px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--low) 30%, transparent); }
 .tl-mid { display: grid; justify-items: center; align-content: start; padding-top: 24px; }

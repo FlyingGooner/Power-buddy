@@ -194,8 +194,8 @@ function timeline3(pNow, start, avg, end, t, icon, tomorrow, nowLbl = 'Nu', chea
   }
   return [el('ol', { class: 'tl3' + (end ? '' : ' tl3-open'), 'aria-label': 'Priset framåt, öre/kWh' },
     step('tl-high', nowLbl, pNow, null),
-    step('tl-low', `${icon} ${tomorrow ? 'imorgon ' : ''}${hhmm(start)}`, avg, `▼ ${Math.abs(d1)} %`),
-    end ? step('tl-high', `${new Date(end).getHours() >= 6 && new Date(end).getHours() < 18 ? '☀️' : '🌙'} ${hhmm(end)}`, pEnd, d2 != null && d2 > 0 ? `▲ ${d2} %` : null)
+    step('tl-low tl-now', `${icon} ${tomorrow ? 'imorgon ' : ''}${hhmm(start)}`, avg, `▼ ${Math.abs(d1)} %`),
+    end ? step('tl-high', `${new Date(end).getHours() >= 6 && new Date(end).getHours() < 18 ? '☀️' : '🌙'} ${hhmm(end)}`, pEnd, d2 != null && d2 > 0 ? `▲ ${d2} %` : '▲ stiger')
       : step('tl-low tl-open', `till minst ${hhmm(t[t.length - 1].t + 15 * 60000)}`, null, 'priser saknas efter'))];
 }
 // Pris i kr (två decimaler, komma) eller öre (heltal). p i hundradels öre.
