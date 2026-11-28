@@ -29,8 +29,14 @@ export function saveText(p, r) {
   const d = Math.round((1 - r.avg / r.nowAvg) * 100), kr = savingKr({ ...p, kw: kwOf(p) }, r);
   return d < 1 ? null : `${d} % billigare än nu${kr != null && kr >= 0.005 ? ` · ca ${kr.toFixed(2).replace('.', ',')} kr` : ''}`;
 }
+// Timer på maskinen: tid från nu till start, avrundad till närmaste kvart ("2 h", "1 h 45 min"). null = starta nu.
+export function timerText(r, now = Date.now()) {
+  if (!r || r.nodata || r.now) return null;
+  const m = Math.round((r.start - now) / 900000) * 15;
+  return m > 0 ? DUR(m) : null;
+}
 function planEl(p, r, common) {
-  const full = planText(p, r), ok = r && !r.nodata, sv = saveText(p, r);
+  const full = planText(p, r), ok = r && !r.nodata, tm = !common && timerText(r), sv0 = saveText(p, r), sv = tm ? `Timer ${tm}${sv0 ? ' · ' + sv0 : ''}` : sv0;
   // Rad: namn + "Tar 2 h" (+ besparing) till vänster; till höger när den går: "22:00–00:00" (gemensam tid) eller "fr. 22:00".
   const right = ok ? (common ? `${r.now ? 'nu' : hhmm(r.start)}–${hhmm(r.end)}` : full.startsWith(p.name) ? full.slice(p.name.length).trim() : null) : null;
   return el('span', { class: 'plan-text' + (right ? '' : ' plan-wide') },
@@ -56,6 +62,7 @@ function planCard(now) {
     ? el('div', { class: 'plan-head' },
         el('div', { class: 'ph-row' }, el('span', { class: 'card-h', text: r0.now ? 'Bäst att starta allt' : `Bäst att starta allt${r0.tomorrow ? ' imorgon' : ''}` }),
           el('span', { class: 'plan-all', text: r0.now ? 'nu' : `fr. ${hhmm(common)}` })),
+        !r0.now && timerText(r0) ? el('p', { class: 'plan-timer', text: `Sätt timern på ${timerText(r0)}` }) : null,
         !r0.now && tot >= 1 ? el('p', { class: 'plan-save', text: `${tot} % billigare än att starta allt nu${krOk && kr >= 0.005 ? ` · ca ${kr.toFixed(2).replace('.', ',')} kr totalt` : ''}` }) : null)
     : el('h2', { class: 'card-h', text: 'Bästa start' });
   const anySave = st.programs.some((p, i) => saveText(p, results[i]));

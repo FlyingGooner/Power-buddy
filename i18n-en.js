@@ -267,6 +267,7 @@ I18N.add({
   [/^ billigare( · ca (.+) kr)?$/, (g) => ` cheaper${g[2] ? ` · about ${g[2]} kr` : ''}`], [/^än att starta när startfönstret öppnar, (\d+) körningar den här månaden \((.+)\)\.$/, (g, tr) => `than starting when the start window opens, ${g[1]} runs this month (${tr(g[2])}).`],
   [/^Med appen senaste (\d+) dagarna$/, 'With the app, last $1 days'], [/^(?:ca (.+) kr · )?(\d+) körningar, planens tid mot att starta när startfönstret öppnar$/, (g) => `${g[1] ? `about ${g[1]} kr · ` : ''}${g[2]} runs, the plan's time vs starting when the start window opens`],
   [/^(.+) · tar (.+)$/, (g, tr) => `${tr(g[1])} · takes ${tr(g[2])}`],
+  [/^Sätt timern på (.+)$/, (g, tr) => `Set the timer to ${tr(g[1])}`], [/^Timer (\d[^·]*?)( · (.+))?$/, (g, tr) => `Timer ${tr(g[1])}${g[3] ? ' · ' + tr(g[3]) : ''}`],
   [/^klar (\d\d:\d\d)$/, 'done $1'], [/^Tar (.+)$/, (g, tr) => `Takes ${tr(g[1])}`], [/^nu–(\d\d:\d\d)$/, 'now–$1'], [/^(.+) · start (\d\d:\d\d)–(\d\d:\d\d)$/, (g, tr) => `${tr(g[1])} · start ${g[2]}–${g[3]}`], [/^Lägst (\d.*\D.*)$/, 'Lowest $1'], [/^Högst (\d.*\D.*)$/, 'Highest $1'],
   [/^Lägst (\d\d:\d\d)$/, 'Lowest $1'], [/^Högst (\d\d:\d\d)$/, 'Highest $1'],
   [/^Billigaste timmen: (.+)$/, 'Cheapest hour: $1'], [/^Billigaste (\d) timmarna i följd: (.+)$/, 'Cheapest $1 hours in a row: $2'],

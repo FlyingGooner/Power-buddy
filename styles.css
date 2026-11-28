@@ -466,3 +466,5 @@ main .now-card + .plan { margin-top: 10px; }
 .hist-card { padding: 12px 16px; } main .plan + .hist-card { margin-top: 10px; }
 .hist-lbl { margin: 0; font-size: .8125rem; color: var(--on-surface-variant); }
 .hist-big { margin: 2px 0; color: var(--low); font-weight: 600; } .hist-big b { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.plan-timer { margin: 6px 0 0 10px; font-size: 1.25rem; font-weight: 600; }
+.plan-timer::before { content: '⏲ '; }
