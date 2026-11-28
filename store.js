@@ -154,13 +154,27 @@ export function goodStart(prog, tl, now, opt = {}) {
     const rows = cands.map((t) => ({ t, a: avgAt(t) })).filter((r) => r.a);
     if (!rows.length) { firstMissing ??= cands[0]; if (d > today) break; continue; }
     const best = Math.min(...rows.map((r) => r.a.avg)), thr = best + Math.max(Math.abs(best) * margin / 100, floor);
-    const pick = rows.find((r) => r.a.avg <= thr + 1e-9);
+    const pick = rows.find((r) => r.a.avg <= thr + 1e-9 && (opt.at == null || r.t === opt.at));
+    if (!pick) return null;   // bara med opt.at: den tiden duger inte för programmet
     const na = avgAt(nowQ);
     return { start: pick.t, end: pick.t + n * Q, avg: Math.round(pick.a.avg), best: Math.round(best), now: pick.t === nowQ,
       tomorrow: dateKey(new Date(pick.t)) > today, prel: rows.length < cands.length || rows.some((r) => r.a.k < n),
       nowAvg: na && na.k === n ? Math.round(na.avg) : null };
   }
   return firstMissing != null ? { nodata: true, start: firstMissing, tomorrow: dateKey(new Date(firstMissing)) > today } : null;
+}
+// Hela planen. Kan alla program (med priser) starta vid samma tid och ändå ligga inom marginalen, används den
+// tidigaste sådana tiden för alla (common). Annars får varje program sin egen tid.
+export function planAll(progs, tl, now, opt = {}) {
+  const rs = progs.map((p) => goodStart(p, tl, now, opt)), real = (r) => r && !r.nodata;
+  const starts = [...new Set(rs.filter(real).map((r) => r.start))].sort((a, b) => a - b);
+  if (rs.filter(real).length >= 2 && starts.length > 1) {
+    for (const T of starts) {
+      const at = progs.map((p, i) => (real(rs[i]) ? goodStart(p, tl, now, { ...opt, at: T }) : rs[i]));
+      if (at.every((r, i) => !real(rs[i]) || r)) return { results: at, common: T };
+    }
+  }
+  return { results: rs, common: rs.filter(real).length >= 2 && starts.length === 1 ? starts[0] : null };
 }
 // Besparing i kronor om programmet startas vid start i stället för nu: (nu − snitt) × kW × timmar.
 export const savingKr = (prog, r) => (prog.kw && r && r.nowAvg != null ? ((r.nowAvg - r.avg) / 10000) * prog.kw * (prog.minutes / 60) : null);

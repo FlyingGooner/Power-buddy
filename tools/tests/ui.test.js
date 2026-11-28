@@ -10,7 +10,7 @@ const back = async () => { history.back(); await T.real(200); };
 T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async () => {
   await T.until(() => qa('.chart .bar').length === 96, 'priserna hämtade');
   T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
-  const rows = qa('.plan-text').map((x) => x.textContent);
+  const rows = qa('[data-plan]').map((x) => x.dataset.plan);
   T.eq(rows.length, 3);
   T.ok(rows.every((r) => /^(Disk|Tvätt|Ladda bil) (nu|(imorgon )?fr\. \d\d:(00|15|30|45))$/.test(r)), rows.join(' | '));
   T.ok(q('.now-p') && /öre\/kWh/.test(q('.now-line-txt').textContent));
@@ -62,7 +62,7 @@ T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spa
   change(q('select[data-act="billing"]'), 'hour'); await T.wait();
   T.eq(stored().billing, 'hour');
   await tab('today');
-  T.ok(qa('.plan-text').every((x) => /(nu|:00)$/.test(x.textContent)), qa('.plan-text').map((x) => x.textContent).join(' | '));
+  T.ok(qa('[data-plan]').every((x) => /(nu|:00)$/.test(x.dataset.plan)), qa('[data-plan]').map((x) => x.dataset.plan).join(' | '));
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
   change(q('select[data-act="billing"]'), 'fixed'); await T.wait();
   await tab('today');

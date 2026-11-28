@@ -1,6 +1,6 @@
 // Vy: Idag (dashboard) – Planen överst (en rad per program), priset nu och dygnets diagram i mitt område, alla zoner (2×2-rutor + linjediagram).
 // Lager: dagsvy (från Vecka/Månad), en stapel, ett program i planen och en zons dygn (S.zone). Rendering: el()/svg(), aldrig HTML.
-import { addDays, goodStart, savingKr, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
+import { addDays, planAll, savingKr, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
 import { S, el, today, longDate, ore, timeline } from '../ui.js';
 import { dayChart, zonesChart } from './chart.js';
 
@@ -22,22 +22,33 @@ export function planText(p, r) {
   if (r.now) return `${p.name} nu`;
   return `${p.name} ${r.tomorrow ? 'imorgon ' : ''}fr. ${hhmm(r.start)}`;
 }
-// Raden ritad i två delar: namnet till vänster, tiden stor till höger (textContent = planText).
-function planEl(p, r) {
-  const full = planText(p, r), rest = full.slice(p.name.length);
-  if (!r || r.nodata || !full.startsWith(p.name)) return el('span', { class: 'plan-text plan-wide', text: full });
-  return el('span', { class: 'plan-text' }, el('span', { class: 'pn', text: p.name }), ' ', el('span', { class: 'pt', text: rest.trim() }));
+// Raden: namnet till vänster, tiden stor till höger; under namnet varför (längd och startfönster). data-plan = planText.
+function planEl(p, r, common) {
+  const full = planText(p, r), why = `${DUR(p.minutes)} · start ${p.from}–${p.to}`;
+  const right = common && r && !r.nodata ? `klar ${hhmm(r.end)}` : full.startsWith(p.name) && r && !r.nodata ? full.slice(p.name.length).trim() : null;
+  return el('span', { class: 'plan-text' + (right ? '' : ' plan-wide') },
+    el('span', { class: 'pn' }, el('span', { text: right ? p.name : full }), el('span', { class: 'why', text: why })),
+    right ? el('span', { class: 'pt' + (common ? ' pt-end' : ''), text: right }) : null);
 }
+export const plan = (now = Date.now()) => planAll(S.st.programs, tl(), now, planOpt());
 function planCard(now) {
-  const st = S.st, t = tl();
-  const rows = st.programs.map((p) => {
-    const r = goodStart(p, t, now, { margin: st.margin, hour: st.billing === 'hour' });
-    return el('li', {}, el('button', { class: 'plan-row' + (r?.now ? ' now' : ''), 'data-act': 'prog', 'data-id': p.id },
-      planEl(p, r),
+  const st = S.st, { results, common } = plan(now);
+  const rows = st.programs.map((p, i) => {
+    const r = results[i];
+    return el('li', {}, el('button', { class: 'plan-row' + (r?.now ? ' now' : ''), 'data-act': 'prog', 'data-id': p.id, 'data-plan': planText(p, r) },
+      planEl(p, r, common != null),
       r?.prel ? el('span', { class: 'prel', text: 'prel.', title: 'Preliminär – alla priser för perioden är inte publicerade än' }) : null));
   });
-  return el('section', { class: 'card plan' }, el('h2', { class: 'card-h', text: 'Bästa start' }),
+  const r0 = results.find((r) => r && !r.nodata && r.start === common);
+  const head = common != null && r0
+    ? el('div', { class: 'plan-head' }, el('span', { class: 'card-h', text: r0.now ? 'Bäst att starta allt' : `Bäst att starta allt${r0.tomorrow ? ' imorgon' : ''}` }),
+        el('span', { class: 'plan-all', text: r0.now ? 'nu' : `fr. ${hhmm(common)}` }))
+    : el('h2', { class: 'card-h', text: 'Bästa start' });
+  const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
+    ? el('p', { class: 'muted small plan-note', text: 'Olika tider: ingen gemensam start är billig för alla, eftersom programmen har olika längd och startfönster. Ändra under Inställningar → Program.' }) : null;
+  return el('section', { class: 'card plan' }, head,
     rows.length ? el('ul', { class: 'plan-list' }, rows) : el('p', { class: 'muted', text: 'Inga program än. Lägg till under Inställningar → Program.' }),
+    note,
     noGain() ? el('p', { class: 'muted small plan-note', text: 'Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris.' }) : null);
 }
 // Månadssnitt eller fast pris: att flytta förbrukningen sparar inget (planen visas ändå).
@@ -160,7 +171,7 @@ export function viewBar() {
 export function viewProg() {
   const p = S.st.programs.find((x) => x.id === S.prog);
   if (!p) return [head('Program', 'progclose')];
-  const now = Date.now(), t = tl(), r = goodStart(p, t, now, { margin: S.st.margin });
+  const now = Date.now(), t = tl(), r = plan(now).results[S.st.programs.indexOf(p)];
   const rows = [];
   if (r && !r.nodata) {
     rows.push(el('p', { class: 'plan-big', text: planText(p, r) }));
