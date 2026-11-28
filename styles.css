@@ -531,3 +531,10 @@ main .now-card + .plan { margin-top: 10px; }
 .strip-nav .icon.sm { width: 36px; height: 36px; background: var(--surface-container-high); font-size: 1.125rem; }
 .strip-nav .icon.sm:disabled { visibility: hidden; }
 .sc.past .sc-bar { opacity: .35; }
+/* Dag: svepbar mellan idag och imorgon (0.1.40) */
+.day-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+.day-title { margin: 0; flex: 1; text-align: center; font-size: 1.0625rem; font-weight: 500; }
+.day-title::first-letter { text-transform: uppercase; }
+.day-nav .icon.sm { width: 40px; height: 40px; background: var(--surface-container-high); font-size: 1.25rem; }
+.day-nav .icon.sm:disabled { visibility: hidden; }
+.tl-open .tl-chg { background: none; color: var(--on-surface-variant); font-weight: 400; font-size: .8125rem; padding: 0; }

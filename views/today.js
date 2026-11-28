@@ -1,6 +1,6 @@
 // Vy: Idag (dashboard) – Planen överst (en rad per program), priset nu och dygnets diagram i mitt område, alla zoner (2×2-rutor + linjediagram).
 // Lager: dagsvy (från Vecka/Månad), en stapel, ett program i planen och en zons dygn (S.zone). Rendering: el()/svg(), aldrig HTML.
-import { addDays, planAll, cheapUntil, savingKr, kwOf, backtest, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
+import { addDays, wallTime, planAll, cheapUntil, savingKr, kwOf, backtest, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
 import { S, el, today, longDate, ore, timeline } from '../ui.js';
 import { dayChart, zonesChart } from './chart.js';
 
@@ -43,7 +43,7 @@ function planEl(p, r, common) {
     right ? el('span', { class: 'pt pt-end', text: right }) : null);
 }
 export const plan = (now = Date.now()) => planAll(S.st.programs, tl(), now, planOpt());
-function planCard(now) {
+function planCard(now, day = false) {   // day = en annan dag än idag: utgå från dagens dyraste timme före den billiga perioden
   const st = S.st, { results, common } = plan(now);
   const rows = st.programs.map((p, i) => {
     const r = results[i];
@@ -56,17 +56,18 @@ function planCard(now) {
   let head = el('h2', { class: 'card-h', text: 'Bästa start' });
   if (common != null && r0) {
     const t = tl(), e = cheapUntil(t, common), end = e || null;   // när priset stiger igen (inom ett dygn); null = billigt så långt priserna räcker
-    const inP = t.filter((x) => x.t >= common && x.t < (end || common + 8 * 3600000)), cur = t.find((x) => now >= x.t && now < x.t + 15 * 60000);
+    const inP = t.filter((x) => x.t >= common && x.t < (end || common + 8 * 3600000)), cur0 = t.find((x) => now >= x.t && now < x.t + 15 * 60000);
+    const cur = day ? peakBefore(t, now, common) : cur0;
     const avg = inP.length ? inP.reduce((a, x) => a + x.p, 0) / inP.length : null;
     const up = !r0.now && avg != null && avg > 0 && cur && cur.p > avg ? Math.round((cur.p / avg - 1) * 100) : 0;   // så mycket dyrare nu än i perioden
     const a = r0.now ? 'Nu' : hhmm(common);
     const h = new Date(common).getHours(), icon = h >= 18 || h < 6 ? '🌙' : '☀️', down = up >= 1 ? Math.round((1 - avg / cur.p) * 100) : 0;
     const kr = false;   // alltid öre/kWh (beslut 2026-11-28)
-    const when = `${icon} ${r0.tomorrow ? 'imorgon ' : ''}fr. ${a}`;
+    const when = `${icon} ${r0.tomorrow && !day ? 'imorgon ' : ''}fr. ${a}`;
     head = el('div', { class: 'plan-head' },
       r0.now || up < 1
         ? el('p', { class: 'plan-all', text: r0.now ? `✅ Billigast nu${end ? ` till ${hhmm(end)}` : ''}` : `✅ Billigast ${when.slice(icon.length + 1)}` })
-        : timeline3(cur.p, common, avg, end, t, icon, r0.tomorrow),
+        : timeline3(cur.p, common, avg, end, t, icon, r0.tomorrow && !day, day ? `☀️ ${hhmm(cur.t)}` : 'Nu'),
       null);
   }
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
@@ -163,8 +164,15 @@ function historyCard() {
     el('p', { class: 'muted small', text: `${r.n} körningar, planens tid mot att starta när startfönstret öppnar` }),
     noGain() ? el('p', { class: 'muted small', text: 'Gäller med kvarts- eller timpris – inte med ditt nuvarande avtal.' }) : null);
 }
+// Dyraste timmen mellan t0 och start (för en annan dag än idag: dagens topp som jämförelse).
+function peakBefore(t, t0, start) {
+  const H = 3600000, by = new Map();
+  for (const x of t) if (x.t >= t0 && x.t < start) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); }
+  let best = null; for (const [h, [s2, n]] of by) if (!best || s2 / n > best.p) best = { t: h, p: s2 / n };
+  return best;
+}
 // Tidslinje i ett vågrätt kort: Nu (pris) → start (pris, ▼ %) → när det stiger (pris, ▲ %) eller 🌙 hela natten.
-function timeline3(pNow, start, avg, end, t, icon, tomorrow) {
+function timeline3(pNow, start, avg, end, t, icon, tomorrow, nowLbl = 'Nu') {
   const hourAvg = (t0) => { const a = t.filter((x) => x.t >= t0 && x.t < t0 + 3600000); return a.length ? a.reduce((s, x) => s + x.p, 0) / a.length : null; };
   const pct = (a, b) => Math.round((b / a - 1) * 100);
   const pEnd = end ? hourAvg(end) : null;
@@ -174,7 +182,7 @@ function timeline3(pNow, start, avg, end, t, icon, tomorrow) {
     chg ? el('span', { class: 'tl-chg', text: chg }) : null);
   const d1 = pct(pNow, avg), d2 = pEnd != null ? pct(avg, pEnd) : null;
   return [el('ol', { class: 'tl3' + (end ? '' : ' tl3-open'), 'aria-label': 'Priset framåt, öre/kWh' },
-    step('tl-high', 'Nu', pNow, null),
+    step('tl-high', nowLbl, pNow, null),
     step('tl-low', `${icon} ${tomorrow ? 'imorgon ' : ''}${hhmm(start)}`, avg, `▼ ${Math.abs(d1)} %`),
     end ? step('tl-high', `${new Date(end).getHours() >= 6 && new Date(end).getHours() < 18 ? '☀️' : '🌙'} ${hhmm(end)}`, pEnd, d2 != null && d2 > 0 ? `▲ ${d2} %` : null)
       : step('tl-low tl-open', `till minst ${hhmm(t[t.length - 1].t + 15 * 60000)}`, null, 'priser saknas efter'))];
@@ -192,30 +200,24 @@ function updated() {
 }
 
 export function viewToday() {
-  const now = Date.now();
-  return [
-    el('h1', { class: 'sr-only', text: 'Idag' }),
-    ...(() => { const pc = planCard(now), tl3 = pc.querySelector('.tl3');   // tidslinjen visar redan priset nu → ingen egen ruta
-      if (!tl3) return [nowLine(now), pc];
-      pc.prepend(el('div', { class: 'tl-top' }, el('span', { class: 'muted small', text: unit() }), el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] })));
-      return [pc]; })(),
-    stripCard(now),
-    source(),
-    updated(),
-  ];
+  const now = Date.now(), k0 = today(), k1 = addDays(k0, 1), has1 = daySlots(k1).length > 0, tm = S.which === 'tomorrow' && has1, k = tm ? k1 : k0;
+  const vnow = tm ? wallTime(k1, '06:00') : now;   // imorgon: planen räknas från morgonen
+  const nav = el('div', { class: 'day-nav' },
+    el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '0', 'aria-label': 'Idag', text: '‹', disabled: !tm }),
+    el('h1', { class: 'day-title', text: `${tm ? 'Imorgon' : 'Idag'} · ${longDate(k)}` }),
+    el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Imorgon', text: '›', disabled: tm || !has1 }));
+  const pc = planCard(vnow, tm), tl3 = pc.querySelector('.tl3');
+  if (tl3) pc.prepend(el('div', { class: 'tl-top' }, el('span', { class: 'muted small', text: unit() }), el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] })));
+  return [nav, ...(tl3 || tm ? [pc] : [nowLine(now), pc]), stripCard(now, k), source(), updated()];
 }
 
-// Kommande 24 timmar som en färgad remsa (en ruta per timme, grön/gul/röd mot snittet för de 24 timmarna) + en rad om imorgon.
-function stripCard(now) {
+function stripCard(now, k) {
   // Ett dygn i taget (idag eller imorgon, ‹ › och svep). En stapel per timme, höjd efter pris, färg mot dygnets snitt.
-  const H = 3600000, k0 = today(), k1 = addDays(k0, 1), has1 = daySlots(k1).length > 0, k = S.which === 'tomorrow' && has1 ? k1 : k0, sl = daySlots(k);
+  const H = 3600000, k0 = today(), sl = daySlots(k);
   const by = new Map();
   for (const x of sl) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); }
   const hours = [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n }));
-  const nav = el('div', { class: 'strip-nav' },
-    el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '0', 'aria-label': 'Idag', text: '‹', disabled: k === k0 }),
-    el('span', { class: 'strip-h', text: `${k === k0 ? 'Idag' : 'Imorgon'} · ${longDate(k)}` }),
-    el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Imorgon', text: '›', disabled: k === k1 || !has1 }));
+  const nav = el('p', { class: 'strip-h', text: 'Pris per timme' });
   if (hours.length < 2) return el('section', { class: 'card strip-card swipe' }, nav, el('p', { class: 'muted', text: 'Inga priser för den här dagen' }));
   const mean = hours.reduce((s, x) => s + x.p, 0) / hours.length, nowH = Math.floor(now / H) * H;
   const lo = Math.min(...hours.map((x) => x.p)), hi = Math.max(...hours.map((x) => x.p)), iLo = hours.findIndex((x) => x.p === lo), iHi = hours.findIndex((x) => x.p === hi), iNow = hours.findIndex((x) => x.t === nowH);
