@@ -32,10 +32,10 @@ export function saveText(p, r) {
 function planEl(p, r, common) {
   const full = planText(p, r), ok = r && !r.nodata, sv = saveText(p, r);
   // Rad: namn + "Tar 2 h" (+ besparing) till vänster; till höger när den går: "22:00–00:00" (gemensam tid) eller "fr. 22:00".
-  const right = ok ? (common ? `${r.now ? 'nu' : hhmm(r.start)}–${hhmm(r.end)}` : full.startsWith(p.name) ? full.slice(p.name.length).trim() : null) : null;
+  const right = ok && full.startsWith(p.name) ? full.slice(p.name.length).trim() : null;   // "fr. 22:00" / "nu" – ingen sluttid
   return el('span', { class: 'plan-text' + (right ? '' : ' plan-wide') },
     el('span', { class: 'pn' }, el('span', { text: right ? p.name : full }), el('span', { class: 'why', text: p.note ? `${p.note} · tar ${DUR(p.minutes)}` : `Tar ${DUR(p.minutes)}` }), sv ? el('span', { class: 'save', text: sv }) : null),
-    right ? el('span', { class: 'pt' + (common ? ' pt-end' : ''), text: right }) : null);
+    right ? el('span', { class: 'pt pt-end', text: right }) : null);
 }
 export const plan = (now = Date.now()) => planAll(S.st.programs, tl(), now, planOpt());
 function planCard(now) {
@@ -55,7 +55,8 @@ function planCard(now) {
   const head = common != null && r0
     ? el('div', { class: 'plan-head' },
         el('div', { class: 'ph-row' }, el('span', { class: 'card-h', text: `Billigast att använda el${r0.tomorrow ? ' imorgon' : ''}` }),
-          el('span', { class: 'plan-all', text: (() => { const e = cheapUntil(tl(), common), a = r0.now ? 'nu' : hhmm(common); return e && e - common <= 12 * 3600000 ? `${a}–${hhmm(e)}` : `${r0.now ? 'nu' : 'fr. ' + a} · hela natten`; })() })),
+          el('span', { class: 'plan-all', text: r0.now ? 'nu' : `fr. ${hhmm(common)}` })),
+        (() => { const e = cheapUntil(tl(), common); return el('p', { class: 'plan-until', text: e && e - common <= 12 * 3600000 ? `Låt det vara klart före ${hhmm(e)} – då stiger priset` : 'Billigt hela natten' }); })(),
         !r0.now && tot >= 1 ? el('p', { class: 'plan-save', text: `${tot} % billigare än att starta allt nu${krOk && kr >= 0.005 ? ` · ca ${kr.toFixed(2).replace('.', ',')} kr totalt` : ''}` }) : null)
     : el('h2', { class: 'card-h', text: 'Bästa start' });
   const anySave = st.programs.some((p, i) => saveText(p, results[i]));

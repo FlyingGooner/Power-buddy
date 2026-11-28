@@ -469,3 +469,4 @@ main .now-card + .plan { margin-top: 10px; }
 .plan-timer { margin: 6px 0 0 10px; font-size: 1.25rem; font-weight: 600; }
 .plan-head .plan-all { font-size: 1.5rem; }
 .plan-head .ph-row { flex-direction: column; align-items: flex-start; gap: 0; } .plan-head .ph-row .card-h { margin-top: 2px; font-size: .875rem; color: var(--on-surface-variant); } .plan-head .plan-all { margin-left: 10px; font-size: 1.75rem; }
+.plan-until { margin: 0 0 2px 10px; font-size: .9375rem; color: var(--on-surface-variant); }
