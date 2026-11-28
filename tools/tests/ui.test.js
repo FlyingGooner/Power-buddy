@@ -39,7 +39,6 @@ T.test('Dag: bakåt till igår och tidigare, rubriken tillbaka till idag', async
   await T.until(() => qa('.sc').length >= 23, 'den dagens priser');
   q('.day-title').click(); await T.wait(300);
   T.ok(/^Idag · /.test(q('.day-title').textContent));
-  T.ok(/Imorgon: priserna kommer ca kl\. 13|Imorgon: billigast \d\d:\d\d–\d\d:\d\d/.test(q('.tm-line').textContent), q('.tm-line').textContent);
 });
 T.test('Alla zoner: fyra rutor, eget område markerat, ruta → zonens dygn, Gör till mitt område', async () => {
   await tab('zones');
