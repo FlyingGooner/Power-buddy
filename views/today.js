@@ -61,9 +61,8 @@ function planCard(now) {
     const d = !r0.now && avg != null && cur && cur.p > 0 && avg < cur.p ? Math.round((1 - avg / cur.p) * 100) : 0;
     const a = r0.now ? 'Nu' : hhmm(common);
     head = el('div', { class: 'plan-head' },
-      el('span', { class: 'card-h', text: `Billigast att använda el${r0.tomorrow ? ' imorgon' : ''}` }),
-      el('p', { class: 'plan-all', text: end ? `${a}–${hhmm(end)}` : r0.now ? 'Nu' : `Från ${a}` }),
-      d >= 1 ? el('p', { class: 'plan-save', text: `Elen är ${d} % billigare än nu${end ? '' : ' – hela natten'}` }) : null,
+      el('p', { class: 'plan-all', text: r0.now ? `Nu är elen som billigast${end ? ` till ${hhmm(end)}` : ''}` : end ? `${r0.tomorrow ? 'Imorgon ' : ''}${a}–${hhmm(end)} är elen som billigast` : `${r0.tomorrow ? 'Imorgon fr.' : 'Från'} ${a} är elen som billigast` }),
+      d >= 1 ? el('p', { class: 'plan-save', text: `${d} % lägre pris än nu${end ? '' : ', hela natten'}` }) : null,
       null);
   }
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
