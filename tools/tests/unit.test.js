@@ -42,6 +42,13 @@ T.test('validering av prisfiler: bara heltal i rätt intervall och rätt antal',
   T.ok(completeDay('2026-03-29', Array(92).fill(1)) && !completeDay('2026-03-29', Array(96).fill(1)) && completeDay('2026-10-25', Array(25).fill(1)));
 });
 
+T.test('förval: Hushållsel + Ladda bil; gamla oförändrade Disk + Tvätt slås ihop, ändrade behålls', () => {
+  T.eq(defaults().programs.map((p) => p.id).join(), 'hushall,bil');
+  const old = [{ id: 'disk', name: 'Disk', minutes: 120, from: '18:00', to: '23:00', days: [0, 1, 2, 3, 4, 5, 6] }, { id: 'tvatt', name: 'Tvätt', minutes: 120, from: '07:00', to: '22:00', days: [0, 1, 2, 3, 4, 5, 6] }, { id: 'bil', name: 'Ladda bil', minutes: 240, from: '18:00', to: '23:00', days: [0, 1, 2, 3, 4, 5, 6], kw: 7 }];
+  T.eq(validate({ zone: 'SE3', programs: old }).programs.map((p) => p.id).join(), 'hushall,bil');
+  T.eq(validate({ zone: 'SE3', programs: [{ ...old[0], kw: 1 }, old[1]] }).programs.map((p) => p.id).join(), 'disk,tvatt', 'ändrad disk behålls');
+  T.eq(cleanProgram({ ...old[0], note: '  dusch <b> ' }).note, 'dusch <b>');
+});
 /* ---------- backtest (historik) ---------- */
 T.test('backtest: dyrt när fönstret öppnar, billigt senare → besparing; dag utan priser hoppas över', () => {
   const days = ['2026-11-16', '2026-11-17', '2026-11-18'];
@@ -150,13 +157,13 @@ T.test('validering av inställningar: ogiltigt → förval, program rensas', () 
       { id: 'b', name: 'Dubblett', minutes: 60, from: '18:00', to: '19:00' }, { id: '__proto__', name: 'x', minutes: 60, from: '18:00', to: '19:00' }, { id: 'c', name: 'Fel tid', minutes: 60, from: '18:10', to: '19:00' }] });
   T.eq([s.zone, s.billing, s.res, s.mode, s.markup, s.tax, s.vat, s.margin, s.theme, s.run], ['SE3', 'quarter', 'q', 'total', 0, 40, true, 15, 'dark', 3]);
   T.eq(s.programs, [{ id: 'b', name: 'Bil', minutes: 240, from: '18:00', to: '23:15', days: [1], kw: 7.3 }]);
-  T.eq(validate(null), defaults()); T.eq(validate({ billing: 'hour' }).billing, 'hour'); T.eq(defaults().programs.map((p) => p.name), ['Disk', 'Tvätt', 'Ladda bil']);
+  T.eq(validate(null), defaults()); T.eq(validate({ billing: 'hour' }).billing, 'hour'); T.eq(defaults().programs.map((p) => p.name), ['Hushållsel', 'Ladda bil']);
   T.eq(cleanProgram({ id: 'x', name: 'A', minutes: 15, from: '22:00', to: '02:00' }).days.length, 7);
 });
 T.test('export/import: bara inställningar, kuvert kontrolleras', () => {
   const st = defaults(); st.zone = 'SE2';
   const r = importText(exportText(st, '2026-11-20'));
-  T.eq([r.data.zone, r.programs, r.exported], ['SE2', 3, '2026-11-20']);
+  T.eq([r.data.zone, r.programs, r.exported], ['SE2', 2, '2026-11-20']);
   T.ok(importText('{"app":"stress-kontroll","format":1,"data":{}}').error && importText('{').error && importText('').error);
   T.ok(!exportText(st, '2026-11-20').includes('pb.prices'));
 });

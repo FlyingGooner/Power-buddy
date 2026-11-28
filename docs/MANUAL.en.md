@@ -35,7 +35,7 @@ Month: every day coloured by its average price, with the number in small text. B
 Change week or month with ‹ › or by swiping. Tap the heading to go back to now. Tap a day to see that day.
 
 ## Programmes
-Under Settings → Programmes there are Dishwasher, Washing and Charge car from the start. Tap a programme to change it, or + New programme.
+Under Settings → Programmes there are Household (dishwasher, washing, dryer, shower – anything that can wait until the evening) and Charge car from the start. Tap a programme to change it, write your own examples or set kW, or + New programme.
 Per programme: name, how long it runs (in quarters), start window (earliest and latest start), which days, and power in kW if you want to see the saving in kronor.
 A window can cross midnight, e.g. 22:00–02:00.
 Remove a programme with Remove – Undo is there right after.

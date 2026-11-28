@@ -35,7 +35,7 @@ Månad: varje dag färgad efter medelpriset, med siffran i liten text. Under st�
 Byt vecka eller månad med ‹ › eller genom att svepa. Tryck på rubriken för att komma tillbaka till nu. Tryck på en dag för att se den dagen.
 
 ## Program
-Under Inställningar → Program finns Disk, Tvätt och Ladda bil från början. Tryck på ett program för att ändra det, eller + Nytt program.
+Under Inställningar → Program finns Hushållsel (disk, tvätt, torktumlare, dusch – allt som kan vänta till kvällen) och Ladda bil från början. Tryck på ett program för att ändra det, skriva egna exempel eller ange kW, eller + Nytt program.
 Per program: namn, hur länge det går (i kvartar), startfönster (start tidigast och senast), vilka dagar, och effekt i kW om du vill se besparingen i kronor.
 Ett fönster kan gå över midnatt, t.ex. 22:00–02:00.
 Ta bort ett program med Ta bort – Ångra finns direkt efteråt.

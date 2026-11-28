@@ -11,8 +11,8 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
   await T.until(() => qa('.chart .bar').length === 96, 'priserna hämtade');
   T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
   const rows = qa('[data-plan]').map((x) => x.dataset.plan);
-  T.eq(rows.length, 3);
-  T.ok(rows.every((r) => /^(Disk|Tvätt|Ladda bil) (nu|(imorgon )?fr\. \d\d:(00|15|30|45))$/.test(r)), rows.join(' | '));
+  T.eq(rows.length, 2, 'Disk + Tvätt (oförändrade förval) blir Hushållsel');
+  T.ok(rows.every((r) => /^(Hushållsel|Ladda bil) (nu|(imorgon )?fr\. \d\d:(00|15|30|45))$/.test(r)), rows.join(' | '));
   T.ok(q('.now-p') && /öre\/kWh/.test(q('.now-line-txt').textContent));
   T.ok(q('.source a') && q('.source a').href.startsWith('https://www.elprisetjustnu.se'), 'källhänvisning med länk');
   T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
@@ -102,9 +102,9 @@ T.test('Program: lägg till, ändra, ta bort med Ångra', async () => {
   T.eq([p.name, p.minutes, p.from, p.to], ['Torktumlare', 90, '22:00', '01:00']);
   T.ok(/över midnatt/.test(q('#app').textContent));
   q('[data-act="pdel"]').click(); await T.wait(300);
-  T.eq(stored().programs.length, 3);
+  T.eq(stored().programs.length, 2);
   q('#snack-action').click(); await T.wait();
-  T.eq(stored().programs.length, 4, 'Ångra');
+  T.eq(stored().programs.length, 3, 'Ångra');
 });
 T.test('Elområde via postnummer: förslag, Ja sparar bara zonen', async () => {
   await tab('settings');

@@ -8,7 +8,7 @@ export const MAX_IMPORT_CHARS = 200000;
 export const ZONES = ['SE1', 'SE2', 'SE3', 'SE4'];
 export const ZONE_NAMES = { SE1: 'Luleå', SE2: 'Sundsvall', SE3: 'Stockholm', SE4: 'Malmö' };
 export const FIRST_DAY = '2022-11-01';
-export const LIM = { programs: 10, name: 30 };
+export const LIM = { programs: 10, name: 30, note: 60 };
 export const P_MIN = -20000, P_MAX = 300000;   // −2 … 30 kr/kWh i hundradels öre (samma gräns som tools/fetch-prices.mjs)
 export const DAY_LENS = [23, 24, 25, 92, 96, 100];
 export const BILLING = ['quarter', 'hour', 'month', 'fixed'];   // hur elen debiteras (välkomstrutan, Inställningar)
@@ -197,7 +197,7 @@ export function backtest(progs, tlFor, days, opt = {}) {
 }
 // Besparing i kronor om programmet startas vid start i stället för nu: (nu − snitt) × kW × timmar.
 // Förvalsprogrammen utan angiven effekt räknas med en typisk effekt (kW) så att kronor kan visas.
-export const KW_GUESS = { disk: 0.6, tvatt: 0.8, bil: 7 };
+export const KW_GUESS = { hushall: 1.5, disk: 0.6, tvatt: 0.8, bil: 7 };
 export const kwOf = (prog) => prog.kw || KW_GUESS[prog.id] || null;
 export const savingKr = (prog, r) => (prog.kw && r && r.nowAvg != null ? ((r.nowAvg - r.avg) / 10000) * prog.kw * (prog.minutes / 60) : null);
 
@@ -206,10 +206,18 @@ const okTime = (v) => typeof v === 'string' && TIME_RE.test(v);
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 export function defaultPrograms() {
   return [
-    { id: 'disk', name: 'Disk', minutes: 120, from: '18:00', to: '23:00', days: [0, 1, 2, 3, 4, 5, 6] },
-    { id: 'tvatt', name: 'Tvätt', minutes: 120, from: '07:00', to: '22:00', days: [0, 1, 2, 3, 4, 5, 6] },
+    { id: 'hushall', name: 'Hushållsel', note: 'disk, tvätt, torktumlare, dusch', minutes: 120, from: '18:00', to: '23:00', days: [0, 1, 2, 3, 4, 5, 6] },
     { id: 'bil', name: 'Ladda bil', minutes: 240, from: '18:00', to: '23:00', days: [0, 1, 2, 3, 4, 5, 6], kw: 7 },
   ];
+}
+// 2026-11-28: förvalen Disk + Tvätt blev ett program, Hushållsel. Bara om båda är oförändrade förval byts de ut (egna ändringar behålls).
+const OLD = { disk: '{"id":"disk","name":"Disk","minutes":120,"from":"18:00","to":"23:00","days":[0,1,2,3,4,5,6]}', tvatt: '{"id":"tvatt","name":"Tvätt","minutes":120,"from":"07:00","to":"22:00","days":[0,1,2,3,4,5,6]}' };
+export function mergeOldDefaults(progs) {
+  const i = progs.findIndex((p) => p.id === 'disk'), j = progs.findIndex((p) => p.id === 'tvatt');
+  if (i < 0 || j < 0 || JSON.stringify(progs[i]) !== OLD.disk || JSON.stringify(progs[j]) !== OLD.tvatt || progs.some((p) => p.id === 'hushall')) return progs;
+  const out = progs.filter((p) => p.id !== 'tvatt');
+  out[out.findIndex((p) => p.id === 'disk')] = defaultPrograms()[0];
+  return out;
 }
 export function defaults() {
   return { version: VERSION, zone: 'SE3', billing: 'quarter', res: 'q', mode: 'spot', markup: 0, tax: TAX_DEFAULT, vat: true, margin: 10, theme: 'system', run: 3,
@@ -223,6 +231,7 @@ export function cleanProgram(p) {
   const days = Array.isArray(p.days) ? [...new Set(p.days.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [];
   const out = { id: p.id, name, minutes: p.minutes, from: p.from, to: p.to, days: days.length ? days : [0, 1, 2, 3, 4, 5, 6] };
   const kw = num(p.kw, 0.1, 50); if (kw != null) out.kw = kw;
+  const note = cleanText(p.note, LIM.note); if (note) out.note = note;
   return out;
 }
 // Opålitligt objekt → giltiga inställningar. Ogiltiga delar ersätts med förval, inget kastas.
@@ -242,6 +251,7 @@ export function validate(raw) {
   if (Array.isArray(raw.programs)) {
     const seen = new Set();
     s.programs = raw.programs.map(cleanProgram).filter((p) => p && !seen.has(p.id) && seen.add(p.id)).slice(0, LIM.programs);
+    s.programs = mergeOldDefaults(s.programs);
   }
   if (isObj(raw.backup)) {
     if (['week', 'month', 'off'].includes(raw.backup.remind)) s.backup.remind = raw.backup.remind;
@@ -387,7 +397,7 @@ export const EXPORT_SCHEMA = {
   zone: `elområde: ${ZONES.join(' | ')}`, billing: `hur elen debiteras: ${BILLING.map((b) => `"${b}"`).join(' | ')} (förval "quarter")`,
   res: '"q" (kvart) | "h" (timme)', mode: '"spot" | "total"', markup: 'påslag öre/kWh utan moms', tax: 'elskatt öre/kWh utan moms', vat: 'moms 25 % på totalpris: true | false',
   margin: 'marginal för "tidigast bra tid", procent 0–50', theme: '"system" | "light" | "dark"', run: 'billigaste timmar i följd, 1–6',
-  programs: `lista { id, name ≤ ${LIM.name}, minutes (15–1440, kvartar), from: "HH:MM", to: "HH:MM", days: [0 = mån … 6 = sön], kw?: 0,1–50 }, ≤ ${LIM.programs}`,
+  programs: `lista { id, name ≤ ${LIM.name}, minutes (15–1440, kvartar), from: "HH:MM", to: "HH:MM", days: [0 = mån … 6 = sön], kw?: 0,1–50, note?: text ≤ ${LIM.note} (exempel) }, ≤ ${LIM.programs}`,
   backup: '{ remind: "week" | "month" | "off", last?: datum, asked?: datum }',
 };
 export const EXPORT_EXAMPLE = { version: VERSION, zone: 'SE3', programs: [{ id: 'disk', name: 'Disk', minutes: 120, from: '18:00', to: '23:00', days: [0, 1, 2, 3, 4, 5, 6] }] };

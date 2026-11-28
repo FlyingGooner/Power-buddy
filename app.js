@@ -259,6 +259,7 @@ app.addEventListener('change', (ev) => {
       if (!days.size) { t.checked = true; document.getElementById('pe-error').textContent = 'Minst en dag.'; return; }
       setP({ days: [...days] }); return;
     }
+    case 'pnote': { const v = cleanText(t.value, LIM.note); setP({ note: v || undefined }); return; }
     case 'pkw': { const v = numVal(t.value); if (t.value === '') { setP({ kw: undefined }); return; } if (v != null && v > 0 && v <= 50) setP({ kw: v }); else { document.getElementById('pe-error').textContent = 'kW: 0,1–50.'; } return; }
     default: return;
   }

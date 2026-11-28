@@ -48,7 +48,7 @@ Tryck på raden → detaljer (snitt, % mot nu, kronor, kurva). Under raderna: pr
 5. Saknas nattens priser (före ca 13–15): tid av kända priser med liten markering "prel.".
 6. Debitering (2026-11-28): **Per timme** → planen räknar på timsnitt och visar bara hela timmar ("Disk fr. 23:00"). **Månadssnitt** eller **Fast pris** → planen visas ändå, med en liten rad "Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris." Påslag/elskatt/moms behövs inte för planen.
 
-Program: namn, längd (15-minuterssteg), startfönster från–till, dagar (förval alla), kW (frivilligt). Förinställt: Disk 2 h 18–23, Tvätt 2 h 07–22, Ladda bil 4 h 18–23 (laddboxen tar över efter start).
+Program: namn, längd (15-minuterssteg), startfönster från–till, dagar (förval alla), kW (frivilligt). Förinställt (2026-11-28): Hushållsel 2 h 18–23 med exempel "disk, tvätt, torktumlare, dusch", Ladda bil 4 h 18–23, 7 kW (laddboxen tar över efter start). Äldre förval Disk + Tvätt slås ihop till Hushållsel om båda är oförändrade. Program kan ha korta exempel (`note`).
 
 ## Skärmar (bara mobil, 390 px)
 Flikar: **Idag**, **Vecka**, **Månad**, **Inställningar**.

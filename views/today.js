@@ -34,7 +34,7 @@ function planEl(p, r, common) {
   // Rad: namn + "Tar 2 h" (+ besparing) till vänster; till höger när den går: "22:00–00:00" (gemensam tid) eller "fr. 22:00".
   const right = ok ? (common ? `${r.now ? 'nu' : hhmm(r.start)}–${hhmm(r.end)}` : full.startsWith(p.name) ? full.slice(p.name.length).trim() : null) : null;
   return el('span', { class: 'plan-text' + (right ? '' : ' plan-wide') },
-    el('span', { class: 'pn' }, el('span', { text: right ? p.name : full }), el('span', { class: 'why', text: `Tar ${DUR(p.minutes)}` }), sv ? el('span', { class: 'save', text: sv }) : null),
+    el('span', { class: 'pn' }, el('span', { text: right ? p.name : full }), el('span', { class: 'why', text: p.note ? `${p.note} · tar ${DUR(p.minutes)}` : `Tar ${DUR(p.minutes)}` }), sv ? el('span', { class: 'save', text: sv }) : null),
     right ? el('span', { class: 'pt' + (common ? ' pt-end' : ''), text: right }) : null);
 }
 export const plan = (now = Date.now()) => planAll(S.st.programs, tl(), now, planOpt());

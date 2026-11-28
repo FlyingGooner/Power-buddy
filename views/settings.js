@@ -132,6 +132,7 @@ export function viewProgEdit() {
     el('div', { class: 'add-top' }, el('button', { class: 'icon sm', 'data-act': 'peditclose', 'aria-label': 'Tillbaka', text: '←' }), el('h2', { class: 'add-title', text: 'Program' })),
     el('section', { class: 'card prog-edit' },
       el('label', { class: 'field' }, el('span', { text: 'Namn' }), el('input', { type: 'text', id: 'pe-name', maxlength: LIM.name, value: p.name, 'data-act': 'pname', autocomplete: 'off' })),
+      el('label', { class: 'field' }, el('span', { text: 'Exempel (frivilligt)' }), el('input', { type: 'text', maxlength: LIM.note, value: p.note || '', 'data-act': 'pnote', placeholder: 't.ex. disk, tvätt, dusch', autocomplete: 'off', 'data-no-tr': '' })),
       el('label', { class: 'field' }, el('span', { text: 'Hur länge det går' }),
         el('select', { 'data-act': 'pmin' }, LENS.map((m) => el('option', { value: m, selected: m === p.minutes, text: durText(m) })))),
       el('div', { class: 'two' },
