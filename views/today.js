@@ -236,11 +236,20 @@ function dayCard(k) {
   const H = 3600000, by = new Map();
   for (const x of daySlots(k)) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); }
   const hrs = [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n }));
-  const L = 3; if (hrs.length < L * 2) return null;
-  const win = hrs.slice(0, hrs.length - L + 1).map((x, i) => ({ t: x.t, p: hrs.slice(i, i + L).reduce((a, y) => a + y.p, 0) / L }));
-  const lo = win.reduce((a, b) => (b.p < a.p ? b : a)), hi = win.reduce((a, b) => (b.p > a.p ? b : a));
+  if (hrs.length < 6) return null;
+  // Samma indelning som staplarna: hela den gröna perioden runt dygnets lägsta timme och hela den röda runt den högsta.
+  const mean = hrs.reduce((a, x) => a + x.p, 0) / hrs.length;
+  const run = (lv, pick) => {
+    const k = hrs.indexOf(hrs.reduce((a, b) => (pick(b.p, a.p) ? b : a)));
+    let a = k, b = k;
+    while (a > 0 && level(hrs[a - 1].p, mean) === lv) a--;
+    while (b < hrs.length - 1 && level(hrs[b + 1].p, mean) === lv) b++;
+    const part = hrs.slice(a, b + 1);
+    return { t: hrs[a].t, e: hrs[b].t + H, p: part.reduce((x, y) => x + y.p, 0) / part.length };
+  };
+  const lo = run('low', (x, y) => x < y), hi = run('high', (x, y) => x > y);
   const icon = (t) => { const h = new Date(t).getHours(); return h >= 6 && h < 18 ? '☀️' : '🌙'; };
-  const lbl = (w) => `${icon(w.t)} ${hhmm(w.t)}–${hhmm(w.t + L * H)}`;
+  const lbl = (w) => `${icon(w.t)} ${hhmm(w.t)}–${hhmm(w.e)}`;
   const step = (cls, w, chg) => el('li', { class: 'tl-step ' + cls },
     el('span', { class: 'tl-lbl', text: lbl(w) }), el('span', { class: 'tl-dot', 'aria-hidden': 'true' }),
     el('span', { class: 'tl-p' }, el('b', { text: ore(w.p) }), el('span', { class: 'funit', text: ' öre' })),
@@ -249,7 +258,7 @@ function dayCard(k) {
   const a = step('tl-low tl-now', lo, '▼ billigast'), b = step('tl-high', hi, up > 0 ? `▲ ${up} %` : '▲ dyrast');
   const loFirst = lo.t < hi.t;
   return el('section', { class: 'card plan' }, el('div', { class: 'day-tl' },
-    el('ol', { class: 'tl3 tl2' + (loFirst ? ' tl2-up' : ''), 'aria-label': 'Dygnets billigaste och dyraste tre timmar, öre/kWh' }, loFirst ? [a, b] : [b, a])));
+    el('ol', { class: 'tl3 tl2' + (loFirst ? ' tl2-up' : ''), 'aria-label': 'Dygnets billiga och dyra period, öre/kWh' }, loFirst ? [a, b] : [b, a])));
 }
 
 function stripCard(now, k) {
