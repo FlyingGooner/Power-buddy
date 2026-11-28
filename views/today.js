@@ -66,8 +66,9 @@ function planCard(now, day = false) {   // day = en annan dag än idag: utgå fr
     const kr = false;   // alltid öre/kWh (beslut 2026-11-28)
     const when = `${icon} ${r0.tomorrow && !day ? 'imorgon ' : ''}fr. ${a}`;
     head = el('div', { class: 'plan-head' },
-      r0.now || up < 1
-        ? el('p', { class: 'plan-all', ...(r0.now && !day ? { 'data-now': end || 'open' } : {}), text: r0.now ? `✅ Billigast nu${end ? ` till ${hhmm(end)}` : ''}` : `✅ Billigast ${when.slice(icon.length + 1)}` })
+      r0.now && !day ? timeline3(cur0 ? cur0.p : avg, common, avg, end, t, icon, false, 'Nu', true)
+      : r0.now || up < 1
+        ? el('p', { class: 'plan-all', text: r0.now ? `✅ Billigast nu${end ? ` till ${hhmm(end)}` : ''}` : `✅ Billigast ${when.slice(icon.length + 1)}` })
         : timeline3(cur.p, common, avg, end, t, icon, r0.tomorrow && !day, day ? `☀️ ${hhmm(cur.t)}` : 'Nu'),
       null);
   }
@@ -108,24 +109,16 @@ function zoneLines(k, now) {
     el('p', { class: 'muted small center', text: `Dagens pris i alla zoner · ${unit()}` }));
 }
 // Priset nu som en egen ruta överst: stort tal, nivå som etikett, område.
-function nowLine(now, until = null) {   // until: planen säger "billigast nu" – då blir rutan ett kort om den billiga perioden
+function nowLine(now) {
   const k = today(), sl = daySlots(k), cur = sl.find((s) => now >= s.t && now < s.t + s.min * 60000);
   const chip = el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] });
   if (!cur) return el('section', { class: 'card now-card' }, el('div', { class: 'now-top' }, el('span', { class: 'now-lbl', text: 'Nu' }), chip), el('p', { class: 'now-line-txt muted', text: 'Priset nu saknas' }));
   const s = stats(sl.map((x) => x.p)), lv = level(cur.p, s.mean), end = cur.t + cur.min * 60000;
-  const big = el('p', { class: 'now-line-txt' }, el('b', { class: 'now-p', text: ore(cur.p) }), el('span', { class: 'now-u', text: ` ${unit()} ` }),
-    until ? null : el('span', { class: `lvl-badge lvl-${lv}`, text: LVL[lv] }));
-  if (!until) return el('section', { class: 'card now-card' }, el('div', { class: 'now-top' }, el('span', { class: 'now-lbl', text: `Nu ${hhmm(cur.t)}–${hhmm(end)}` }), chip), big);
-  // Billigast nu: rubrik, priset nu och en remsa från nu till när priset stiger (med priset då).
-  const t = tl(), u = until === 'open' ? null : Number(until), after0 = u ? t.find((x) => x.t === u) : null, after = after0 && after0.p > cur.p ? after0 : null;
-  const h = new Date(now).getHours(), icon = h >= 18 || h < 6 ? '🌙' : '☀️';
-  return el('section', { class: 'card now-card now-cheap' },
-    el('div', { class: 'now-top' }, el('span', { class: 'cheap-h', text: `${icon} Billigast nu` }), chip),
-    big,
-    el('div', { class: 'cheap-run', 'aria-label': u ? `Lågt pris till ${hhmm(u)}` : 'Lågt pris så långt priserna räcker' },
-      el('div', { class: 'cr-bar', 'aria-hidden': 'true' }, el('span', { class: 'cr-dot' }), el('span', { class: 'cr-line' }), u ? el('span', { class: 'cr-up', text: '▲' }) : null),
-      el('div', { class: 'cr-lbl' }, el('span', { text: 'Nu' }),
-        el('span', { class: 'cr-end' }, u ? `till ${hhmm(u)}` : 'Lågt så långt priserna räcker', after ? el('small', { text: ` · sedan ${ore(after.p)} öre` }) : null))));
+  return el('section', { class: `card now-card now-${lv}` },
+    el('div', { class: 'now-top' }, el('span', { class: 'now-lbl', text: `Nu ${hhmm(cur.t)}–${hhmm(end)}` }), chip),
+    el('p', { class: 'now-line-txt' },
+      el('b', { class: 'now-p', text: ore(cur.p) }), el('span', { class: 'now-u', text: ` ${unit()} ` }),
+      el('span', { class: `lvl-badge lvl-${lv}`, text: LVL[lv] })));
 }
 // Dygnets block: diagram, lägst/högst/medel och billigaste timmarna i följd. Används av Idag och dagsvyn.
 export function dayBlock(k, now, zone = S.st.zone) {
@@ -180,7 +173,7 @@ function peakBefore(t, t0, start) {
   return best;
 }
 // Tidslinje i ett vågrätt kort: Nu (pris) → start (pris, ▼ %) → när det stiger (pris, ▲ %) eller 🌙 hela natten.
-function timeline3(pNow, start, avg, end, t, icon, tomorrow, nowLbl = 'Nu') {
+function timeline3(pNow, start, avg, end, t, icon, tomorrow, nowLbl = 'Nu', cheapNow = false) {   // cheapNow: billigast redan nu → två steg, Nu → till när det stiger
   const hourAvg = (t0) => { const a = t.filter((x) => x.t >= t0 && x.t < t0 + 3600000); return a.length ? a.reduce((s, x) => s + x.p, 0) / a.length : null; };
   const pct = (a, b) => Math.round((b / a - 1) * 100);
   const pEnd = end ? hourAvg(end) : null;
@@ -189,6 +182,13 @@ function timeline3(pNow, start, avg, end, t, icon, tomorrow, nowLbl = 'Nu') {
     p != null ? el('span', { class: 'tl-p' }, el('b', { text: ore(p) }), el('span', { class: 'funit', text: ' öre' })) : el('span', { class: 'tl-p', text: '' }),
     chg ? el('span', { class: 'tl-chg', text: chg }) : null);
   const d1 = pct(pNow, avg), d2 = pEnd != null ? pct(avg, pEnd) : null;
+  if (cheapNow) {
+    const d3 = pEnd != null ? pct(pNow, pEnd) : null;
+    return [el('ol', { class: 'tl3 tl2' + (end ? '' : ' tl3-open'), 'aria-label': 'Priset framåt, öre/kWh' },
+      step('tl-low tl-now', '✅ Billigast nu', pNow, null),
+      end ? step('tl-high', `till ${hhmm(end)}`, d3 > 0 ? pEnd : null, d3 != null && d3 > 0 ? `▲ ${d3} %` : null)
+        : step('tl-low tl-open', `till minst ${hhmm(t[t.length - 1].t + 15 * 60000)}`, null, 'priser saknas efter'))];
+  }
   return [el('ol', { class: 'tl3' + (end ? '' : ' tl3-open'), 'aria-label': 'Priset framåt, öre/kWh' },
     step('tl-high', nowLbl, pNow, null),
     step('tl-low', `${icon} ${tomorrow ? 'imorgon ' : ''}${hhmm(start)}`, avg, `▼ ${Math.abs(d1)} %`),
@@ -220,10 +220,7 @@ export function viewToday() {
     el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Dagen efter', text: '›', disabled: off >= (has1 ? 1 : 0) }));
   const pc = planCard(vnow, other), tl3 = pc.querySelector('.tl3');
   if (tl3) pc.prepend(el('div', { class: 'tl-top' }, el('span', { class: 'muted small', text: unit(), title: pc.dataset.prel ? 'Preliminär – alla priser för natten är inte publicerade än (ca kl. 13)' : '' }, pc.dataset.prel ? el('span', { class: 'prel', text: ' prel.' }) : null), el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] })));
-  const cheapNow = !other && pc.querySelector('.plan-all[data-now]');
-  let first = [nowLine(now), pc];
-  if (cheapNow) { const until = cheapNow.dataset.now; cheapNow.closest('.plan-head').remove(); first = [nowLine(now, until), ...(pc.querySelector('p, ul') ? [pc] : [])]; }
-  const out = [nav, ...(tl3 || other ? [pc] : first), stripCard(now, k), source(), updated()];
+  const out = [nav, ...(tl3 || other ? [pc] : [nowLine(now), pc]), stripCard(now, k), source(), updated()];
   dayK = null;
   return out;
 }
