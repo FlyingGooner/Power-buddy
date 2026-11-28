@@ -27,10 +27,10 @@ export function planText(p, r) {
 export function saveText(p, r) {
   if (!r || r.nodata || r.now || r.nowAvg == null || r.nowAvg <= 0 || r.avg >= r.nowAvg) return null;
   const d = Math.round((1 - r.avg / r.nowAvg) * 100), kr = savingKr({ ...p, kw: kwOf(p) }, r);
-  return d < 1 ? null : `Sparar ${d} %${kr != null && kr >= 0.005 ? ` · ca ${kr.toFixed(2).replace('.', ',')} kr` : ''}`;
+  return d < 1 ? null : `${d} % billigare än nu${kr != null && kr >= 0.005 ? ` · ca ${kr.toFixed(2).replace('.', ',')} kr` : ''}`;
 }
 function planEl(p, r, common) {
-  const full = planText(p, r), why = `${DUR(p.minutes)} · start ${p.from}–${p.to}`, sv = saveText(p, r);
+  const full = planText(p, r), why = `Tar ${DUR(p.minutes)} · kan startas ${p.from}–${p.to}`, sv = saveText(p, r);
   const right = common && r && !r.nodata ? `klar ${hhmm(r.end)}` : full.startsWith(p.name) && r && !r.nodata ? full.slice(p.name.length).trim() : null;
   return el('span', { class: 'plan-text' + (right ? '' : ' plan-wide') },
     el('span', { class: 'pn' }, el('span', { text: right ? p.name : full }), el('span', { class: 'why', text: why }), sv ? el('span', { class: 'save', text: sv }) : null),
@@ -55,14 +55,15 @@ function planCard(now) {
     ? el('div', { class: 'plan-head' },
         el('div', { class: 'ph-row' }, el('span', { class: 'card-h', text: r0.now ? 'Bäst att starta allt' : `Bäst att starta allt${r0.tomorrow ? ' imorgon' : ''}` }),
           el('span', { class: 'plan-all', text: r0.now ? 'nu' : `fr. ${hhmm(common)}` })),
-        !r0.now && tot >= 1 ? el('p', { class: 'plan-save', text: `${tot} % billigare än att starta nu${krOk && kr >= 0.005 ? ` · ca ${kr.toFixed(2).replace('.', ',')} kr` : ''}` }) : null)
+        !r0.now && tot >= 1 ? el('p', { class: 'plan-save', text: `${tot} % billigare än att starta allt nu${krOk && kr >= 0.005 ? ` · ca ${kr.toFixed(2).replace('.', ',')} kr totalt` : ''}` }) : null)
     : el('h2', { class: 'card-h', text: 'Bästa start' });
   const anySave = st.programs.some((p, i) => saveText(p, results[i]));
+  const guessed = st.programs.filter((p, i) => !p.kw && kwOf(p) && saveText(p, results[i])).map((p) => p.name);
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
     ? el('p', { class: 'muted small plan-note', text: 'Olika tider: ingen gemensam start är billig för alla, eftersom programmen har olika längd och startfönster. Ändra under Inställningar → Program.' }) : null;
   return el('section', { class: 'card plan' }, head,
     rows.length ? el('ul', { class: 'plan-list' }, rows) : el('p', { class: 'muted', text: 'Inga program än. Lägg till under Inställningar → Program.' }),
-    anySave ? el('p', { class: 'muted small plan-note', text: 'Sparar = mot att starta nu. Kronor med programmets effekt (ungefärlig om du inte angett kW).' }) : null,
+    anySave && guessed.length ? el('p', { class: 'muted small plan-note', text: `Kronorna för ${guessed.join(' och ')} är uppskattade (typisk effekt). Ange kW under Inställningar → Program för exakt belopp.` }) : null,
     note,
     noGain() ? el('p', { class: 'muted small plan-note', text: 'Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris.' }) : null);
 }
