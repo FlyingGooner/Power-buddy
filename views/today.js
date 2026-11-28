@@ -61,14 +61,15 @@ function planCard(now) {
     const up = !r0.now && avg != null && avg > 0 && cur && cur.p > avg ? Math.round((cur.p / avg - 1) * 100) : 0;   // så mycket dyrare nu än i perioden
     const a = r0.now ? 'Nu' : hhmm(common);
     const h = new Date(common).getHours(), icon = h >= 18 || h < 6 ? '🌙' : '☀️', down = up >= 1 ? Math.round((1 - avg / cur.p) * 100) : 0;
+    const kr = up >= 1 && cur.p >= 10000 && avg >= 10000;   // båda minst 1 kr → kronor, annars öre (samma enhet i båda)
     const when = `${icon} ${r0.tomorrow ? 'imorgon ' : ''}${end ? `${a}–${hhmm(end)}` : `fr. ${a}`}`;
     head = el('div', { class: 'plan-head' },
       r0.now || up < 1
         ? el('p', { class: 'plan-all', text: r0.now ? `✅ Billigast nu${end ? ` till ${hhmm(end)}` : ''}` : `✅ Billigast ${when.slice(icon.length + 1)}` })
         : [el('div', { class: 'flow', role: 'img', 'aria-label': `Nu ${ore(cur.p)}, ${when.slice(icon.length + 1)} ${ore(avg)} öre/kWh, ${down} % billigare` },
-            el('div', { class: 'fbox fnow' }, el('span', { class: 'flbl', text: 'Nu' }), el('span', { class: 'fval' }, el('b', { text: ore(cur.p) }), el('span', { class: 'funit', text: ' öre/kWh' }))),
+            el('div', { class: 'fbox fnow' }, el('span', { class: 'flbl', text: 'Nu' }), el('span', { class: 'fval' }, el('b', { text: money(cur.p, kr) }), el('span', { class: 'funit', text: kr ? ' kr/kWh' : ' öre/kWh' }))),
             el('span', { class: 'farrow', 'aria-hidden': 'true', text: '→' }),
-            el('div', { class: 'fbox fcheap' }, el('span', { class: 'flbl', text: when }), el('span', { class: 'fval' }, el('b', { text: ore(avg) }), el('span', { class: 'funit', text: ' öre/kWh' })))),
+            el('div', { class: 'fbox fcheap' }, el('span', { class: 'flbl', text: when }), el('span', { class: 'fval' }, el('b', { text: money(avg, kr) }), el('span', { class: 'funit', text: kr ? ' kr/kWh' : ' öre/kWh' })))),
           el('p', { class: 'fdown' }, el('span', { class: 'fpill', text: `▼ ${down} %` }), el('span', { class: 'muted small', text: S.st.mode === 'total' ? 'totalpris' : 'spotpris' }), end ? null : el('span', { class: 'muted small', text: '· hela natten' }))],
       null);
   }
@@ -166,6 +167,8 @@ function historyCard() {
     el('p', { class: 'muted small', text: `${r.n} körningar, planens tid mot att starta när startfönstret öppnar` }),
     noGain() ? el('p', { class: 'muted small', text: 'Gäller med kvarts- eller timpris – inte med ditt nuvarande avtal.' }) : null);
 }
+// Pris i kr (två decimaler, komma) eller öre (heltal). p i hundradels öre.
+const money = (p, kr) => (kr ? (p / 10000).toFixed(2).replace('.', ',') : ore(p));
 export function source() {
   const a = Object.assign(el('a', { class: 'link-inline', target: '_blank', rel: 'noopener', text: 'Elpriset just nu.se' }), { href: 'https://www.elprisetjustnu.se' });
   return el('p', { class: 'source muted small' }, el('span', { text: 'Elpriser tillhandahålls av ' }), a);
