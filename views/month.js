@@ -36,7 +36,6 @@ export function viewMonth() {
 }
 
 // Om du följt planen: månadens dagar (före idag), planens tid mot att starta när startfönstret öppnar.
-const kr = (v) => `ca ${v.toFixed(v >= 100 ? 0 : 2).replace('.', ',')} kr`;
 function savedCard(days) {
   const st = S.st, past = days.filter((k) => k < today());
   if (!st.programs.length || !past.length) return null;
@@ -46,8 +45,8 @@ function savedCard(days) {
   if (!r.n || r.pct == null) return el('section', { class: 'card sum saved' }, head, el('p', { class: 'muted small', text: 'Inga priser för månadens dagar än.' }));
   const noGain = st.billing === 'month' || st.billing === 'fixed';
   return el('section', { class: 'card sum saved' }, head,
-    el('p', { class: 'saved-big' }, el('b', { text: `${r.pct} %` }), el('span', { text: ' billigare' + (r.kr != null && r.kr >= 0.005 ? ` · ${kr(r.kr)}` : '') })),
+    el('p', { class: 'saved-big' }, el('b', { text: `${r.pct} %` }), el('span', { text: ' billigare' })),
     el('p', { class: 'muted small', text: `än att starta när startfönstret öppnar, ${r.n} körningar den här månaden (${unit()}).` }),
-    el('dl', { class: 'read-meta cmp' }, st.programs.map((p, i) => { const x = r.per[i]; return x.n ? [el('dt', { text: p.name }), el('dd', { text: `${x.pct} %${x.kr != null ? ' · ' + kr(x.kr) : ''}` })] : null; })),
+    el('dl', { class: 'read-meta cmp' }, st.programs.map((p, i) => { const x = r.per[i]; return x.n ? [el('dt', { text: p.name }), el('dd', { text: `${x.pct} %` })] : null; })),
     noGain ? el('p', { class: 'muted small', text: 'Med ditt avtal (månadssnitt eller fast pris) får du inte den här besparingen – med kvarts- eller timpris skulle du få den.' }) : null);
 }

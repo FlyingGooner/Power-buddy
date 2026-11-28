@@ -474,3 +474,4 @@ main .now-card + .plan { margin-top: 10px; }
 .pt-kr { color: var(--low); font-weight: 600; }
 .plan-head .plan-all { margin: 0 0 0 10px; }
 .plan-head p.plan-all { font-size: 1.5rem; } .plan-text .pt.pt-kr { color: var(--low); font-weight: 600; font-size: 1.0625rem; }
+.plan[data-common] .plan-head { border-bottom: 0; padding-bottom: 4px; }

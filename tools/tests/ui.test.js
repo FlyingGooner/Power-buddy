@@ -10,27 +10,28 @@ const back = async () => { history.back(); await T.real(200); };
 T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async () => {
   await T.until(() => qa('.chart .bar').length === 96, 'priserna hämtade');
   T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
-  const rows = qa('[data-plan]').map((x) => x.dataset.plan);
-  T.eq(rows.length, 2, 'Disk + Tvätt (oförändrade förval) blir Hushållsel');
-  T.ok(rows.every((r) => /^(Hushållsel|Ladda bil) (nu|(imorgon )?fr\. \d\d:(00|15|30|45))$/.test(r)), rows.join(' | '));
+  const common = q('.plan[data-common]'), rows = qa('[data-plan]').map((x) => x.dataset.plan);
+  if (common) T.ok(/^\d\d:(00|15|30|45)$/.test(common.dataset.common) && /Billigast att använda el/.test(common.textContent) && !rows.length, 'gemensam tid: bara perioden, inga programrader');
+  else T.ok(rows.length === 2 && rows.every((r) => /^(Hushållsel|Ladda bil) (nu|(imorgon )?fr\. \d\d:(00|15|30|45))$/.test(r)), rows.join(' | '));
   T.ok(q('.now-p') && /öre\/kWh/.test(q('.now-line-txt').textContent));
   T.ok(q('.source a') && q('.source a').href.startsWith('https://www.elprisetjustnu.se'), 'källhänvisning med länk');
   T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
 });
 T.test('planen före kl. 13: nattens priser saknas → prel.', () => {
-  T.ok(qa('.plan .prel').length >= 1);
+  T.ok(qa('.plan .prel').length >= 1 || /prel\./.test(q('.plan').textContent));
 });
 T.test('tryck på en rad → detaljer, Bakåt stänger', async () => {
-  q('[data-act="prog"][data-id="bil"]').click(); await T.wait();
-  T.ok(/Snitt/.test(q('#app').textContent) && /Sparar|Mot att starta nu|nu/.test(q('#app').textContent));
-  await back();
-  T.ok(q('.plan-list'), 'tillbaka i planen');
+  const row = q('[data-act="prog"][data-id="bil"]');
+  if (row) { row.click(); await T.wait();
+    T.ok(/Snitt/.test(q('#app').textContent) && /Sparar|Mot att starta nu|nu/.test(q('#app').textContent));
+    await back(); }
+  T.ok(q('.plan'), 'tillbaka i planen');
 });
 T.test('stapel → tid och pris, Bakåt stänger', async () => {
   q('.chart .hit[data-i="8"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); await T.wait();
   T.eq(q('.bar-time').textContent, '02:00–02:15');
   await back();
-  T.ok(q('.plan-list'));
+  T.ok(q('.plan'));
 });
 T.test('Imorgon före kl. 13: Kommer ca kl. 13', async () => {
   q('[data-act="which"][data-id="tomorrow"]').click(); await T.wait();
@@ -62,7 +63,8 @@ T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spa
   change(q('select[data-act="billing"]'), 'hour'); await T.wait();
   T.eq(stored().billing, 'hour');
   await tab('today');
-  T.ok(qa('[data-plan]').every((x) => /(nu|:00)$/.test(x.dataset.plan)), qa('[data-plan]').map((x) => x.dataset.plan).join(' | '));
+  const c = q('.plan[data-common]');
+  T.ok(c ? /:00$/.test(c.dataset.common) : qa('[data-plan]').every((x) => /(nu|:00)$/.test(x.dataset.plan)), c ? c.dataset.common : qa('[data-plan]').map((x) => x.dataset.plan).join(' | '));
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
   change(q('select[data-act="billing"]'), 'fixed'); await T.wait();
   await tab('today');

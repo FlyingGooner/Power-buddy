@@ -26,16 +26,14 @@ export function planText(p, r) {
 // Vad man sparar på att vänta i stället för att starta nu: procent och (med effekt) kronor.
 export function saveText(p, r) {
   if (!r || r.nodata || r.now || r.nowAvg == null || r.nowAvg <= 0 || r.avg >= r.nowAvg) return null;
-  const d = Math.round((1 - r.avg / r.nowAvg) * 100), kr = savingKr({ ...p, kw: kwOf(p) }, r);
-  return d < 1 ? null : `${d} % billigare än nu${kr != null && kr >= 0.005 ? ` · ca ${kr.toFixed(2).replace('.', ',')} kr` : ''}`;
+  const d = Math.round((1 - r.avg / r.nowAvg) * 100);
+  return d < 1 ? null : `${d} % billigare än nu`;
 }
 function planEl(p, r, common) {
   const full = planText(p, r), ok = r && !r.nodata;
   if (common && ok) {   // gemensam tid: tiden och procenten står redan överst – raden säger bara vad och kronor
-    const kr = r.now ? null : savingKr({ ...p, kw: kwOf(p) }, r);
     return el('span', { class: 'plan-text' },
-      el('span', { class: 'pn' }, el('span', { text: p.name }), el('span', { class: 'why', text: p.note ? `${p.note} · tar ${DUR(p.minutes)}` : `Tar ${DUR(p.minutes)}` })),
-      kr != null && kr >= 0.005 ? el('span', { class: 'pt pt-end pt-kr', text: `${p.kw ? '' : 'ca '}${kr.toFixed(2).replace('.', ',')} kr` }) : null);
+      el('span', { class: 'pn' }, el('span', { text: p.name }), el('span', { class: 'why', text: p.note ? `${p.note} · tar ${DUR(p.minutes)}` : `Tar ${DUR(p.minutes)}` })));
   }
   const sv = saveText(p, r);
   // Rad: namn + "Tar 2 h" (+ besparing) till vänster; till höger när den går: "22:00–00:00" (gemensam tid) eller "fr. 22:00".
@@ -64,17 +62,18 @@ function planCard(now) {
     const a = r0.now ? 'Nu' : hhmm(common);
     head = el('div', { class: 'plan-head' },
       el('span', { class: 'card-h', text: `Billigast att använda el${r0.tomorrow ? ' imorgon' : ''}` }),
-      el('p', { class: 'plan-all', text: end ? `${a}–${hhmm(end)}` : `${r0.now ? 'Nu' : 'Från ' + a} och hela natten` }),
-      d >= 1 ? el('p', { class: 'plan-save', text: `Elen är ${d} % billigare än nu${!r0.now ? ` – starta ${hhmm(common)}` : ''}` }) : null,
-      el('p', { class: 'plan-kr-h', text: 'Det sparar du jämfört med att starta nu:' }));
+      el('p', { class: 'plan-all', text: end ? `${a}–${hhmm(end)}` : r0.now ? 'Nu' : `Från ${a}` }),
+      d >= 1 ? el('p', { class: 'plan-save', text: `Elen är ${d} % billigare än nu${end ? '' : ' – hela natten'}` }) : null,
+      null);
   }
-  const anySave = st.programs.some((p, i) => saveText(p, results[i]));
-  const guessed = st.programs.filter((p, i) => !p.kw && kwOf(p) && saveText(p, results[i])).map((p) => p.name);
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
     ? el('p', { class: 'muted small plan-note', text: 'Olika tider: ingen gemensam start är billig för alla, eftersom programmen har olika längd och startfönster. Ändra under Inställningar → Program.' }) : null;
+  // Gemensam tid: bara perioden och procenten (programmen står i Inställningar). Annars en rad per program.
+  if (common != null && r0) return el('section', { class: 'card plan', 'data-common': hhmm(common) }, head,
+    r0.prel ? el('p', { class: 'muted small plan-note', text: 'prel. – alla priser för natten är inte publicerade än (ca kl. 13).' }) : null,
+    noGain() ? el('p', { class: 'muted small plan-note', text: 'Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris.' }) : null);
   return el('section', { class: 'card plan' }, head,
     rows.length ? el('ul', { class: 'plan-list' }, rows) : el('p', { class: 'muted', text: 'Inga program än. Lägg till under Inställningar → Program.' }),
-    anySave && guessed.length && common == null ? el('p', { class: 'muted small plan-note', text: `Kronorna för ${guessed.join(' och ')} är uppskattade (typisk effekt). Ange kW under Inställningar → Program för exakt belopp.` }) : null,
     note,
     noGain() ? el('p', { class: 'muted small plan-note', text: 'Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris.' }) : null);
 }
@@ -149,7 +148,6 @@ export function history(days) {
   histMemo = { key, r };
   return r;
 }
-const krTxt = (v) => `ca ${v >= 100 ? Math.round(v).toLocaleString('sv-SE') : v.toFixed(2).replace('.', ',')} kr`;
 function historyCard() {
   if (!S.st.programs.length) return null;
   const k = today(), days = Array.from({ length: 365 }, (_, i) => addDays(k, -365 + i));
@@ -159,7 +157,7 @@ function historyCard() {
   return el('section', { class: 'card hist-card' },
     el('p', { class: 'hist-lbl', text: `Med appen ${span}` }),
     el('p', { class: 'hist-big' }, el('b', { text: `${r.pct} %` }), el('span', { text: ' billigare el för dina program' })),
-    el('p', { class: 'muted small', text: `${r.kr != null && r.kr >= 0.005 ? krTxt(r.kr) + ' · ' : ''}${r.n} körningar, planens tid mot att starta när startfönstret öppnar` }),
+    el('p', { class: 'muted small', text: `${r.n} körningar, planens tid mot att starta när startfönstret öppnar` }),
     noGain() ? el('p', { class: 'muted small', text: 'Gäller med kvarts- eller timpris – inte med ditt nuvarande avtal.' }) : null);
 }
 export function source() {
@@ -179,7 +177,6 @@ export function viewToday() {
     el('h1', { class: 'sr-only', text: 'Idag' }),
     nowLine(now),
     planCard(now),
-    historyCard(),
     el('div', { class: 'day-head' }, el('p', { class: 'day-name', text: longDate(sel) }),
     el('div', { class: 'segs', role: 'group', 'aria-label': 'Dag' },
       el('button', { class: 'seg' + (sel === k ? ' on' : ''), 'aria-pressed': String(sel === k), 'data-act': 'which', 'data-id': 'today', text: 'Idag' }),
