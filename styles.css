@@ -514,3 +514,14 @@ main .now-card + .plan { margin-top: 10px; }
 .sc-h { position: absolute; top: 44px; left: 0; font-size: .6875rem; color: var(--on-surface-variant); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .strip-legend { margin-top: 26px; font-size: .75rem; }
 .tm-line { margin: 12px 0 0; font-size: 1rem; }
+/* Remsan som staplar (0.1.38) */
+.strip { align-items: end; height: 110px; padding-top: 18px; }
+.sc { height: 100%; background: none !important; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; position: relative; }
+.sc-bar { display: block; border-radius: 3px 3px 1px 1px; min-height: 6px; }
+.sc.lvl-low .sc-bar { background: var(--low); } .sc.lvl-mid .sc-bar { background: var(--bar-mid); } .sc.lvl-high .sc-bar { background: var(--high); }
+.sc.now { outline: 0; } .sc.now .sc-bar { box-shadow: 0 0 0 2px var(--on-surface); }
+.sc-p { position: absolute; left: 50%; transform: translateX(-50%); font-size: .75rem; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--on-surface); }
+.sc-h { top: auto; bottom: -18px; }
+.strip { margin-bottom: 20px; }
+.sc-p { position: static; transform: none; margin: 0 -14px 2px; text-align: center; }
+.sc-p { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; }

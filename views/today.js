@@ -212,8 +212,12 @@ function stripCard(now) {
   for (let i = 0; i < 24; i++) { const a = t.filter((x) => x.t >= h0 + i * H && x.t < h0 + (i + 1) * H); if (!a.length) break; hours.push({ t: h0 + i * H, p: a.reduce((s, x) => s + x.p, 0) / a.length }); }
   if (hours.length < 2) return null;
   const mean = hours.reduce((s, x) => s + x.p, 0) / hours.length;
-  const cells = hours.map((x, i) => { const h = new Date(x.t).getHours(), lv = level(x.p, mean);
+  // Höjd efter pris: billigaste timmen 20 %, dyraste 100 % – skillnaden syns tydligt. Pris skrivs ut vid billigast och dyrast.
+  const lo = Math.min(...hours.map((x) => x.p)), hi = Math.max(...hours.map((x) => x.p)), iLo = hours.findIndex((x) => x.p === lo), iHi = hours.findIndex((x) => x.p === hi);
+  const cells = hours.map((x, i) => { const h = new Date(x.t).getHours(), lv = level(x.p, mean), pc = hi > lo ? 20 + 80 * (x.p - lo) / (hi - lo) : 60;
     return el('div', { class: `sc lvl-${lv}${i === 0 ? ' now' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
+      i === iLo || i === iHi || i === 0 ? (() => { const l = el('span', { class: 'sc-p', text: ore(x.p) }); l.style.bottom = `calc(${pc.toFixed(0)}% + 3px)`; return l; })() : null,
+      (() => { const b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`; return b; })(),
       el('span', { class: 'sc-h', text: i === 0 ? 'nu' : i > 2 && h % 3 === 0 ? String(h).padStart(2, '0') : '' })); });
   return el('section', { class: 'card strip-card' },
     el('p', { class: 'strip-h', text: `Kommande ${hours.length} timmarna` }),
