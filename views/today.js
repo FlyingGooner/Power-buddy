@@ -192,7 +192,7 @@ function timeline3(pNow, start, avg, end, t, icon, tomorrow, nowLbl = 'Nu', chea
     const endIcon = end && new Date(end).getHours() >= 6 && new Date(end).getHours() < 18 ? '☀️' : '🌙';
     return [el('ol', { class: 'tl3 tl-cheap' + (end ? '' : ' tl3-open'), 'aria-label': 'Priset framåt, öre/kWh' },
       step('tl-low tl-now', 'Nu', pNow, null),
-      el('li', { class: 'tl-mid' }, el('span', { class: 'tl-mid-t', text: end ? `lågt pris ${dur}` : 'lågt pris' })),
+      el('li', { class: 'tl-mid' }, el('span', { class: 'tl-mid-t', text: 'lågt pris' })),
       end ? step('tl-high', `${endIcon} ${hhmm(end)}`, pEnd, d3 > 0 ? `▲ ${d3} %` : null)
         : step('tl-low tl-open', `till minst ${hhmm(t[t.length - 1].t + 15 * 60000)}`, null, 'priser saknas efter'))];
   }
