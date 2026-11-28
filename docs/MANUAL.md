@@ -8,12 +8,12 @@ Debitering: inget är förvalt – välj det som står på elräkningen eller i 
 
 ## Dag
 Fliken Dag visar en dag i taget – först idag. Svep åt vänster eller tryck › för imorgon (när priserna finns, ca kl. 13), åt höger eller ‹ för tidigare dagar. Tryck på rubriken (↺) för att komma tillbaka till idag.
-Överst är en tidslinje: Nu (priset just nu) → 🌙 när det blir billigt (snittpriset då, ▼ hur mycket lägre) → när priset stiger igen (▲ hur mycket). Rött = dyrt, grönt = billigt. Tiden gäller för allt du kan vänta med: disk, tvätt, dusch, laddning.
-För en annan dag än idag börjar tidslinjen med dagens dyraste timme före kvällen.
+Överst är en tidslinje: Nu (priset just nu) → 🌙 när det blir billigt (snittpriset då, ▼ hur mycket lägre) → när priset stiger igen (▲ hur mycket). Grönt = lägre, rött = högre än dygnets snitt. Tiden gäller för allt du kan vänta med: disk, tvätt, dusch, laddning.
+För en annan dag än idag visar den dygnets låga period (grönt) och höga period (rött), i tidsordning.
 Står det ✅ Billigast nu är det bra redan nu.
 prel. betyder preliminär: alla priser för natten är inte publicerade än. Morgondagens priser kommer ca kl. 13.
 Om programmen inte kan starta samtidigt visas en rad per program med egen tid i stället.
-Under tidslinjen visar Pris per timme hela dygnet: höjden är priset, färgen billigt (▼ grönt), medel (● gult) eller dyrt (▲ rött) jämfört med dygnets snitt. Priset står vid nu, billigaste och dyraste timmen. Timmar som passerat är tonade.
+Under tidslinjen visar Pris per timme hela dygnet: höjden är priset, färgen lägre (▼ grönt), normalt (● gult) eller högre (▲ rött) jämfört med dygnets snitt. Skiljer det mindre än 10 öre/kWh mellan dygnets lägsta och högsta timme är staplarna grå och appen säger Jämnt pris – då spelar det ingen roll när du startar. Priset står vid nu, billigaste och dyraste timmen. Timmar som passerat är tonade.
 Priserna är utan skatt och avgifter, om du inte valt Med skatt och påslag under Inställningar → Pris.
 
 ## Så väljs tiden
@@ -22,7 +22,7 @@ För varje kvart i fönstret räknas snittpriset över hela programmets längd, 
 Appen visar den tidigaste start som är högst 10 % dyrare än B (minst 2 öre). Då slipper du vänta en timme för att spara några öre. Marginalen ändrar du under Inställningar → Pris.
 
 ## Alla zoner
-Fliken Zoner visar alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat billigt/medel/dyrt mot zonens eget snitt. Ditt område har en ram.
+Fliken Zoner visar alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat lägre/normalt/högre mot zonens eget snitt (grått vid jämnt pris). Ditt område har en ram.
 Tryck på en ruta för att se den zonens dygn. Där finns Gör till mitt område.
 Under rutorna visar ett linjediagram alla zoner i samma graf, så att skillnaden mellan t.ex. SE1 och SE4 syns.
 

@@ -4,7 +4,11 @@ import { addDays, wallTime, FIRST_DAY, planAll, cheapUntil, savingKr, kwOf, back
 import { S, el, today, longDate, ore, timeline } from '../ui.js';
 import { dayChart, zonesChart } from './chart.js';
 
-const LVL = { low: '▼ billigt', mid: '● medel', high: '▲ dyrt' };
+const LVL = { low: '▼ lägre', mid: '● normalt', high: '▲ högre', flat: '● jämnt' };   // jämfört med dygnets snitt (2026-11-28: inte billigt/dyrt)
+// Jämnt pris: skillnaden mellan dygnets lägsta och högsta timme under 10 öre/kWh – då spelar det ingen roll när man startar.
+const FLAT = 1000, FLAT_TXT = 'Jämnt pris hela dagen – det spelar ingen roll när du startar.';
+const hourly = (sl) => { const H = 3600000, by = new Map(); for (const x of sl) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); } return [...by].map(([, [s2, n]]) => s2 / n); };
+const isFlat = (sl) => { const h = hourly(sl); return h.length > 0 && Math.max(...h) - Math.min(...h) < FLAT; };
 export const unit = () => (S.st.mode === 'total' ? 'öre/kWh, med skatt och påslag' : 'öre/kWh, utan skatt och avgifter');
 // Visade perioder för en dag (spot eller totalpris, kvart eller timme).
 export function daySlots(k, zone = S.st.zone) {
@@ -92,7 +96,7 @@ function zoneTiles(now) {
   const k = today();
   return el('section', { class: 'zones' },
     el('div', { class: 'zone-grid' }, ZONES.map((z) => {
-      const sl = daySlots(k, z), s = stats(sl.map((x) => x.p)), c = curOf(sl, now), lv = c && s ? level(c.p, s.mean) : null, me = z === S.st.zone;
+      const sl = daySlots(k, z), s = stats(sl.map((x) => x.p)), c = curOf(sl, now), lv = c && s ? (isFlat(sl) ? 'flat' : level(c.p, s.mean)) : null, me = z === S.st.zone;
       return el('button', { class: `zone-tile${lv ? ' lvl-' + lv : ''}${me ? ' me' : ''}`, 'data-act': 'zone', 'data-id': z, 'aria-label': `${z} ${ZONE_NAMES[z]}${me ? ', mitt område' : ''}` },
         el('span', { class: 'zt-head' }, el('b', { text: z }), me ? el('span', { text: 'mitt' }) : null),
         el('span', { class: 'zt-now', text: c ? ore(c.p) : '–' }),
@@ -113,7 +117,7 @@ function nowLine(now) {
   const k = today(), sl = daySlots(k), cur = sl.find((s) => now >= s.t && now < s.t + s.min * 60000);
   const chip = el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] });
   if (!cur) return el('section', { class: 'card now-card' }, el('div', { class: 'now-top' }, el('span', { class: 'now-lbl', text: 'Nu' }), chip), el('p', { class: 'now-line-txt muted', text: 'Priset nu saknas' }));
-  const s = stats(sl.map((x) => x.p)), lv = level(cur.p, s.mean), end = cur.t + cur.min * 60000;
+  const s = stats(sl.map((x) => x.p)), lv = isFlat(sl) ? 'flat' : level(cur.p, s.mean), end = cur.t + cur.min * 60000;
   return el('section', { class: `card now-card now-${lv}` },
     el('div', { class: 'now-top' }, el('span', { class: 'now-lbl', text: `Nu ${hhmm(cur.t)}–${hhmm(end)}` }), chip),
     el('p', { class: 'now-line-txt' },
@@ -188,7 +192,7 @@ function timeline3(pNow, start, avg, end, t, icon, tomorrow, nowLbl = 'Nu', chea
     const endIcon = end && new Date(end).getHours() >= 6 && new Date(end).getHours() < 18 ? '☀️' : '🌙';
     return [el('ol', { class: 'tl3 tl-cheap' + (end ? '' : ' tl3-open'), 'aria-label': 'Priset framåt, öre/kWh' },
       step('tl-low tl-now', 'Nu', pNow, null),
-      el('li', { class: 'tl-mid' }, el('span', { class: 'tl-mid-t', text: end ? `billigt ${dur}` : 'billigt' })),
+      el('li', { class: 'tl-mid' }, el('span', { class: 'tl-mid-t', text: end ? `lågt pris ${dur}` : 'lågt pris' })),
       end ? step('tl-high', `${endIcon} ${hhmm(end)}`, pEnd, d3 > 0 ? `▲ ${d3} %` : null)
         : step('tl-low tl-open', `till minst ${hhmm(t[t.length - 1].t + 15 * 60000)}`, null, 'priser saknas efter'))];
   }
@@ -224,9 +228,11 @@ export function viewToday() {
     el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '-1', 'aria-label': 'Dagen före', text: '‹', disabled: k <= FIRST_DAY }),
     el('button', { class: 'day-title', 'data-act': 'tday', 'data-id': '0', text: name ? `${name} · ${longDate(k)}` : longDate(k), title: off ? 'Tillbaka till idag' : '' }),
     el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Dagen efter', text: '›', disabled: off >= (has1 ? 1 : 0) }));
-  const pc = (other && dayCard(k)) || planCard(vnow, other), tl3 = pc.querySelector('.tl3');
+  const flatDay = isFlat(daySlots(k));
+  const pc = flatDay ? el('section', { class: 'card plan flat-card' }, el('p', { class: 'flat-big', text: '😌 Jämnt pris' }), el('p', { class: 'muted', text: FLAT_TXT }))
+    : (other && dayCard(k)) || planCard(vnow, other), tl3 = pc.querySelector('.tl3');
   if (tl3) pc.prepend(el('div', { class: 'tl-top' }, el('span', { class: 'muted small', text: unit(), title: pc.dataset.prel ? 'Preliminär – alla priser för natten är inte publicerade än (ca kl. 13)' : '' }, pc.dataset.prel ? el('span', { class: 'prel', text: ' prel.' }) : null), el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] })));
-  const out = [nav, ...(tl3 || other ? [pc] : [nowLine(now), pc]), stripCard(now, k), source(), updated()];
+  const out = [nav, ...(tl3 || other || flatDay ? (flatDay && !other ? [nowLine(now), pc] : [pc]) : [nowLine(now), pc]), stripCard(now, k), source(), updated()];
   dayK = null;
   return out;
 }
@@ -255,12 +261,13 @@ function dayCard(k) {
     el('span', { class: 'tl-p' }, el('b', { text: ore(w.p) }), el('span', { class: 'funit', text: ' öre' })),
     el('span', { class: 'tl-chg', text: chg }));
   const up = lo.p > 0 ? Math.round((hi.p / lo.p - 1) * 100) : 0;
-  const a = step('tl-low tl-now', lo, '▼ billigast'), b = step('tl-high', hi, up > 0 ? `▲ ${up} %` : '▲ dyrast');
+  const a = step('tl-low tl-now', lo, '▼ lägst'), b = step('tl-high', hi, up > 0 ? `▲ ${up} %` : '▲ högst');
   const loFirst = lo.t < hi.t;
   return el('section', { class: 'card plan' }, el('div', { class: 'day-tl' },
     el('ol', { class: 'tl3 tl2' + (loFirst ? ' tl2-up' : ''), 'aria-label': 'Dygnets billiga och dyra period, öre/kWh' }, loFirst ? [a, b] : [b, a])));
 }
 
+const hi0 = (h) => Math.max(...h.map((x) => x.p)), lo0 = (h) => Math.min(...h.map((x) => x.p));
 function stripCard(now, k) {
   // Ett dygn i taget (idag eller imorgon, ‹ › och svep). En stapel per timme, höjd efter pris, färg mot dygnets snitt.
   const H = 3600000, k0 = today(), sl = daySlots(k);
@@ -269,16 +276,17 @@ function stripCard(now, k) {
   const hours = [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n }));
   const nav = el('p', { class: 'strip-h', text: 'Pris per timme' });
   if (hours.length < 2) return el('section', { class: 'card strip-card swipe' }, nav, el('p', { class: 'muted', text: 'Inga priser för den här dagen' }));
+  const flat = hi0(hours) - lo0(hours) < FLAT;
   const mean = hours.reduce((s, x) => s + x.p, 0) / hours.length, nowH = Math.floor(now / H) * H;
   const lo = Math.min(...hours.map((x) => x.p)), hi = Math.max(...hours.map((x) => x.p)), iLo = hours.findIndex((x) => x.p === lo), iHi = hours.findIndex((x) => x.p === hi), iNow = hours.findIndex((x) => x.t === nowH);
-  const cells = hours.map((x, i) => { const h = new Date(x.t).getHours(), lv = level(x.p, mean), pc = hi > lo ? 20 + 80 * (x.p - lo) / (hi - lo) : 60;
+  const cells = hours.map((x, i) => { const h = new Date(x.t).getHours(), lv = flat ? 'flat' : level(x.p, mean), pc = hi > lo ? 20 + 80 * (x.p - lo) / (hi - lo) : 60;
     return el('div', { class: `sc lvl-${lv}${i === iNow ? ' now' : ''}${k === k0 && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
       i === iNow || ((i === iLo || i === iHi) && (iNow < 0 || Math.abs(i - iNow) > 1)) ? (() => { const l = el('span', { class: 'sc-p', text: ore(x.p) }); l.style.bottom = `calc(${pc.toFixed(0)}% + 3px)`; return l; })() : null,
       (() => { const b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`; return b; })(),
       el('span', { class: 'sc-h', text: i === iNow ? 'nu' : h % 6 === 0 && (iNow < 0 || Math.abs(i - iNow) > 1) ? String(h).padStart(2, '0') : '' })); });
   return el('section', { class: 'card strip-card swipe' }, nav,
     el('div', { class: 'strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
-    el('p', { class: 'legend strip-legend' }, el('span', { class: 'lg lvl-low', text: '▼ billigt' }), el('span', { class: 'lg lvl-mid', text: '● medel' }), el('span', { class: 'lg lvl-high', text: '▲ dyrt' })));
+    flat ? null : el('p', { class: 'legend strip-legend' }, el('span', { class: 'lg lvl-low', text: LVL.low }), el('span', { class: 'lg lvl-mid', text: LVL.mid }), el('span', { class: 'lg lvl-high', text: LVL.high })));
 }
 
 // Vy: Zoner – alla fyra elområden idag: rutor och linjediagram.

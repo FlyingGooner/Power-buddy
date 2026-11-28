@@ -8,12 +8,12 @@ Open the app, read the plan at the top, close. That is all.
 
 ## Day
 The Day tab shows one day at a time – today first. Swipe left or tap › for tomorrow (once the prices are out, about 13:00), right or ‹ for earlier days. Tap the heading (↺) to go back to today.
-At the top is a timeline: Now (the price right now) → 🌙 when it gets cheap (the average price then, ▼ how much lower) → when the price rises again (▲ how much). Red = expensive, green = cheap. The time applies to everything that can wait: dishwasher, washing, shower, charging.
-For a day other than today the timeline starts with the day's most expensive hour before the evening.
+At the top is a timeline: Now (the price right now) → 🌙 when it gets cheap (the average price then, ▼ how much lower) → when the price rises again (▲ how much). Green = lower, red = higher than the day's average. The time applies to everything that can wait: dishwasher, washing, shower, charging.
+For a day other than today it shows the day's low period (green) and high period (red), in time order.
 ✅ Cheapest now means now is already a good time.
 prel. means preliminary: not all prices for the night are published yet. Tomorrow's prices arrive about 13:00.
 If the programmes can't start at the same time, one line per programme with its own time is shown instead.
-Below the timeline, Price per hour shows the whole day: the height is the price, the colour cheap (▼ green), average (● yellow) or expensive (▲ red) compared with the day's average. The price is shown at now, the cheapest and the most expensive hour. Hours that have passed are faded.
+Below the timeline, Price per hour shows the whole day: the height is the price, the colour lower (▼ green), normal (● yellow) or higher (▲ red) compared with the day's average. If the day's lowest and highest hour differ by less than 10 öre/kWh the bars are grey and the app says Even price – then it doesn't matter when you start. The price is shown at now, the cheapest and the most expensive hour. Hours that have passed are faded.
 Prices are excluding tax and fees, unless you chose With tax and mark-up under Settings → Price.
 
 ## How the time is chosen
@@ -22,7 +22,7 @@ For every quarter in the window the average price over the whole programme is ca
 The app shows the earliest start that is at most 10 % more expensive than B (at least 2 öre). So you do not have to wait an hour to save a few öre. Change the margin under Settings → Price.
 
 ## All zones
-The Zones tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured cheap/average/expensive against the zone's own average. Your zone has a frame.
+The Zones tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured lower/normal/higher against the zone's own average (grey when the price is even). Your zone has a frame.
 Tap a tile to see that zone's day. There you find Make it my zone.
 Below the tiles a line chart shows all zones in one graph, so the difference between e.g. SE1 and SE4 is visible.
 

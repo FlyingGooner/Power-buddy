@@ -557,3 +557,8 @@ html, body, main, header { touch-action: pan-y; }
 .tl3.tl2::before { left: 25%; right: 25%; background: linear-gradient(90deg, var(--high), var(--low)); }
 .tl3.tl2.tl2-up::before { background: linear-gradient(90deg, var(--low), var(--high)); }
 .day-tl { padding: 4px 0 8px; }
+/* Jämnt pris (2026-11-28): neutral färg när dygnets skillnad är under 10 öre. */
+.sc.lvl-flat .sc-bar { background: var(--outline); }
+.zone-tile.lvl-flat { background: var(--outline-variant); }
+.lvl-badge.lvl-flat { background: var(--outline-variant); color: var(--on-surface-variant); }
+.flat-card { padding: 14px 16px; } .flat-big { font-size: 1.5rem; font-weight: 600; margin: 0 0 4px; }

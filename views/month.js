@@ -25,7 +25,7 @@ export function viewMonth() {
         Array.from({ length: lead }, () => el('span', { class: 'cal-cell empty' })),
         m.per.map((d) => el('button', { class: `cal-cell${d.s ? ' lvl-' + level(d.s.mean, m.mean) : ' none'}${d.k === today() ? ' today' : ''}`, 'data-act': 'day', 'data-k': d.k, 'aria-label': `${shortDate(d.k)}${d.s ? ', medel ' + ore(d.s.mean) : ''}` },
           el('span', { class: 'cal-n', text: String(Number(d.k.slice(8))) }), el('span', { class: 'cal-p', text: d.s ? ore(d.s.mean) : '' })))),
-      el('p', { class: 'muted small center legend' }, el('span', { class: 'lg lvl-low', text: '▼ billig' }), el('span', { class: 'lg lvl-mid', text: '● medel' }), el('span', { class: 'lg lvl-high', text: '▲ dyr' }))),
+      el('p', { class: 'muted small center legend' }, el('span', { class: 'lg lvl-low', text: '▼ lägre' }), el('span', { class: 'lg lvl-mid', text: '● normalt' }), el('span', { class: 'lg lvl-high', text: '▲ högre' }))),
     el('section', { class: 'card sum' },
       el('div', { class: 'stats' },
         el('div', { class: 'stat' }, el('span', { class: 'stat-n', text: lo ? ore(lo.s.mean) : '–' }), el('span', { text: lo ? `Lägst ${shortDate(lo.k)}` : 'Lägst' })),
