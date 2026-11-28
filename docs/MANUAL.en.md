@@ -41,7 +41,7 @@ A window can cross midnight, e.g. 22:00–02:00.
 Remove a programme with Remove – Undo is there right after.
 
 ## Price
-Spot price is the power exchange price without VAT. Choose Approximate total price to add your supplier's mark-up, the energy tax and VAT. The grid fee is not included.
+The app first shows the electricity price only – the power exchange price, without tax, VAT or mark-up. Choose With tax and mark-up to add your supplier's mark-up, the energy tax and VAT. The grid fee is not included.
 The energy tax is preset to 36 öre/kWh (2026, without VAT). Some municipalities in northern Sweden have a lower tax – change the value then.
 
 ## Bidding zone

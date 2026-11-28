@@ -76,10 +76,10 @@ export function viewSettings() {
         st.programs.length ? el('ul', { class: 'prog-list' }, st.programs.map((p) => el('li', {}, el('button', { class: 'prog-row', 'data-act': 'pedit', 'data-id': p.id },
           el('b', { text: p.name }), el('span', { class: 'muted small', text: `${durText(p.minutes)} · start ${p.from}–${p.to} · ${daysText(p.days)}${p.kw ? ` · ${String(p.kw).replace('.', ',')} kW` : ''}` }))))) : null,
         st.programs.length < LIM.programs ? el('button', { class: 'link', 'data-act': 'padd', text: '+ Nytt program' }) : null))),
-    group('price', 'Pris', st.mode === 'total' ? 'Totalpris' : 'Spotpris',
+    group('price', 'Pris', st.mode === 'total' ? 'Med skatt och påslag' : 'Bara elpriset',
       el('section', { class: 'card set-sec' }, el('div', { class: 'set-body' },
-        sel('mode', 'Visa', [['spot', 'Spotpris'], ['total', 'Ungefärligt totalpris']], st.mode),
-        el('p', { class: 'muted small', text: 'Spotpris = elbörsens pris utan moms. Totalpris = spotpris + påslag + elskatt, med moms om du vill. Nätavgiften ingår inte.' }),
+        sel('mode', 'Visa', [['spot', 'Bara elpriset'], ['total', 'Med skatt och påslag (ungefär)']], st.mode),
+        el('p', { class: 'muted small', text: 'Bara elpriset = priset på elbörsen, utan skatt, moms och påslag. Med skatt och påslag = elpriset + ditt påslag + elskatt, med moms om du vill. Nätavgiften ingår inte.' }),
         st.mode === 'total' ? [
           numIn('markup', 'Påslag (öre/kWh)', st.markup),
           numIn('tax', 'Elskatt (öre/kWh)', st.tax),

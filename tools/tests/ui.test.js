@@ -124,7 +124,7 @@ T.test('Totalpris: påslag, elskatt och moms', async () => {
   change(q('select[data-act="mode"]'), 'total'); await T.wait();
   T.eq(stored().mode, 'total'); T.ok(q('input[data-act="tax"]'));
   await tab('today');
-  T.ok(/totalpris/.test(q('.now-line-txt').textContent));
+  T.ok(/skatt och påslag/.test(q('.now-line-txt').textContent));
 });
 T.test('Radera all data: alla pb.-nycklar bort, välkomstrutan visas', async () => {
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="data"]').open = true; await T.wait();

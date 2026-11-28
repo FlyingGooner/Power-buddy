@@ -41,7 +41,7 @@ Ett fönster kan gå över midnatt, t.ex. 22:00–02:00.
 Ta bort ett program med Ta bort – Ångra finns direkt efteråt.
 
 ## Pris
-Spotpris är elbörsens pris utan moms. Välj Ungefärligt totalpris för att lägga till ditt påslag, elskatten och moms. Nätavgiften ingår inte.
+Appen visar först bara elpriset – priset på elbörsen, utan skatt, moms och påslag. Välj Med skatt och påslag för att lägga till ditt påslag, elskatten och moms. Nätavgiften ingår inte.
 Elskatten är förvald till 36 öre/kWh (2026, utan moms). Vissa kommuner i norra Sverige har lägre elskatt – ändra då värdet.
 
 ## Elområde

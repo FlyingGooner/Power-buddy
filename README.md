@@ -5,7 +5,7 @@ Elpriset (kvartspris) i SE1–SE4 och när det är bäst att starta disk, tvätt
 **Öppna:** https://flyinggooner.github.io/Power-buddy/ · **En fil:** [power-buddy.html](power-buddy.html)
 
 - **Planen** överst: "Disk fr. 22:45" – tidigaste bra start i ditt startfönster (`goodStart()` i `store.js`).
-- Idag/Imorgon med diagram per kvart, Vecka och Månad bakåt i tiden, jämför två områden, spotpris eller ungefärligt totalpris.
+- Idag/Imorgon med diagram per kvart, Vecka och Månad bakåt i tiden, jämför två områden, bara elpriset eller med skatt och påslag.
 - Priserna hämtas av GitHub Action `prices.yml` från Elpriset just nu.se och sparas i `data/prices/`. Appen läser bara från sin egen sida (`connect-src 'self'`).
 - Svenska och engelska, ljust och mörkt tema, fungerar offline med det som redan hämtats. Krypterad backup av inställningar och program.
 

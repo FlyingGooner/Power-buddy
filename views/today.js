@@ -5,7 +5,7 @@ import { S, el, today, longDate, ore, timeline } from '../ui.js';
 import { dayChart, zonesChart } from './chart.js';
 
 const LVL = { low: '▼ billigt', mid: '● medel', high: '▲ dyrt' };
-export const unit = () => (S.st.mode === 'total' ? 'öre/kWh, totalpris' : 'öre/kWh, spotpris');
+export const unit = () => (S.st.mode === 'total' ? 'öre/kWh, med skatt och påslag' : 'öre/kWh, utan skatt och avgifter');
 // Visade perioder för en dag (spot eller totalpris, kvart eller timme).
 export function daySlots(k, zone = S.st.zone) {
   const a = dayPrices(zone, k);
@@ -55,7 +55,7 @@ function planCard(now) {
   // Överst: perioden (start – när priset stiger) och hur mycket billigare elen är då än nu.
   let head = el('h2', { class: 'card-h', text: 'Bästa start' });
   if (common != null && r0) {
-    const t = tl(), e = cheapUntil(t, common), end = e && e - common <= 12 * 3600000 ? e : null;
+    const t = tl(), e = cheapUntil(t, common), end = e || null;   // när priset stiger igen (inom ett dygn); null = billigt så långt priserna räcker
     const inP = t.filter((x) => x.t >= common && x.t < (end || common + 8 * 3600000)), cur = t.find((x) => now >= x.t && now < x.t + 15 * 60000);
     const avg = inP.length ? inP.reduce((a, x) => a + x.p, 0) / inP.length : null;
     const up = !r0.now && avg != null && avg > 0 && cur && cur.p > avg ? Math.round((cur.p / avg - 1) * 100) : 0;   // så mycket dyrare nu än i perioden
@@ -176,7 +176,8 @@ function timeline3(pNow, start, avg, end, t, icon, tomorrow) {
   return [el('ol', { class: 'tl3' + (end ? '' : ' tl3-open'), 'aria-label': 'Priset framåt, öre/kWh' },
     step('tl-high', 'Nu', pNow, null),
     step('tl-low', `${icon} ${tomorrow ? 'imorgon ' : ''}${hhmm(start)}`, avg, `▼ ${Math.abs(d1)} %`),
-    end ? step('tl-high', `${hhmm(end)}`, pEnd, d2 != null && d2 > 0 ? `▲ ${d2} %` : null) : step('tl-low tl-open', '🌙 hela natten', null, null))];
+    end ? step('tl-high', `${new Date(end).getHours() >= 6 && new Date(end).getHours() < 18 ? '☀️' : '🌙'} ${hhmm(end)}`, pEnd, d2 != null && d2 > 0 ? `▲ ${d2} %` : null)
+      : step('tl-low tl-open', `till minst ${hhmm(t[t.length - 1].t + 15 * 60000)}`, null, 'priser saknas efter'))];
 }
 // Pris i kr (två decimaler, komma) eller öre (heltal). p i hundradels öre.
 const money = (p, kr) => (kr ? (p / 10000).toFixed(2).replace('.', ',') : ore(p));
