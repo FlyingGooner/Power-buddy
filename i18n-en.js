@@ -251,6 +251,7 @@ I18N.add({
   [/^(.+): priser saknas$/, (g, tr) => `${tr(g[1])}: no prices yet`], [/^(.+): inte idag eller imorgon$/, (g, tr) => `${tr(g[1])}: not today or tomorrow`],
   [/^imorgon fr\. (\d\d:\d\d)$/, 'tomorrow from $1'], [/^fr\. (\d\d:\d\d)$/, 'from $1'], [/^Nu (\d\d:\d\d)–(\d\d:\d\d)$/, 'Now $1–$2'],
   [/^Sparar (\d+) %( · ca (.+) kr)?$/, (g) => `Saves ${g[1]} %${g[3] ? ` · about ${g[3]} kr` : ''}`],
+  [/^(\d+) % billigare än att starta nu( · ca (.+) kr)?$/, (g) => `${g[1]} % cheaper than starting now${g[3] ? ` · about ${g[3]} kr` : ''}`],
   [/^klar (\d\d:\d\d)$/, 'done $1'], [/^(.+) · start (\d\d:\d\d)–(\d\d:\d\d)$/, (g, tr) => `${tr(g[1])} · start ${g[2]}–${g[3]}`], [/^Lägst (\d.*\D.*)$/, 'Lowest $1'], [/^Högst (\d.*\D.*)$/, 'Highest $1'],
   [/^Lägst (\d\d:\d\d)$/, 'Lowest $1'], [/^Högst (\d\d:\d\d)$/, 'Highest $1'],
   [/^Billigaste timmen: (.+)$/, 'Cheapest hour: $1'], [/^Billigaste (\d) timmarna i följd: (.+)$/, 'Cheapest $1 hours in a row: $2'],

@@ -431,7 +431,7 @@ main .now-card + .plan { margin-top: 10px; }
 .plan-text .why { font-size: .75rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
 .plan-text { align-items: center; }
 .plan-text .pt-end { font-size: 1rem; font-weight: 500; color: var(--on-surface-variant); }
-.plan-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 10px 6px 0; border-bottom: 1px solid var(--outline-variant); }
+.plan-head { padding: 4px 10px 8px 0; border-bottom: 1px solid var(--outline-variant); }
 .plan-head .card-h { margin: 4px 10px 0; font-size: .9375rem; color: var(--on-surface); }
 .plan-all { font-size: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* Månad (0.1.4) */
@@ -447,3 +447,5 @@ main .now-card + .plan { margin-top: 10px; }
 .card.sum .stat-n { font-size: 1.375rem; }
 .read-meta.cmp { margin: 10px 2px 0; padding-top: 10px; border-top: 1px solid var(--outline-variant); font-size: .9375rem; }
 .plan-text .save { font-size: .8125rem; font-weight: 600; color: var(--low); font-variant-numeric: tabular-nums; }
+.ph-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.plan-save { margin: 2px 0 0 10px; font-size: 1rem; font-weight: 600; color: var(--low); text-align: right; font-variant-numeric: tabular-nums; }

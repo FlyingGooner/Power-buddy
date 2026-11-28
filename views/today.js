@@ -46,9 +46,16 @@ function planCard(now) {
       r?.prel ? el('span', { class: 'prel', text: 'prel.', title: 'Preliminär – alla priser för perioden är inte publicerade än' }) : null));
   });
   const r0 = results.find((r) => r && !r.nodata && r.start === common);
+  // Hela planen mot att starta allt nu: viktat med energi (kW × h; okänd effekt räknas som 1 kW).
+  let eNow = 0, eAt = 0, kr = 0, krOk = true;
+  st.programs.forEach((p, i) => { const r = results[i]; if (!r || r.nodata || r.nowAvg == null) return; const e = (kwOf(p) || 1) * p.minutes / 60;
+    eNow += r.nowAvg * e; eAt += r.avg * e; const k = savingKr({ ...p, kw: kwOf(p) }, r); if (k == null) krOk = false; else kr += k; });
+  const tot = eNow > 0 && eAt < eNow ? Math.round((1 - eAt / eNow) * 100) : 0;
   const head = common != null && r0
-    ? el('div', { class: 'plan-head' }, el('span', { class: 'card-h', text: r0.now ? 'Bäst att starta allt' : `Bäst att starta allt${r0.tomorrow ? ' imorgon' : ''}` }),
-        el('span', { class: 'plan-all', text: r0.now ? 'nu' : `fr. ${hhmm(common)}` }))
+    ? el('div', { class: 'plan-head' },
+        el('div', { class: 'ph-row' }, el('span', { class: 'card-h', text: r0.now ? 'Bäst att starta allt' : `Bäst att starta allt${r0.tomorrow ? ' imorgon' : ''}` }),
+          el('span', { class: 'plan-all', text: r0.now ? 'nu' : `fr. ${hhmm(common)}` })),
+        !r0.now && tot >= 1 ? el('p', { class: 'plan-save', text: `${tot} % billigare än att starta nu${krOk && kr >= 0.005 ? ` · ca ${kr.toFixed(2).replace('.', ',')} kr` : ''}` }) : null)
     : el('h2', { class: 'card-h', text: 'Bästa start' });
   const anySave = st.programs.some((p, i) => saveText(p, results[i]));
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
