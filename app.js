@@ -132,7 +132,8 @@ function visibleDays() {
   const k = today();
   if (S.day) return [S.day];
   if (view === 'month') { const ym = S.month || k.slice(0, 7); return [ym, shiftMonth(ym, -1), shiftMonth(ym, -12)].flatMap((m) => monthDays(m).days); }
-  return [addDays(k, -1), k, addDays(k, 1)];
+  const d = addDays(k, S.dayOff || 0);
+  return [addDays(d, -1), d, addDays(d, 1), addDays(k, 1)];
 }
 let fetching = false;
 async function refresh() {
@@ -168,8 +169,7 @@ app.addEventListener('click', (ev) => {
   if (t.tagName === 'INPUT' || t.tagName === 'SELECT') return;   // fält hanteras av change
   const { act, id } = t.dataset;
   switch (act) {
-    case 'which': S.which = id === 'tomorrow' ? 'tomorrow' : 'today'; break;
-    case 'tday': S.which = id === '1' ? 'tomorrow' : 'today'; break;   // pilar och svep i dagens diagram
+    case 'tday': S.dayOff = id === '0' ? 0 : Math.min(1, S.dayOff + Number(id)); break;   // Dag: pilar och svep, bakåt hur långt som helst, framåt till imorgon
     case 'bar': { const i = Number(t.dataset.i), k = t.dataset.k; if (!validDate(k) || !Number.isInteger(i)) return; S.bar = { k, i }; break; }
     case 'barclose': S.bar = null; break;
     case 'prog': S.prog = id; break;

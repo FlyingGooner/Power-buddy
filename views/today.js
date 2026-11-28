@@ -1,6 +1,6 @@
 // Vy: Idag (dashboard) – Planen överst (en rad per program), priset nu och dygnets diagram i mitt område, alla zoner (2×2-rutor + linjediagram).
 // Lager: dagsvy (från Vecka/Månad), en stapel, ett program i planen och en zons dygn (S.zone). Rendering: el()/svg(), aldrig HTML.
-import { addDays, wallTime, planAll, cheapUntil, savingKr, kwOf, backtest, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
+import { addDays, wallTime, FIRST_DAY, planAll, cheapUntil, savingKr, kwOf, backtest, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
 import { S, el, today, longDate, ore, timeline } from '../ui.js';
 import { dayChart, zonesChart } from './chart.js';
 
@@ -11,7 +11,8 @@ export function daySlots(k, zone = S.st.zone) {
   const a = dayPrices(zone, k);
   return a ? bySetting(k, a, S.st.res).map((s) => ({ ...s, p: shown(s.p, S.st) })) : [];
 }
-const tl = () => timeline(S.st.zone).map((s) => ({ ...s, p: shown(s.p, S.st) }));
+let dayK = null;   // dagen som visas i Dag (null = idag)
+const tl = () => timeline(S.st.zone, dayK || today()).map((s) => ({ ...s, p: shown(s.p, S.st) }));
 const DUR = (m) => (m % 60 ? `${Math.floor(m / 60) ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min` : `${m / 60} h`);
 export const durText = DUR;
 
@@ -200,15 +201,21 @@ function updated() {
 }
 
 export function viewToday() {
-  const now = Date.now(), k0 = today(), k1 = addDays(k0, 1), has1 = daySlots(k1).length > 0, tm = S.which === 'tomorrow' && has1, k = tm ? k1 : k0;
-  const vnow = tm ? wallTime(k1, '06:00') : now;   // imorgon: planen räknas från morgonen
+  const now = Date.now(), k0 = today(), k1 = addDays(k0, 1), has1 = daySlots(k1).length > 0;
+  const off = Math.max(-3650, Math.min(has1 ? 1 : 0, S.dayOff || 0)), k = addDays(k0, off), other = off !== 0;
+  if (off !== S.dayOff) S.dayOff = off;
+  dayK = other ? k : null;
+  const vnow = other ? wallTime(k, '06:00') : now;   // annan dag: planen räknas från morgonen
+  const name = off === 0 ? 'Idag' : off === 1 ? 'Imorgon' : off === -1 ? 'Igår' : null;
   const nav = el('div', { class: 'day-nav' },
-    el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '0', 'aria-label': 'Idag', text: '‹', disabled: !tm }),
-    el('h1', { class: 'day-title', text: `${tm ? 'Imorgon' : 'Idag'} · ${longDate(k)}` }),
-    el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Imorgon', text: '›', disabled: tm || !has1 }));
-  const pc = planCard(vnow, tm), tl3 = pc.querySelector('.tl3');
+    el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '-1', 'aria-label': 'Dagen före', text: '‹', disabled: k <= FIRST_DAY }),
+    el('button', { class: 'day-title', 'data-act': 'tday', 'data-id': '0', text: name ? `${name} · ${longDate(k)}${off ? ' ↺' : ''}` : `${longDate(k)} ↺` }),
+    el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Dagen efter', text: '›', disabled: off >= (has1 ? 1 : 0) }));
+  const pc = planCard(vnow, other), tl3 = pc.querySelector('.tl3');
   if (tl3) pc.prepend(el('div', { class: 'tl-top' }, el('span', { class: 'muted small', text: unit() }), el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] })));
-  return [nav, ...(tl3 || tm ? [pc] : [nowLine(now), pc]), stripCard(now, k), source(), updated()];
+  const out = [nav, ...(tl3 || other ? [pc] : [nowLine(now), pc]), stripCard(now, k), source(), updated()];
+  dayK = null;
+  return out;
 }
 
 function stripCard(now, k) {
@@ -222,7 +229,7 @@ function stripCard(now, k) {
   const mean = hours.reduce((s, x) => s + x.p, 0) / hours.length, nowH = Math.floor(now / H) * H;
   const lo = Math.min(...hours.map((x) => x.p)), hi = Math.max(...hours.map((x) => x.p)), iLo = hours.findIndex((x) => x.p === lo), iHi = hours.findIndex((x) => x.p === hi), iNow = hours.findIndex((x) => x.t === nowH);
   const cells = hours.map((x, i) => { const h = new Date(x.t).getHours(), lv = level(x.p, mean), pc = hi > lo ? 20 + 80 * (x.p - lo) / (hi - lo) : 60;
-    return el('div', { class: `sc lvl-${lv}${i === iNow ? ' now' : ''}${x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
+    return el('div', { class: `sc lvl-${lv}${i === iNow ? ' now' : ''}${k === k0 && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
       i === iLo || i === iHi || i === iNow ? (() => { const l = el('span', { class: 'sc-p', text: ore(x.p) }); l.style.bottom = `calc(${pc.toFixed(0)}% + 3px)`; return l; })() : null,
       (() => { const b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`; return b; })(),
       el('span', { class: 'sc-h', text: i === iNow ? 'nu' : h % 6 === 0 && (iNow < 0 || Math.abs(i - iNow) > 1) ? String(h).padStart(2, '0') : '' })); });

@@ -538,3 +538,4 @@ main .now-card + .plan { margin-top: 10px; }
 .day-nav .icon.sm { width: 40px; height: 40px; background: var(--surface-container-high); font-size: 1.25rem; }
 .day-nav .icon.sm:disabled { visibility: hidden; }
 .tl-open .tl-chg { background: none; color: var(--on-surface-variant); font-weight: 400; font-size: .8125rem; padding: 0; }
+.day-title { border: 0; background: none; color: var(--on-surface); font: inherit; font-size: 1.0625rem; font-weight: 500; min-height: 40px; cursor: pointer; }

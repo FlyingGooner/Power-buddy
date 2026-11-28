@@ -4,7 +4,7 @@ import { load, dateKey, parseKey, addDays, hhmm, ore, dayPrices, quarters, ZONES
 export const today = () => dateKey(new Date());
 export const S = {
   st: load(),      // inställningar och program (pb.settings)
-  which: 'today',  // Idag: 'today' | 'tomorrow'
+  dayOff: 0,       // Dag: 0 = idag, 1 = imorgon, -1 = igår …
   week: null,      // Vecka: måndagen som visas
   month: null,     // Månad: 'ÅÅÅÅ-MM'
   day: null,       // dagsvy (lager): 'ÅÅÅÅ-MM-DD'
