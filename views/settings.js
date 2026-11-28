@@ -25,12 +25,12 @@ const APPS = [
   ['Football, not soccer', 'Football-not-soccer', 'Football-not-soccer.html'],
   ['Shopping buddy', 'Shopping-buddy', 'shopping-buddy.html'],
   ['Task buddy', 'Stress-control', 'Stress-control.html'],
-  ['Power buddy', 'power-buddy', 'power-buddy.html'],
+  ['Power buddy', 'Power-buddy', 'power-buddy.html'],
 ];
 // Alla mina appar (STANDARD 8). el() släpper inte igenom href, så de fasta adresserna sätts med Object.assign (aldrig data).
 function appsList() {
   return el('div', { class: 'dl-src' }, APPS.map(([name, repo, file]) => {
-    const me = repo === 'power-buddy';
+    const me = repo === 'Power-buddy';
     return el('div', { class: 'dl-app' }, el('b', { 'data-no-tr': '' }, name, me ? el('span', { class: 'muted', text: ` ${self.I18N.tr('(den här)')}` }) : null),
       Object.assign(el('a', { class: 'link', target: '_blank', rel: 'noopener', text: 'Öppna' }), { href: `https://flyinggooner.github.io/${repo}/` }),
       Object.assign(el('a', { class: 'link', download: file, text: 'Ladda ner (HTML)' }), { href: me ? file : `https://flyinggooner.github.io/${repo}/${file}` }),
