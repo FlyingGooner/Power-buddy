@@ -192,6 +192,9 @@ function timeline3(pNow, start, avg, end, t, icon, tomorrow, nowLbl = 'Nu', chea
       end ? step('tl-high', `${endIcon} ${hhmm(end)}`, d3 > 0 ? pEnd : null, d3 > 0 ? `▲ ${d3} %` : '▲ stiger')
         : step('tl-low tl-open', `till minst ${hhmm(t[t.length - 1].t + 15 * 60000)}`, null, 'priser saknas efter'))];
   }
+  if (!end) return [el('ol', { class: 'tl3 tl2', 'aria-label': 'Priset framåt, öre/kWh' },   // inga priser efter: bara nu → billig start
+    step('tl-high', nowLbl, pNow, null),
+    step('tl-low tl-now', `${icon} ${tomorrow ? 'imorgon ' : ''}${hhmm(start)}`, avg, `▼ ${Math.abs(d1)} %`))];
   return [el('ol', { class: 'tl3' + (end ? '' : ' tl3-open'), 'aria-label': 'Priset framåt, öre/kWh' },
     step('tl-high', nowLbl, pNow, null),
     step('tl-low tl-now', `${icon} ${tomorrow ? 'imorgon ' : ''}${hhmm(start)}`, avg, `▼ ${Math.abs(d1)} %`),

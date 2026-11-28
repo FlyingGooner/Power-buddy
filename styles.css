@@ -552,3 +552,6 @@ html, body, main, header { touch-action: pan-y; }
 .tl-now .tl-dot { width: 20px; height: 20px; margin-top: -2px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--low) 30%, transparent); }
 .tl-mid { display: grid; justify-items: center; align-content: start; padding-top: 24px; }
 .tl-mid-t { position: relative; z-index: 1; padding: 1px 10px; border-radius: var(--r-full); background: var(--low-bg); color: var(--low); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+/* Två steg när priser saknas efter den billiga starten (2026-11-28). */
+.tl3.tl2 { grid-template-columns: repeat(2, 1fr); }
+.tl3.tl2::before { left: 25%; right: 25%; background: linear-gradient(90deg, var(--high), var(--low)); }
