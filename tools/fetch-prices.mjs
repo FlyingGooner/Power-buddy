@@ -38,7 +38,7 @@ export function parseDay(key, data) {
 // En dag från API:et → { status: 'ok', prices } | { status: 'missing' } (404, t.ex. imorgon före publicering). Annat fel → Error.
 export async function fetchDay(key, zone, { fetchFn = globalThis.fetch } = {}) {
   const url = apiUrl(key, zone);
-  const r = await fetchFn(url, { redirect: 'error', headers: { accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+  const r = await fetchFn(url, { redirect: 'error', headers: { accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
   if (r.status === 404) return { status: 'missing' };
   if (!r.ok) throw new Error(`${zone} ${key}: HTTP ${r.status}`);
   if (r.redirected || (r.url && new URL(r.url).host !== HOST)) throw new Error(`${zone} ${key}: omdirigerad`);

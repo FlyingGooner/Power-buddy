@@ -90,20 +90,18 @@ Flikar: **Idag**, **Vecka**, **Månad**, **Inställningar**.
 - Gräns: äldsta månaderna rensas om lagringen blir full (fel fångas, aldrig blank skärm).
 
 ## Datakälla och uppdatering
-> **Beslut 2026-11-28 (byggt i 0.1.0, ersätter U7 nedan – inget nätverksundantag behövs):** GitHub Action `prices.yml` (som budget-buddys `rates.yml`) hämtar priserna och committar dem till `data/prices/SEx/ÅÅÅÅ-MM.json` (heltal, samma format som cachen). Körs ca 13:30, 15:00 och 18:00 svensk tid (GitHub kan försena körningar), en commit bara om något ändrats. Appen läser bara filer från sin egen sida: `connect-src 'self'`, inget nätverksundantag, inget CORS-problem, ingen tredje part ser användarens IP. Datafilerna ligger inte i `ASSETS`; service workern hämtar dem nätet först, cache som reserv. Ingen versionshöjning för nya priser. Historik från 2022-11 hämtas en gång med `tools/backfill.mjs`. Skriptet validerar svaret innan det skrivs; vid fel ingen commit.
-- Nätverksundantag **U7** (ska godkännas i `STANDARD.md`): bara `https://www.elprisetjustnu.se/api/v1/prices/ÅÅÅÅ/MM-DD_SEx.json`. URL:er bara via `priceUrl(date, zone)` i `store.js`; zon bara ur `ZONES`. CSP: `connect-src https://www.elprisetjustnu.se`.
-- Svaret tolkas och valideras i `store.js` (`parseDay()`): lista med `SEK_per_kWh` (tal), `time_start`/`time_end` (ISO-tid); fel format → dagen räknas som saknad. Antal perioder 23/24/25 (sommartid) eller 92/96/100.
+> **Beslut 2026-11-28 (efter säkerhetsgranskning): Action-varianten gäller.** U7 (direktanrop från appen) och CORS-frågan är strukna – appen anropar aldrig API:et. GitHub Action `prices.yml` (som budget-buddys `rates.yml`) hämtar priserna och committar dem till `data/prices/SEx/ÅÅÅÅ-MM.json` (heltal, samma format som cachen). Körs ca 13:30, 15:00 och 18:00 svensk tid (GitHub kan försena körningar), en commit bara om något ändrats. Appen läser bara filer från sin egen sida: `connect-src 'self'`, inget nätverksundantag, inget CORS-problem, ingen tredje part ser användarens IP. Datafilerna ligger inte i `ASSETS`; service workern hämtar dem nätet först, cache som reserv. Ingen versionshöjning för nya priser. Historik från 2022-11 hämtas en gång med `tools/backfill.mjs`. Skriptet validerar svaret innan det skrivs; vid fel ingen commit.
+- Filerna valideras igen i appen (`validateMonth()` i `store.js`): bara heltal i rätt intervall, 23/24/25 eller 92/96/100 per dag; fel format → dagen räknas som saknad. API-svaret tolkas bara av `tools/fetch-prices.mjs` (`parseDay()`).
 - Data finns från 2022-11-01.
-- När appen hämtar:
+- När appen hämtar månadsfiler från `data/prices/` (egen sida):
   - vid start och när appen visas igen: idag, och imorgon om klockan är efter 13 och dagen saknas;
   - vecka/månad: bara de dagar som visas och saknas, högst 4 anrop åt gången;
-  - vid byte av område.
-- Inga anrop i bakgrunden och inga upprepade försök i loop. En dag som en gång hämtats komplett hämtas aldrig igen.
+  - vid byte av område; Idag: alla fyra zoners innevarande månad (rutorna).
+- Inga anrop i bakgrunden och inga upprepade försök i loop (högst ett försök per månadsfil och 5 minuter). En komplett tidigare månad hämtas aldrig igen.
 - Offline: visa det som finns, med texten "Senast uppdaterad …".
-- **Ej kontrollerat än**: att API:et skickar CORS-huvuden (`Access-Control-Allow-Origin`) så att webbläsaren får anropa det direkt. Molnsessionens nät stoppade anropet. Kontrollera innan bygget börjar. Saknas CORS behöver vi en annan källa.
 
 ### Säker data från API:et (Action-skriptet `tools/fetch-prices.mjs`)
-1. Fast URL med HTTPS, byggd bara av datum + zon ur `ZONES`; inga omdirigeringar till andra värdar. Svar > 100 kB eller annan `Content-Type` än JSON avvisas.
+1. Fast URL med HTTPS, byggd bara av datum + zon ur `ZONES`; `fetch` med `AbortSignal.timeout(15000)` och `redirect: 'error'`. Svaret läses med `res.text()`; > 100 kB eller annan `Content-Type` än JSON avvisas före `JSON.parse`.
 2. Strikt validering per dag: lista; 92/96/100 eller 23/24/25 poster; `SEK_per_kWh` ändligt tal inom −2…30 kr/kWh; `time_start` rätt datum, i följd utan luckor/dubbletter, `time_end` = start + 15/60 min.
 3. Bara tal skrivs: skriptet bygger egna heltalslistor. Ingen text från API:et hamnar i repot eller appen.
 4. Historiska dagar som redan är kompletta skrivs aldrig över; avvikelse loggas som varning i stället.
@@ -122,7 +120,7 @@ Flikar: **Idag**, **Vecka**, **Månad**, **Inställningar**.
 - Rendering med `textContent`/`el()`, aldrig HTML från API:et.
 
 ## PWA-krav
-Som de andra apparna: `sw.js` cachar appens filer (`pb-`). API-svaren cachas inte av service workern utan ligger bara i `localStorage`. Installerbar, fungerar offline.
+Som de andra apparna: `sw.js` cachar appens filer (`pb-`). Prisfilerna i `data/prices/` ligger inte i `ASSETS`: service workern hämtar dem nätet först med cache (`pb-data`) som reserv, och appen sparar dem validerade i `localStorage`. Installerbar, fungerar offline.
 
 ## Design
 Mobil först, STIL.md. Nyckelfärg klar gul `#ffcc00` (2026-11-28); `--primary` ljust `#ffcc00` med mörk text `#2b2200`, mörkt tema `#ffd84d`. Gul text på vit bakgrund går inte att läsa, så gult används för ytor och knappar, inte för text. Färgskala billig–dyr: grön–gul–röd, men också med text/ikon så att färgblinda kan läsa den. Diagram ritas med SVG i `el()`, inget bibliotek.
