@@ -195,14 +195,17 @@ export function backtest(progs, tlFor, days, opt = {}) {
   });
   return { pct: B > 0 && n ? Math.round((1 - A / B) * 100) : null, kr: krOk && n ? kr : null, n, per };
 }
-// Billig period från start: så länge timsnittet (4 kvartar framåt) ligger högst 10 % (minst 2 öre) över timsnittet vid start.
-// Slutar när priset stiger inför morgonens topp. → slut (ms) eller null om priserna tar slut innan (okänt hur länge).
+// Billig period från start: när priset vänder uppåt efter nattens botten. Botten = lägsta timsnittet inom 12 h från start;
+// slutet = första kvarten efter botten där timsnittet (4 kvartar framåt) och kvarten själv ligger mer än 10 % (minst 2 öre) över botten.
+// → slut (ms) eller null om priserna tar slut innan.
 export function cheapUntil(tl, start, margin = 10) {
   const price = new Map(tl.map((s) => [s.t, s.p]));
   const hr = (t) => { let a = 0; for (let j = 0; j < 4; j++) { const p = price.get(t + j * Q); if (p == null) return null; a += p; } return a / 4; };
-  const h0 = hr(start); if (h0 == null) return null;
-  const thr = h0 + Math.max(Math.abs(h0) * margin / 100, 200);
-  for (let t = start + Q; t < start + 24 * H; t += Q) { const h = hr(t); if (h == null) return null; if (h > thr && price.get(t) > thr) return t; }   // stiger och håller i sig
+  if (hr(start) == null) return null;
+  let lo = Infinity, tLo = start;
+  for (let t = start; t < start + 12 * H; t += Q) { const h = hr(t); if (h == null) break; if (h < lo) { lo = h; tLo = t; } }
+  const thr = lo + Math.max(Math.abs(lo) * margin / 100, 200);
+  for (let t = tLo + Q; t < start + 24 * H; t += Q) { const h = hr(t); if (h == null) return null; if (h > thr && price.get(t) > thr) return t; }
   return null;
 }
 // Besparing i kronor om programmet startas vid start i stället för nu: (nu − snitt) × kW × timmar.
