@@ -3,6 +3,7 @@
 I18N.setKey('pb.lang');
 I18N.add({
   "Öppnas snabbare och fungerar utan nät": "Opens faster and works offline",
+  "🧭 Öppna i Chrome": "🧭 Open in Chrome", "🧭 Öppna i Safari": "🧭 Open in Safari", "Här går appen inte att installera, och det du sparar hamnar bara här": "The app can't be installed here, and what you save stays only here", "Tryck på ⋯ eller Dela-knappen i appen du är i.": "Tap ⋯ or the Share button in the app you're in.", "Välj Öppna i Safari (eller Öppna i webbläsare).": "Choose Open in Safari (or Open in browser).", "Installera sedan från Safari: Dela ⬆️ → Lägg till på hemskärmen.": "Then install from Safari: Share ⬆️ → Add to Home Screen.", "Tryck på ⋮ uppe till höger i appen du är i.": "Tap ⋮ at the top right of the app you're in.", "Välj Öppna i Chrome (eller Öppna i webbläsare).": "Choose Open in Chrome (or Open in browser).", "Installera sedan från Chrome: ⋮ → Installera app.": "Then install from Chrome: ⋮ → Install app.",
   "Installera": "Install",
   "Visa hur": "Show how",
   "📲 Installera som app": "📲 Install as an app",
