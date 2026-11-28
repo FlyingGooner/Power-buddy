@@ -463,3 +463,6 @@ main .now-card + .plan { margin-top: 10px; }
 .day-list + .read-meta.cmp { border-top: 0; padding-top: 0; }
 .saved .card-h { margin: 0 0 4px; }
 .saved-big { margin: 0; font-size: 1.125rem; color: var(--low); font-weight: 600; } .saved-big b { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.hist-card { padding: 12px 16px; } main .plan + .hist-card { margin-top: 10px; }
+.hist-lbl { margin: 0; font-size: .8125rem; color: var(--on-surface-variant); }
+.hist-big { margin: 2px 0; color: var(--low); font-weight: 600; } .hist-big b { font-size: 2rem; font-variant-numeric: tabular-nums; }

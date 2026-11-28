@@ -1,6 +1,6 @@
 // Vy: Idag (dashboard) – Planen överst (en rad per program), priset nu och dygnets diagram i mitt område, alla zoner (2×2-rutor + linjediagram).
 // Lager: dagsvy (från Vecka/Månad), en stapel, ett program i planen och en zons dygn (S.zone). Rendering: el()/svg(), aldrig HTML.
-import { addDays, planAll, savingKr, kwOf, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
+import { addDays, planAll, savingKr, kwOf, backtest, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
 import { S, el, today, longDate, ore, timeline } from '../ui.js';
 import { dayChart, zonesChart } from './chart.js';
 
@@ -128,6 +128,30 @@ export function dayBlock(k, now, zone = S.st.zone) {
         el('select', { 'data-act': 'run', 'aria-label': 'Antal timmar' }, [1, 2, 3, 4, 5, 6].map((h) => el('option', { value: h, selected: h === S.st.run, text: `${h} h` })))),
       el('span', { text: `Billigaste ${S.st.run === 1 ? 'timmen' : S.st.run + ' timmarna i följd'}: ${hhmm(run.from)}–${hhmm(run.to)} (${ore(run.mean)})` })) : null);
 }
+// Med appen: bakåttest på eget områdes historik (upp till 365 dagar), planens tid mot att starta när startfönstret öppnar.
+let histMemo = { key: '', r: null };
+export function history(days) {
+  const st = S.st, have = days.filter((k) => dayPrices(st.zone, k));
+  const key = JSON.stringify([st.zone, st.programs, st.margin, st.billing, st.mode, st.markup, st.tax, st.vat, have.length, have[0], have[have.length - 1]]);
+  if (histMemo.key === key) return histMemo.r;
+  const tlFor = (k) => timeline(st.zone, k).map((x) => ({ ...x, p: shown(x.p, st) }));
+  const r = have.length ? { ...backtest(st.programs, tlFor, have, planOpt()), days: have.length } : null;
+  histMemo = { key, r };
+  return r;
+}
+const krTxt = (v) => `ca ${v >= 100 ? Math.round(v).toLocaleString('sv-SE') : v.toFixed(2).replace('.', ',')} kr`;
+function historyCard() {
+  if (!S.st.programs.length) return null;
+  const k = today(), days = Array.from({ length: 365 }, (_, i) => addDays(k, -365 + i));
+  const r = history(days);
+  if (!r || !r.n || r.pct == null || r.pct < 1 || r.days < 7) return null;
+  const span = r.days >= 360 ? 'senaste 12 månaderna' : `senaste ${r.days} dagarna`;
+  return el('section', { class: 'card hist-card' },
+    el('p', { class: 'hist-lbl', text: `Med appen ${span}` }),
+    el('p', { class: 'hist-big' }, el('b', { text: `${r.pct} %` }), el('span', { text: ' billigare el för dina program' })),
+    el('p', { class: 'muted small', text: `${r.kr != null && r.kr >= 0.005 ? krTxt(r.kr) + ' · ' : ''}${r.n} körningar, planens tid mot att starta när startfönstret öppnar` }),
+    noGain() ? el('p', { class: 'muted small', text: 'Gäller med kvarts- eller timpris – inte med ditt nuvarande avtal.' }) : null);
+}
 export function source() {
   const a = Object.assign(el('a', { class: 'link-inline', target: '_blank', rel: 'noopener', text: 'Elpriset just nu.se' }), { href: 'https://www.elprisetjustnu.se' });
   return el('p', { class: 'source muted small' }, el('span', { text: 'Elpriser tillhandahålls av ' }), a);
@@ -145,6 +169,7 @@ export function viewToday() {
     el('h1', { class: 'sr-only', text: 'Idag' }),
     nowLine(now),
     planCard(now),
+    historyCard(),
     el('div', { class: 'day-head' }, el('p', { class: 'day-name', text: longDate(sel) }),
     el('div', { class: 'segs', role: 'group', 'aria-label': 'Dag' },
       el('button', { class: 'seg' + (sel === k ? ' on' : ''), 'aria-pressed': String(sel === k), 'data-act': 'which', 'data-id': 'today', text: 'Idag' }),

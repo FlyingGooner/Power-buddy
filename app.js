@@ -144,6 +144,8 @@ async function refresh() {
   const zones = view === 'today' && !S.day ? [S.st.zone, ...ZONES.filter((z) => z !== S.st.zone)] : [S.st.zone];   // Idag: alla zoner (rutorna)
   const todo = [];
   for (const z of zones) for (const m of months) if (needMonth(z, m, k, hour)) todo.push([z, m]);
+  // Idag: historiken för eget område (senaste 12 månaderna) till kortet "Med appen", efter det som syns.
+  if (view === 'today' && !S.day) for (let i = 1; i <= 12; i++) { const m = shiftMonth(k.slice(0, 7), -i); if (needMonth(S.st.zone, m, k, hour)) todo.push([S.st.zone, m]); }
   if (!todo.length) return;
   fetching = true;
   let changed = false;
