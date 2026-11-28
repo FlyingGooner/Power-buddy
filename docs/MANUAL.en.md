@@ -25,7 +25,7 @@ Tap a bar to see time and price. Back closes it.
 Tomorrow is grey and shows Comes at about 13:00 until the prices are there.
 
 ## All zones
-Further down on Today all four zones are shown as tiles: the price now (large), today's average and lowest–highest, coloured cheap/average/expensive against the zone's own average. Your zone has a frame.
+The Zones tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured cheap/average/expensive against the zone's own average. Your zone has a frame.
 Tap a tile to see that zone's day. There you find Make it my zone.
 Below the tiles a line chart shows all zones in one graph, so the difference between e.g. SE1 and SE4 is visible.
 

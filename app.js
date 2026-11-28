@@ -4,7 +4,7 @@
 import { BILLING, save, loadFailed, setSaveErrorHandler, uid, cleanProgram, cleanText, LIM, ZONES, needMonth, loadMonth, addDays, shiftMonth, weekStart, monthDays, clearPrices, forgetTries, validDate } from './store.js';
 import { today, S, setOpen } from './ui.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
-import { viewToday, viewDay, viewBar, viewProg, viewZone } from './views/today.js';
+import { viewToday, viewDay, viewBar, viewProg, viewZone, viewZones } from './views/today.js';
 import { viewWeek, weekKeys } from './views/week.js';
 import { viewMonth } from './views/month.js';
 import { viewSettings, viewProgEdit } from './views/settings.js';
@@ -50,7 +50,8 @@ function withUndo(label, change) {
 
 /* ---------- Router ---------- */
 const VIEWS = {
-  today: () => (S.bar ? viewBar() : S.prog ? viewProg() : S.zone ? viewZone() : viewToday()),
+  today: () => (S.bar ? viewBar() : S.prog ? viewProg() : viewToday()),
+  zones: () => (S.zone ? viewZone() : viewZones()),
   week: () => (S.bar ? viewBar() : S.day ? viewDay(S.day) : viewWeek()),
   month: () => (S.bar ? viewBar() : S.day ? viewDay(S.day) : viewMonth()),
   settings: () => (S.pedit ? viewProgEdit() : viewSettings()),
@@ -141,11 +142,9 @@ async function refresh() {
   if (fetching) return;
   const k = today(), hour = new Date().getHours();
   const months = [...new Set(visibleDays().map((d) => d.slice(0, 7)))];
-  const zones = view === 'today' && !S.day ? [S.st.zone, ...ZONES.filter((z) => z !== S.st.zone)] : [S.st.zone];   // Idag: alla zoner (rutorna)
+  const zones = view === 'zones' ? [S.st.zone, ...ZONES.filter((z) => z !== S.st.zone)] : [S.st.zone];   // Zoner: alla fyra
   const todo = [];
   for (const z of zones) for (const m of months) if (needMonth(z, m, k, hour)) todo.push([z, m]);
-  // Idag: historiken för eget område (senaste 12 månaderna) till kortet "Med appen", efter det som syns.
-  if (view === 'today' && !S.day) for (let i = 1; i <= 12; i++) { const m = shiftMonth(k.slice(0, 7), -i); if (needMonth(S.st.zone, m, k, hour)) todo.push([S.st.zone, m]); }
   if (!todo.length) return;
   fetching = true;
   let changed = false;

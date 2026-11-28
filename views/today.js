@@ -88,11 +88,11 @@ const planOpt = () => ({ margin: S.st.margin, hour: S.st.billing === 'hour' });
 function curOf(sl, now) { return sl.find((x) => now >= x.t && now < x.t + x.min * 60000); }
 function zoneTiles(now) {
   const k = today();
-  return el('section', { class: 'zones' }, el('h2', { text: 'Alla zoner' }),
+  return el('section', { class: 'zones' },
     el('div', { class: 'zone-grid' }, ZONES.map((z) => {
       const sl = daySlots(k, z), s = stats(sl.map((x) => x.p)), c = curOf(sl, now), lv = c && s ? level(c.p, s.mean) : null, me = z === S.st.zone;
       return el('button', { class: `zone-tile${lv ? ' lvl-' + lv : ''}${me ? ' me' : ''}`, 'data-act': 'zone', 'data-id': z, 'aria-label': `${z} ${ZONE_NAMES[z]}${me ? ', mitt område' : ''}` },
-        el('span', { class: 'zt-head' }, el('b', { text: z }), el('span', { text: me ? `${ZONE_NAMES[z]} · mitt` : ZONE_NAMES[z] })),
+        el('span', { class: 'zt-head' }, el('b', { text: z }), me ? el('span', { text: 'mitt' }) : null),
         el('span', { class: 'zt-now', text: c ? ore(c.p) : '–' }),
         el('span', { class: 'zt-lvl', text: lv ? LVL[lv] : 'Priser saknas' }),
         s ? el('span', { class: 'zt-sub', text: `Snitt ${ore(s.mean)} · ${ore(s.min)}–${ore(s.max)}` }) : null);
@@ -205,10 +205,15 @@ export function viewToday() {
       el('button', { class: 'seg' + (sel === k ? ' on' : ''), 'aria-pressed': String(sel === k), 'data-act': 'which', 'data-id': 'today', text: 'Idag' }),
       el('button', { class: 'seg' + (sel === tk ? ' on' : '') + (hasTomorrow ? '' : ' dim'), 'aria-pressed': String(sel === tk), 'data-act': 'which', 'data-id': 'tomorrow', text: 'Imorgon' }))),
     dayBlock(sel, now),
-    zoneTiles(now),
     source(),
     updated(),
   ];
+}
+
+// Vy: Zoner – alla fyra elområden idag: rutor och linjediagram.
+export function viewZones() {
+  const now = Date.now();
+  return [el('h1', { class: 'view-title', text: 'Alla zoner idag' }), zoneTiles(now), source(), updated()];
 }
 
 /* ---------- Lager ---------- */
@@ -216,7 +221,7 @@ const head = (title, act) => el('div', { class: 'add-top' }, el('button', { clas
 // En zons dygn (från rutorna på Idag), med "Gör till mitt område".
 export function viewZone() {
   const z = S.zone, now = Date.now();
-  return [head(`${z} ${ZONE_NAMES[z]}`, 'zoneclose'), el('p', { class: 'day-name', text: longDate(today()) }), dayBlock(today(), now, z),
+  return [head(z, 'zoneclose'), el('p', { class: 'day-name', text: longDate(today()) }), dayBlock(today(), now, z),
     el('div', { class: 'save-row' },
       z === S.st.zone ? el('span', { class: 'muted small', text: 'Det här är ditt område' }) : el('button', { class: 'btn-text', 'data-act': 'zonemine', 'data-id': z, text: 'Gör till mitt område' }),
       el('button', { class: 'btn-filled pill', 'data-act': 'zoneclose', text: 'Stäng' })),

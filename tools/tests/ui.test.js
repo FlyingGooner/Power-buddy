@@ -43,12 +43,13 @@ T.test('billigaste timmar i följd: välj 2 h', async () => {
   T.eq(stored().run, 2); T.ok(/Billigaste 2 timmarna i följd: \d\d:\d\d–\d\d:\d\d/.test(q('.run-row').textContent));
 });
 T.test('Alla zoner: fyra rutor, eget område markerat, ruta → zonens dygn, Gör till mitt område', async () => {
+  await tab('zones');
   await T.until(() => qa('.zone-tile .zt-now').filter((x) => x.textContent !== '–').length === 4, 'alla zoner hämtade');
   T.eq(qa('.zone-tile').map((x) => x.dataset.id), ['SE1', 'SE2', 'SE3', 'SE4']);
   T.eq(q('.zone-tile.me').dataset.id, 'SE3');
   T.eq(qa('.chart .zline').length, 4, 'linjediagram');
   q('.zone-tile[data-id="SE4"]').click(); await T.wait();
-  T.ok(/SE4 Malmö/.test(q('.add-title').textContent) && q('.chart'));
+  T.ok(/SE4/.test(q('.add-title').textContent) && q('.chart'));
   await back();
   T.ok(q('.zone-grid'), 'Bakåt stänger');
   q('.zone-tile[data-id="SE1"]').click(); await T.wait();
@@ -57,6 +58,7 @@ T.test('Alla zoner: fyra rutor, eget område markerat, ruta → zonens dygn, Gö
   q('.zone-tile[data-id="SE3"]').click(); await T.wait();
   [...qa('button')].find((b) => b.textContent === 'Gör till mitt område').click(); await T.wait(300);
   T.eq(stored().zone, 'SE3');
+  await tab('today');
 });
 T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spara', async () => {
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();

@@ -25,7 +25,7 @@ Tryck på en stapel för att se tid och pris. Bakåt stänger.
 Imorgon är grå och visar Kommer ca kl. 13 tills priserna finns.
 
 ## Alla zoner
-Längre ner på Idag finns alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat billigt/medel/dyrt mot zonens eget snitt. Ditt område har en ram.
+Fliken Zoner visar alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat billigt/medel/dyrt mot zonens eget snitt. Ditt område har en ram.
 Tryck på en ruta för att se den zonens dygn. Där finns Gör till mitt område.
 Under rutorna visar ett linjediagram alla zoner i samma graf, så att skillnaden mellan t.ex. SE1 och SE4 syns.
 
