@@ -112,6 +112,7 @@ test('rimlighet: alla fyra zoner identiska tre dagar i följd → fel', () => {
   assert.throws(() => F.sanity([['SE1', '2026-11-20']], get), /identiska/);
   const diff = (z, k) => (z === 'SE4' && k === '2026-11-19' ? Array(96).fill(5100) : same);
   assert.doesNotThrow(() => F.sanity([['SE1', '2026-11-20']], diff));
+  assert.doesNotThrow(() => F.sanity([['SE1', '2026-11-20']], get, '2026-11-25'), 'historiska dagar får vara lika i alla zoner');
 });
 test('backfill: månad för månad, hoppar över kompletta dagar, timpriser före 2025-10', async () => {
   const out = tmp(), log = [];

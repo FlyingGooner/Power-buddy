@@ -105,7 +105,7 @@ Flikar: **Idag**, **Vecka**, **Månad**, **Inställningar**.
 2. Strikt validering per dag: lista; 92/96/100 eller 23/24/25 poster; `SEK_per_kWh` ändligt tal inom −2…30 kr/kWh; `time_start` rätt datum, i följd utan luckor/dubbletter, `time_end` = start + 15/60 min.
 3. Bara tal skrivs: skriptet bygger egna heltalslistor. Ingen text från API:et hamnar i repot eller appen.
 4. Historiska dagar som redan är kompletta skrivs aldrig över; avvikelse loggas som varning i stället.
-5. Rimlighetskontroll: dagens medel > 10 × senaste 30 dagarnas medel eller alla fyra zoner identiska flera dagar → ingen commit, Action misslyckas (syns som rött kryss + mejl från GitHub).
+5. Rimlighetskontroll: dagens medel > 10 × senaste 30 dagarnas medel eller alla fyra zoner identiska flera dagar (bara senaste veckan; historiskt händer det på riktigt) → ingen commit, Action misslyckas (syns som rött kryss + mejl från GitHub).
 6. Action: `permissions: contents: write` och inget annat, inga hemligheter, actions låsta på commit-hash, commit bara av `data/prices/`.
 7. Appen validerar filerna igen (`validate()` i `store.js`), ritar med `textContent`/SVG, CSP `connect-src 'self'`. Trasig fil → den månaden visas som saknad, aldrig blank skärm.
 8. Valfritt senare: jämför stickprov mot ENTSO-E (nyckel som GitHub-hemlighet, aldrig i appen).

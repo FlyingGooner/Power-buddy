@@ -87,7 +87,8 @@ export function mergeDay(month, key, prices, warn = console.warn) {
 /* ---------- Rimlighetskontroll (regel 5) ---------- */
 const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
 // get(zone, key) → lista eller null (sparat + nytt). fresh = [[zone, key]] som skrivs nu. Kastar Error om något ser fel ut.
-export function sanity(fresh, get) {
+// recent: bara dagar från och med detta datum prövas mot "alla zoner identiska" (historiskt händer det på riktigt, t.ex. nov. 2022).
+export function sanity(fresh, get, recent = null) {
   for (const [zone, key] of fresh) {
     const hist = [];
     for (let i = 1; i <= 30; i++) { const a = get(zone, addDays(key, -i)); if (a) hist.push(mean(a)); }
@@ -99,6 +100,7 @@ export function sanity(fresh, get) {
   }
   const same = (key) => { const a = ZONES.map((z) => get(z, key)); return a.every(Boolean) && a.every((x) => x.length === a[0].length && x.every((p, i) => p === a[0][i])); };
   for (const key of new Set(fresh.map((f) => f[1]))) {
+    if (recent && key < recent) continue;
     if (same(key) && same(addDays(key, -1)) && same(addDays(key, -2))) throw new Error(`Rimlighetskontroll: alla fyra zoner identiska tre dagar i följd (t.o.m. ${key})`);
   }
 }
@@ -119,7 +121,7 @@ export async function run(days, { out = DEFAULT_OUT, fetchFn = globalThis.fetch,
       if (mergeDay(month(zone, key.slice(0, 7)), key, r.prices, warn)) { fresh.push([zone, key]); touched.add(`${zone}|${key.slice(0, 7)}`); }
     }
   }
-  sanity(fresh, get);
+  sanity(fresh, get, addDays(dateKey(new Date()), -7));
   let written = 0;
   for (const k of touched) { const [zone, ym] = k.split('|'); if (writeMonth(out, zone, ym, months.get(k))) written++; }
   log(`${fresh.length} nya dagar, ${written} filer skrivna`);
