@@ -15,7 +15,7 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
   T.ok(rows.every((r) => /^(Disk|Tvätt|Ladda bil) (nu|(imorgon )?fr\. \d\d:(00|15|30|45))$/.test(r)), rows.join(' | '));
   T.ok(q('.now-p') && /öre\/kWh/.test(q('.now-line-txt').textContent));
   T.ok(q('.source a') && q('.source a').href.startsWith('https://www.elprisetjustnu.se'), 'källhänvisning med länk');
-  T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE3\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
+  T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
 });
 T.test('planen före kl. 13: nattens priser saknas → prel.', () => {
   T.ok(qa('.plan .prel').length >= 1);
@@ -40,6 +40,36 @@ T.test('Imorgon före kl. 13: Kommer ca kl. 13', async () => {
 T.test('billigaste timmar i följd: välj 2 h', async () => {
   change(q('select[data-act="run"]'), '2'); await T.wait();
   T.eq(stored().run, 2); T.ok(/Billigaste 2 timmarna i följd: \d\d:\d\d–\d\d:\d\d/.test(q('.run-row').textContent));
+});
+T.test('Alla zoner: fyra rutor, eget område markerat, ruta → zonens dygn, Gör till mitt område', async () => {
+  await T.until(() => qa('.zone-tile .zt-now').filter((x) => x.textContent !== '–').length === 4, 'alla zoner hämtade');
+  T.eq(qa('.zone-tile').map((x) => x.dataset.id), ['SE1', 'SE2', 'SE3', 'SE4']);
+  T.eq(q('.zone-tile.me').dataset.id, 'SE3');
+  T.eq(qa('.chart .zline').length, 4, 'linjediagram');
+  q('.zone-tile[data-id="SE4"]').click(); await T.wait();
+  T.ok(/SE4 Malmö/.test(q('.add-title').textContent) && q('.chart'));
+  await back();
+  T.ok(q('.zone-grid'), 'Bakåt stänger');
+  q('.zone-tile[data-id="SE1"]').click(); await T.wait();
+  [...qa('button')].find((b) => b.textContent === 'Gör till mitt område').click(); await T.wait(300);
+  T.eq(stored().zone, 'SE1'); T.eq(q('.zone-tile.me').dataset.id, 'SE1');
+  q('.zone-tile[data-id="SE3"]').click(); await T.wait();
+  [...qa('button')].find((b) => b.textContent === 'Gör till mitt område').click(); await T.wait(300);
+  T.eq(stored().zone, 'SE3');
+});
+T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spara', async () => {
+  await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
+  change(q('select[data-act="billing"]'), 'hour'); await T.wait();
+  T.eq(stored().billing, 'hour');
+  await tab('today');
+  T.ok(qa('.plan-text').every((x) => /(nu|:00)$/.test(x.textContent)), qa('.plan-text').map((x) => x.textContent).join(' | '));
+  await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
+  change(q('select[data-act="billing"]'), 'fixed'); await T.wait();
+  await tab('today');
+  T.ok(/sparar du inte på att flytta/.test(q('.plan').textContent));
+  await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
+  change(q('select[data-act="billing"]'), 'quarter'); await T.wait();
+  await tab('today');
 });
 T.test('Vecka: sju dagar, förra veckan, dagsvy', async () => {
   await tab('week');
@@ -101,4 +131,11 @@ T.test('Radera all data: alla pb.-nycklar bort, välkomstrutan visas', async () 
   q('#cd-ok').click(); await T.wait(300);
   T.eq(Object.keys(localStorage).filter((k) => k.startsWith('pb.') && k !== 'pb.pwd'), []);
   T.ok(q('dialog.welcome[open]'), 'välkomstrutan');
+  q('.welcome .seg[lang="sv"]').click(); await T.wait();
+  T.ok(/Steg 2 av 3/.test(q('.welcome').textContent));
+  q('.welcome .zone-btn').click(); await T.wait();
+  T.ok(/Steg 3 av 3/.test(q('.welcome').textContent) && q('.welcome input[value="quarter"]').checked, 'debitering, Per kvart förifyllt');
+  [...qa('.welcome button')].find((b) => b.textContent === 'Klar').click(); await T.wait(300);
+  T.eq([stored().zone, stored().billing], ['SE1', 'quarter']);
+  T.ok(!q('dialog.welcome[open]'));
 });

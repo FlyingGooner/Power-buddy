@@ -2,7 +2,8 @@
 
 ## Get started
 Power buddy shows the electricity price in your bidding zone and tells you when it is best to start the dishwasher, the washing and charging.
-The first time you choose a language and your zone. Type your postcode, or pick SE1–SE4 yourself. The postcode is not saved – only the zone.
+The first time you choose a language, your zone and how your electricity is billed. Type your postcode, or pick SE1–SE4 yourself. The postcode is not saved – only the zone.
+Billing: Per quarter is the default. If your bill says hourly price, choose Per hour – the plan then shows whole hours (Dishwasher from 23:00). With Monthly average or Fixed price the plan is still shown, but you save nothing by moving your usage.
 Open the app, read the plan at the top, close. That is all.
 
 ## The plan
@@ -23,6 +24,11 @@ The chart shows the day per quarter (or per hour). The dashed line is now. The l
 Tap a bar to see time and price. Back closes it.
 Tomorrow is grey and shows Comes at about 13:00 until the prices are there.
 
+## All zones
+Further down on Today all four zones are shown as tiles: the price now (large), today's average and lowest–highest, coloured cheap/average/expensive against the zone's own average. Your zone has a frame.
+Tap a tile to see that zone's day. There you find Make it my zone.
+Below the tiles a line chart shows all zones in one graph, so the difference between e.g. SE1 and SE4 is visible.
+
 ## Week and Month
 Week: one bar per day with the average price, and a thin line from the day's lowest to highest price. Below is the week's average compared with last week.
 Month: every day coloured by its average price, with the number in small text. Below is the month's average, the lowest and highest day, and a comparison with last month and the same month last year.
@@ -41,7 +47,6 @@ The energy tax is preset to 36 öre/kWh (2026, without VAT). Some municipalities
 ## Bidding zone
 Sweden has four zones: SE1 Luleå, SE2 Sundsvall, SE3 Stockholm and SE4 Malmö. Change it under Settings → General → Bidding zone.
 The postcode lookup is approximate. The borders follow the grid, not postcodes. Near a border the app tells you – check the zone on your electricity bill.
-Compare with shows another zone's price next to yours.
 
 ## Where the prices come from
 Electricity prices provided by Elpriset just nu.se.

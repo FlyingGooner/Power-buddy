@@ -231,6 +231,12 @@ I18N.add({
   "Inställningar och program finns bara på den här enheten. Påminnelsen ändrar du under Inställningar → Allmänt → Data.": "Settings and programmes are only on this device. Change the reminder under Settings → General → Data.",
   "Inte nu": "Not now",
   '(den här)': '(this one)',
+  'Alla zoner': 'All zones', 'Priser saknas': 'No prices', 'Dagens pris i alla zoner': "Today's price in all zones", 'Gör till mitt område': 'Make it my zone', 'Det här är ditt område': 'This is your zone',
+  'Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris.': 'With your contract you do not save by moving it. Switching to quarter-hour pricing may pay off.',
+  'Hur debiteras din el?': 'How is your electricity billed?', 'Per kvart': 'Per quarter', 'Per timme': 'Per hour', 'Månadssnitt': 'Monthly average', 'Fast pris': 'Fixed price',
+  'Rörligt pris per kvart (förval).': 'Variable price per quarter (default).', 'Rörligt pris per timme – planen visar hela timmar.': 'Variable price per hour – the plan shows whole hours.',
+  'Rörligt månadspris.': 'Variable monthly price.', 'Bundet pris.': 'Fixed-term price.', 'Elområde och debitering': 'Bidding zone and billing',
+  'Står på elräkningen. Vet du inte: låt Per kvart vara kvar – det ändras under Inställningar.': 'It says on your electricity bill. If you do not know: leave Per quarter – you can change it under Settings.',
 }, [
   // Planen: "Disk fr. 22:45", "Disk imorgon fr. 07:00", "Disk nu"
   [/^(.+) imorgon fr\. (\d\d:\d\d)$/, (g, tr) => `${tr(g[1])} tomorrow from ${g[2]}`],
@@ -250,7 +256,8 @@ I18N.add({
   [/^(\d+) månader sparade$/, '$1 months saved'], [/^([\d,]+) MB av cirka ([\d,]+) MB$/, '$1 MB of about $2 MB'],
   [/^Postnummer (\d{3}) xx ligger troligen i (SE\d) \((.+)\)\. Stämmer det\?$/, (g, tr) => `Postcode ${g[1]} xx is probably in ${g[2]} (${tr(g[3])}). Is that right?`],
   [/^Ligger nära gränsen mellan (SE\d) och (SE\d) – kolla elområdet på din elräkning\.$/, 'Close to the border between $1 and $2 – check the zone on your electricity bill.'],
-  [/^Steg (\d) av 2$/, 'Step $1 of 2'],
+  [/^Steg (\d) av 3$/, 'Step $1 of 3'], [/^Elområde: (SE\d) (.+)$/, (g, tr) => `Bidding zone: ${g[1]} ${tr(g[2])}`],
+  [/^Snitt (.+)$/, 'Average $1'], [/^(SE\d) (.+) · mitt$/, (g, tr) => `${g[1]} ${tr(g[2])} · mine`], [/^(.+) · mitt$/, (g, tr) => `${tr(g[1])} · mine`], [/^(SE\d) (.+), mitt område$/, (g, tr) => `${g[1]} ${tr(g[2])}, my zone`],
   [/^Senaste backup: (.+)$/, 'Last backup: $1'], [/^Senaste backup: (.+)\. Spara en ny så att du inte tappar din data\.$/, 'Last backup: $1. Save a new one so you do not lose your data.'],
   [/^Förval (\d+) öre\/kWh \(2026, utan moms\)\. Vissa kommuner i norr har lägre skatt\.$/, 'Preset $1 öre/kWh (2026, without VAT). Some municipalities in the north have a lower tax.'],
   [/^Power buddy v(.+) · hämtar bara från sin egen sida$/, 'Power buddy v$1 · only fetches from its own site'],

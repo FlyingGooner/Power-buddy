@@ -10,6 +10,7 @@ export const S = {
   day: null,       // dagsvy (lager): 'ÅÅÅÅ-MM-DD'
   bar: null,       // stapel (lager): { k, i }
   prog: null,      // program i planen (lager): id
+  zone: null,      // en zons dygn (lager, från rutorna på Idag): 'SE1'…'SE4'
   pedit: null,     // redigera program (lager, Inställningar): id
   showPwd: false,
   installPrompt: null,

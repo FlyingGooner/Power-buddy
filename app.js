@@ -1,10 +1,10 @@
 // Power buddy – elpriset i SE1–SE4 och när det är bäst att starta disk, tvätt och laddning. Se CLAUDE.md och docs/SPEC.md.
 // Hämtar bara prisfiler från sin egen sida (connect-src 'self'); inställningar i localStorage (pb.). Vyer i views/*.js, delat tillstånd i ui.js,
 // Bakåt-logik i nav.js. Samma struktur som Task buddy. Rendering: el()/svg()/textContent – aldrig innerHTML.
-import { save, loadFailed, setSaveErrorHandler, uid, cleanProgram, cleanText, LIM, ZONES, needMonth, loadMonth, addDays, shiftMonth, weekStart, monthDays, clearPrices, forgetTries, validDate } from './store.js';
+import { BILLING, save, loadFailed, setSaveErrorHandler, uid, cleanProgram, cleanText, LIM, ZONES, needMonth, loadMonth, addDays, shiftMonth, weekStart, monthDays, clearPrices, forgetTries, validDate } from './store.js';
 import { today, S, setOpen } from './ui.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
-import { viewToday, viewDay, viewBar, viewProg } from './views/today.js';
+import { viewToday, viewDay, viewBar, viewProg, viewZone } from './views/today.js';
 import { viewWeek, weekKeys } from './views/week.js';
 import { viewMonth } from './views/month.js';
 import { viewSettings, viewProgEdit } from './views/settings.js';
@@ -50,7 +50,7 @@ function withUndo(label, change) {
 
 /* ---------- Router ---------- */
 const VIEWS = {
-  today: () => (S.bar ? viewBar() : S.prog ? viewProg() : viewToday()),
+  today: () => (S.bar ? viewBar() : S.prog ? viewProg() : S.zone ? viewZone() : viewToday()),
   week: () => (S.bar ? viewBar() : S.day ? viewDay(S.day) : viewWeek()),
   month: () => (S.bar ? viewBar() : S.day ? viewDay(S.day) : viewMonth()),
   settings: () => (S.pedit ? viewProgEdit() : viewSettings()),
@@ -93,7 +93,7 @@ function syncHistory() {
     history.go(-k);
   }
 }
-function closeLayers() { S.day = null; S.bar = null; S.prog = null; S.pedit = null; S.showPwd = false; }
+function closeLayers() { S.day = null; S.bar = null; S.prog = null; S.zone = null; S.pedit = null; S.showPwd = false; }
 function go(v, push = true) {
   if (!Object.hasOwn(VIEWS, v)) v = CONFIG.startView;
   if (push && ownNav) { pendingView = v; return; }
@@ -141,7 +141,7 @@ async function refresh() {
   if (fetching) return;
   const k = today(), hour = new Date().getHours();
   const months = [...new Set(visibleDays().map((d) => d.slice(0, 7)))];
-  const zones = [S.st.zone, ...(S.st.compare ? [S.st.compare] : [])];
+  const zones = view === 'today' && !S.day ? [S.st.zone, ...ZONES.filter((z) => z !== S.st.zone)] : [S.st.zone];   // Idag: alla zoner (rutorna)
   const todo = [];
   for (const z of zones) for (const m of months) if (needMonth(z, m, k, hour)) todo.push([z, m]);
   if (!todo.length) return;
@@ -157,7 +157,7 @@ async function refresh() {
 }
 S.setZone = (z) => {
   if (!ZONES.includes(z)) return;
-  S.st.zone = z; if (S.st.compare === z) S.st.compare = '';
+  S.st.zone = z;
   persist(); render(); refresh();
   snackbar(`Elområde ${z}`, null, null, 2500);
 };
@@ -175,6 +175,9 @@ app.addEventListener('click', (ev) => {
     case 'barclose': S.bar = null; break;
     case 'prog': S.prog = id; break;
     case 'progclose': S.prog = null; break;
+    case 'zone': if (!ZONES.includes(id)) return; S.zone = id; render(); scrollTo(0, 0); return;
+    case 'zoneclose': S.zone = null; break;
+    case 'zonemine': if (!ZONES.includes(id)) return; S.zone = null; S.setZone(id); scrollTo(0, 0); return;
     case 'day': if (!validDate(t.dataset.k)) return; S.day = t.dataset.k; render(); scrollTo(0, 0); refresh(); return;
     case 'dayclose': S.day = null; break;
     case 'week': { const cur = weekStart(today()); S.week = id === '0' ? cur : addDays(S.week || cur, 7 * Number(id)); if (S.week > cur) S.week = cur; render(); refresh(); return; }
@@ -238,7 +241,7 @@ app.addEventListener('change', (ev) => {
     case 'tax': { const v = numVal(t.value); if (v != null && v >= 0 && v <= 200) st.tax = Math.round(v * 10) / 10; break; }
     case 'vat': st.vat = t.checked; break;
     case 'margin': { const v = Number(t.value); if (v >= 0 && v <= 50) st.margin = v; break; }
-    case 'compare': st.compare = ZONES.includes(t.value) && t.value !== st.zone ? t.value : ''; persist(); render(); refresh(); return;
+    case 'billing': if (BILLING.includes(t.value)) st.billing = t.value; break;
     case 'res': st.res = t.value === 'h' ? 'h' : 'q'; break;
     case 'theme': st.theme = ['light', 'dark'].includes(t.value) ? t.value : 'system'; applyTheme(); break;
     case 'lang': self.I18N.setLang(t.value); return;

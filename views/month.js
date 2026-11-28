@@ -1,5 +1,5 @@
 // Vy: Månad – kalenderrutnät, varje dag färgad efter medelpriset (med siffran i liten text). ‹ › och svep byter månad.
-import { monthDays, shiftMonth, level, pct, ZONE_NAMES } from '../store.js';
+import { monthDays, shiftMonth, level, pct } from '../store.js';
 import { S, el, today, monthName, shortDate, ore } from '../ui.js';
 import { unit, source } from './today.js';
 import { periodStats } from './week.js';
@@ -10,7 +10,6 @@ export function viewMonth() {
   const ym = S.month || today().slice(0, 7), cur = today().slice(0, 7), { lead, days } = monthDays(ym);
   const m = periodStats(days), prev = periodStats(monthDays(shiftMonth(ym, -1)).days), yr = periodStats(monthDays(shiftMonth(ym, -12)).days);
   const have = m.per.filter((d) => d.s), lo = have.length ? have.reduce((a, d) => (d.s.mean < a.s.mean ? d : a)) : null, hi = have.length ? have.reduce((a, d) => (d.s.mean > a.s.mean ? d : a)) : null;
-  const cmp = S.st.compare ? periodStats(days, S.st.compare) : null;
   return [
     el('div', { class: 'cal-nav' },
       el('button', { class: 'icon sm', 'data-act': 'month', 'data-id': '-1', 'aria-label': 'Förra månaden', text: '‹' }),
@@ -27,8 +26,7 @@ export function viewMonth() {
       lo ? [el('dt', { text: 'Lägsta dag' }), el('dd', { text: `${shortDate(lo.k)}: ${ore(lo.s.mean)}` })] : null,
       hi ? [el('dt', { text: 'Högsta dag' }), el('dd', { text: `${shortDate(hi.k)}: ${ore(hi.s.mean)}` })] : null,
       el('dt', { text: 'Förra månaden' }), el('dd', { text: prev.mean != null ? `${ore(prev.mean)}${m.mean != null ? diff(m.mean, prev.mean) : ''}` : '–' }),
-      el('dt', { text: 'Samma månad i fjol' }), el('dd', { text: yr.mean != null ? `${ore(yr.mean)}${m.mean != null ? diff(m.mean, yr.mean) : ''}` : '–' }),
-      cmp && cmp.mean != null ? [el('dt', { text: `${S.st.compare} ${ZONE_NAMES[S.st.compare]}` }), el('dd', { text: `${ore(cmp.mean)}${m.mean != null ? diff(cmp.mean, m.mean) : ''}` })] : null)),
+      el('dt', { text: 'Samma månad i fjol' }), el('dd', { text: yr.mean != null ? `${ore(yr.mean)}${m.mean != null ? diff(m.mean, yr.mean) : ''}` : '–' }))),
     source(),
   ];
 }

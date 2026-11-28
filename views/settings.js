@@ -1,6 +1,6 @@
 // Vy: Inställningar – hopfällbara grupper (som Task buddy): Program, Pris, Allmänt (språk, tema, elområde, data, hjälp, alla mina appar).
 // Lager: redigera ett program (S.pedit).
-import { addDays, storageUsed, STORAGE_QUOTA, ZONES, ZONE_NAMES, LIM, ownKeys, PRICE_PREFIX, TAX_DEFAULT } from '../store.js';
+import { addDays, storageUsed, STORAGE_QUOTA, ZONE_NAMES, BILLING, LIM, ownKeys, PRICE_PREFIX, TAX_DEFAULT } from '../store.js';
 import { S, setOpen, el, today, shortDate } from '../ui.js';
 import { hasData, savedPassword, zonePicker } from './data.js';
 import { durText } from './today.js';
@@ -54,6 +54,8 @@ const sel = (act, label, opts, val) => el('label', { class: 'goal-row' }, el('sp
 const numIn = (act, label, val, step = '0.1') => el('label', { class: 'goal-row' }, el('span', { text: label }),
   el('input', { type: 'number', inputmode: 'decimal', step, value: String(val), 'data-act': act, 'aria-label': label, class: 'num-in' }));
 
+export const BILLING_NAMES = { quarter: 'Per kvart', hour: 'Per timme', month: 'Månadssnitt', fixed: 'Fast pris' };
+export const billingSel = () => sel('billing', 'Hur debiteras din el?', BILLING.map((b) => [b, BILLING_NAMES[b]]), S.st.billing);
 export function viewSettings() {
   const st = S.st;
   const sec = (id, title, hint, ...kids) => el('details', { class: 'card set-sec', 'data-sec': id, open: setOpen.has(id) },
@@ -86,9 +88,9 @@ export function viewSettings() {
         sel('margin', 'Marginal för bra tid', [0, 5, 10, 15, 20, 30].map((v) => [v, `${v} %`]), st.margin),
         el('p', { class: 'muted small', text: 'Planen visar den tidigaste start som är högst så här mycket dyrare än den billigaste (minst 2 öre).' })))),
     group('app', 'Allmänt', 'Elområde, språk, data, hjälp',
-      sec('zone', 'Elområde', `${st.zone} ${ZONE_NAMES[st.zone]}`,
+      sec('zone', 'Elområde och debitering', `${st.zone} ${ZONE_NAMES[st.zone]} · ${BILLING_NAMES[st.billing]}`,
         zonePicker((z) => { S.setZone(z); }, st.zone),
-        sel('compare', 'Jämför med', [['', 'Av'], ...ZONES.filter((z) => z !== st.zone).map((z) => [z, `${z} ${ZONE_NAMES[z]}`])], st.compare),
+        billingSel(),
         sel('res', 'Upplösning', [['q', 'Kvart'], ['h', 'Timme']], st.res)),
       sec('lang', 'Språk och tema', self.I18N.LANGS[self.I18N.lang()],
         el('label', { class: 'goal-row' }, el('span', { text: 'Språk' }),

@@ -49,3 +49,17 @@ export function weekChart(days, act = 'day') {
   kids.push(svg('line', { class: 'axis', x1: 0, x2: W, y1: zero, y2: zero }));
   return svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Medelpris per dag' }, kids);
 }
+// Alla zoner i samma graf: en linje per zon (eget område tjockare). series = [{ zone, slots }], t0–t1 = dygnet.
+export function zonesChart(series, { t0, t1, now, me } = {}) {
+  const all = series.flatMap((x) => x.slots.map((s) => s.p));
+  const lo = Math.min(0, ...all), hi = Math.max(lo + 100, ...all), span = hi - lo;
+  const y = (v) => PAD_T + (H - PAD_B - PAD_T) * (1 - (v - lo) / span), x = (t) => ((t - t0) / (t1 - t0)) * W;
+  const kids = [svg('line', { class: 'axis', x1: 0, x2: W, y1: y(0), y2: y(0) })];
+  for (const s of series) {
+    const pts = s.slots.map((p) => `${x(p.t + p.min * 30000).toFixed(1)},${y(p.p).toFixed(1)}`).join(' ');
+    kids.push(svg('polyline', { class: `zline zl-${s.zone}${s.zone === me ? ' me' : ''}`, points: pts }));
+  }
+  if (now != null && now >= t0 && now < t1) kids.push(svg('line', { class: 'now-line', x1: x(now), x2: x(now), y1: 0, y2: H - PAD_B }));
+  for (let h = 0; h < 24; h += 6) kids.push(svg('text', { class: 'tick', x: x(t0 + h * 3600000) + 1, y: H - 4, text: String(h).padStart(2, '0') }));
+  return svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Dagens pris i alla zoner' }, kids);
+}

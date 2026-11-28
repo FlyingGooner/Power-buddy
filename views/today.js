@@ -1,8 +1,8 @@
-// Vy: Idag – Planen överst (en rad per program), priset nu, dygnets diagram, lägst/högst/medel, billigaste timmarna i följd.
-// Dagsvy (lager, från Vecka/Månad) och lager för en stapel och för ett program i planen. Rendering: el()/svg(), aldrig HTML.
-import { addDays, goodStart, savingKr, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, lastUpdated, pct } from '../store.js';
+// Vy: Idag (dashboard) – Planen överst (en rad per program), priset nu och dygnets diagram i mitt område, alla zoner (2×2-rutor + linjediagram).
+// Lager: dagsvy (från Vecka/Månad), en stapel, ett program i planen och en zons dygn (S.zone). Rendering: el()/svg(), aldrig HTML.
+import { addDays, goodStart, savingKr, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
 import { S, el, today, longDate, ore, timeline } from '../ui.js';
-import { dayChart } from './chart.js';
+import { dayChart, zonesChart } from './chart.js';
 
 const LVL = { low: '▼ billigt', mid: '● medel', high: '▲ dyrt' };
 export const unit = () => (S.st.mode === 'total' ? 'öre/kWh, totalpris' : 'öre/kWh, spotpris');
@@ -25,27 +25,52 @@ export function planText(p, r) {
 function planCard(now) {
   const st = S.st, t = tl();
   const rows = st.programs.map((p) => {
-    const r = goodStart(p, t, now, { margin: st.margin });
+    const r = goodStart(p, t, now, { margin: st.margin, hour: st.billing === 'hour' });
     return el('li', {}, el('button', { class: 'plan-row' + (r?.now ? ' now' : ''), 'data-act': 'prog', 'data-id': p.id },
       el('span', { class: 'plan-text', text: planText(p, r) }),
       r?.prel ? el('span', { class: 'prel', text: 'prel.', title: 'Preliminär – alla priser för perioden är inte publicerade än' }) : null));
   });
   return el('section', { class: 'card plan' },
-    rows.length ? el('ul', { class: 'plan-list' }, rows) : el('p', { class: 'muted', text: 'Inga program än. Lägg till under Inställningar → Program.' }));
+    rows.length ? el('ul', { class: 'plan-list' }, rows) : el('p', { class: 'muted', text: 'Inga program än. Lägg till under Inställningar → Program.' }),
+    noGain() ? el('p', { class: 'muted small plan-note', text: 'Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris.' }) : null);
+}
+// Månadssnitt eller fast pris: att flytta förbrukningen sparar inget (planen visas ändå).
+export const noGain = () => S.st.billing === 'month' || S.st.billing === 'fixed';
+// Planen i lagret räknar likadant som raden.
+const planOpt = () => ({ margin: S.st.margin, hour: S.st.billing === 'hour' });
+// Alla zoner: 2×2-rutor med pris nu, dagens snitt, lägst–högst och färg billig/dyr (mot zonens eget dygnsmedel). Eget område markerat.
+function curOf(sl, now) { return sl.find((x) => now >= x.t && now < x.t + x.min * 60000); }
+function zoneTiles(now) {
+  const k = today();
+  return el('section', { class: 'zones' }, el('h2', { text: 'Alla zoner' }),
+    el('div', { class: 'zone-grid' }, ZONES.map((z) => {
+      const sl = daySlots(k, z), s = stats(sl.map((x) => x.p)), c = curOf(sl, now), lv = c && s ? level(c.p, s.mean) : null, me = z === S.st.zone;
+      return el('button', { class: `zone-tile${lv ? ' lvl-' + lv : ''}${me ? ' me' : ''}`, 'data-act': 'zone', 'data-id': z, 'aria-label': `${z} ${ZONE_NAMES[z]}${me ? ', mitt område' : ''}` },
+        el('span', { class: 'zt-head' }, el('b', { text: z }), el('span', { text: me ? `${ZONE_NAMES[z]} · mitt` : ZONE_NAMES[z] })),
+        el('span', { class: 'zt-now', text: c ? ore(c.p) : '–' }),
+        el('span', { class: 'zt-lvl', text: lv ? LVL[lv] : 'Priser saknas' }),
+        s ? el('span', { class: 'zt-sub', text: `Snitt ${ore(s.mean)} · ${ore(s.min)}–${ore(s.max)}` }) : null);
+    })),
+    zoneLines(k, now));
+}
+function zoneLines(k, now) {
+  const series = ZONES.map((z) => ({ zone: z, slots: daySlots(k, z) })).filter((x) => x.slots.length);
+  if (!series.length) return null;
+  return el('div', { class: 'card day zone-lines' }, zonesChart(series, { t0: dayStart(k), t1: dayStart(addDays(k, 1)), now, me: S.st.zone }),
+    el('p', { class: 'legend zl-legend' }, series.map((x) => el('span', { class: `zl zl-${x.zone}${x.zone === S.st.zone ? ' me' : ''}`, text: x.zone }))),
+    el('p', { class: 'muted small center', text: `Dagens pris i alla zoner · ${unit()}` }));
 }
 function nowLine(now) {
   const k = today(), sl = daySlots(k), cur = sl.find((s) => now >= s.t && now < s.t + s.min * 60000);
   if (!cur) return el('p', { class: 'now-line-txt muted', text: 'Priset nu saknas' });
   const s = stats(sl.map((x) => x.p)), lv = level(cur.p, s.mean);
-  const cmp = S.st.compare ? daySlots(k, S.st.compare).find((x) => now >= x.t && now < x.t + x.min * 60000) : null;
   return el('p', { class: 'now-line-txt' },
     el('span', { text: 'Nu ' }), el('b', { class: 'now-p', text: ore(cur.p) }), el('span', { text: ` ${unit()} · ` }),
-    el('span', { class: `lvl-txt lvl-${lv}`, text: LVL[lv] }),
-    cmp ? el('span', { class: 'muted', text: ` · ${S.st.compare} ${ore(cmp.p)}` }) : null);
+    el('span', { class: `lvl-txt lvl-${lv}`, text: LVL[lv] }));
 }
 // Dygnets block: diagram, lägst/högst/medel och billigaste timmarna i följd. Används av Idag och dagsvyn.
-export function dayBlock(k, now) {
-  const sl = daySlots(k);
+export function dayBlock(k, now, zone = S.st.zone) {
+  const sl = daySlots(k, zone), mine = zone === S.st.zone;
   if (!sl.length) {
     const tomorrow = k === addDays(today(), 1);
     return el('section', { class: 'card day-empty' }, el('p', { class: 'muted', text: tomorrow ? 'Kommer ca kl. 13' : 'Inga priser för den här dagen' }),
@@ -53,9 +78,8 @@ export function dayBlock(k, now) {
   }
   const s = stats(sl.map((x) => x.p)), run = cheapestRun(sl, S.st.run);
   const per = sl[0].min === 15 ? 'kvart' : 'timme';
-  const cmpS = S.st.compare ? stats(daySlots(k, S.st.compare).map((x) => x.p)) : null;
   return el('section', { class: 'card day' },
-    dayChart(sl, { k, now, act: 'bar', band: run ? [run.from, run.to] : null, sel: S.bar?.k === k ? S.bar.i : null, label: `Pris per ${per}` }),
+    dayChart(sl, { k, now, act: mine ? 'bar' : null, band: run ? [run.from, run.to] : null, sel: S.bar?.k === k ? S.bar.i : null, label: `Pris per ${per}` }),
     el('div', { class: 'stats' },
       el('div', { class: 'stat' }, el('span', { class: 'stat-n', text: ore(s.min) }), el('span', { text: `Lägst ${hhmm(sl[s.minI].t)}` })),
       el('div', { class: 'stat' }, el('span', { class: 'stat-n', text: ore(s.mean) }), el('span', { text: 'Medel' })),
@@ -64,8 +88,7 @@ export function dayBlock(k, now) {
     run ? el('div', { class: 'run-row' },
       el('label', { class: 'run-sel' }, el('span', { class: 'sr-only', text: 'Antal timmar' }),
         el('select', { 'data-act': 'run', 'aria-label': 'Antal timmar' }, [1, 2, 3, 4, 5, 6].map((h) => el('option', { value: h, selected: h === S.st.run, text: `${h} h` })))),
-      el('span', { text: `Billigaste ${S.st.run === 1 ? 'timmen' : S.st.run + ' timmarna i följd'}: ${hhmm(run.from)}–${hhmm(run.to)} (${ore(run.mean)})` })) : null,
-    cmpS ? el('p', { class: 'muted small', text: `${S.st.compare} (${ZONE_NAMES[S.st.compare]}): medel ${ore(cmpS.mean)}, lägst ${ore(cmpS.min)}, högst ${ore(cmpS.max)}` }) : null);
+      el('span', { text: `Billigaste ${S.st.run === 1 ? 'timmen' : S.st.run + ' timmarna i följd'}: ${hhmm(run.from)}–${hhmm(run.to)} (${ore(run.mean)})` })) : null);
 }
 export function source() {
   const a = Object.assign(el('a', { class: 'link-inline', target: '_blank', rel: 'noopener', text: 'Elpriset just nu.se' }), { href: 'https://www.elprisetjustnu.se' });
@@ -89,6 +112,7 @@ export function viewToday() {
       el('button', { class: 'seg' + (sel === tk ? ' on' : '') + (hasTomorrow ? '' : ' dim'), 'aria-pressed': String(sel === tk), 'data-act': 'which', 'data-id': 'tomorrow', text: 'Imorgon' })),
     el('p', { class: 'day-name', text: longDate(sel) }),
     dayBlock(sel, now),
+    zoneTiles(now),
     source(),
     updated(),
   ];
@@ -96,6 +120,15 @@ export function viewToday() {
 
 /* ---------- Lager ---------- */
 const head = (title, act) => el('div', { class: 'add-top' }, el('button', { class: 'icon sm', 'data-act': act, 'aria-label': 'Tillbaka', text: '←' }), el('h2', { class: 'add-title', text: title }));
+// En zons dygn (från rutorna på Idag), med "Gör till mitt område".
+export function viewZone() {
+  const z = S.zone, now = Date.now();
+  return [head(`${z} ${ZONE_NAMES[z]}`, 'zoneclose'), el('p', { class: 'day-name', text: longDate(today()) }), dayBlock(today(), now, z),
+    el('div', { class: 'save-row' },
+      z === S.st.zone ? el('span', { class: 'muted small', text: 'Det här är ditt område' }) : el('button', { class: 'btn-text', 'data-act': 'zonemine', 'data-id': z, text: 'Gör till mitt område' }),
+      el('button', { class: 'btn-filled pill', 'data-act': 'zoneclose', text: 'Stäng' })),
+    source()];
+}
 // Dagsvy (från Vecka och Månad).
 export function viewDay(k) {
   return [head(longDate(k), 'dayclose'), dayBlock(k, Date.now()), source()];

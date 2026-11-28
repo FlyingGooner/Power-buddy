@@ -188,7 +188,7 @@ export function zonePicker(onPick, current = null) {
     el('p', { class: 'muted small', text: 'Postnumret sparas inte och skickas ingenstans – uppslaget görs i appen.' }));
 }
 function fillWelcome() {
-  const step = langChosen() ? 2 : 1;
+  const step = !langChosen() ? 1 : S.wstep === 3 ? 3 : 2;
   const err = el('p', { class: 'import-error small', role: 'alert' });
   const file = el('input', { type: 'file', accept: '.txt,.json' });
   file.addEventListener('change', async () => {
@@ -205,13 +205,31 @@ function fillWelcome() {
   }));
   welcomeDlg.replaceChildren(...[
     el('h2', { id: 'wl-title', text: 'Välkommen!' }),
-    el('p', { class: 'muted small', text: `Steg ${step} av 2` }),
-    step === 1 ? [el('p', { text: 'Välj språk.' }), segs] : [
+    el('p', { class: 'muted small', text: `Steg ${step} av 3` }),
+    step === 1 ? [el('p', { text: 'Välj språk.' }), segs] : step === 3 ? billingStep() : [
       el('p', { text: 'Vilket elområde bor du i? Skriv ditt postnummer, eller välj själv.' }),
-      zonePicker((z) => { S.st.zone = z; if (S.st.compare === z) S.st.compare = ''; persist(); welcomeDlg.close(); render(); refresh(); }, null),
+      zonePicker((z) => { S.st.zone = z; S.wstep = 3; fillWelcome(); }, null),
       el('p', { class: 'muted small', text: 'Har du använt appen förut? Läs in din backup-fil för att få tillbaka inställningar och program.' }),
       el('div', { class: 'welcome-actions' }, el('label', { class: 'btn-file' }, 'Jag har en backup-fil', file))],
     err].flat().filter(Boolean));
+}
+// Steg 3: hur elen debiteras. Per kvart är förifyllt – Klar räcker.
+const BILL = [['quarter', 'Per kvart', 'Rörligt pris per kvart (förval).'], ['hour', 'Per timme', 'Rörligt pris per timme – planen visar hela timmar.'],
+  ['month', 'Månadssnitt', 'Rörligt månadspris.'], ['fixed', 'Fast pris', 'Bundet pris.']];
+function billingStep() {
+  let pick = S.st.billing || 'quarter';
+  const opts = el('div', { class: 'bill-opts', role: 'radiogroup', 'aria-label': 'Hur debiteras din el?' }, BILL.map(([v, name, hint]) => {
+    const inp = el('input', { type: 'radio', name: 'bill', value: v, checked: v === pick });
+    inp.addEventListener('change', () => { pick = v; });
+    return el('label', { class: 'bill-opt' }, inp, el('span', {}, el('b', { text: name }), el('small', { class: 'muted', text: hint })));
+  }));
+  const done = Object.assign(el('button', { type: 'button', class: 'btn-filled pill', text: 'Klar' }), { onclick: () => {
+    S.st.billing = pick; S.wstep = null; persist(); welcomeDlg.close(); render(); refresh();
+  } });
+  const back = Object.assign(el('button', { type: 'button', class: 'btn-text', text: 'Tillbaka' }), { onclick: () => { S.wstep = 2; fillWelcome(); } });
+  return [el('p', { text: `Elområde: ${S.st.zone} ${ZONE_NAMES[S.st.zone]}` }), el('p', { text: 'Hur debiteras din el?' }), opts,
+    el('p', { class: 'muted small', text: 'Står på elräkningen. Vet du inte: låt Per kvart vara kvar – det ändras under Inställningar.' }),
+    el('div', { class: 'dlg-actions' }, back, done)];
 }
 export function welcomeCheck() {
   autoPassword();

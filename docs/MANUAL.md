@@ -2,7 +2,8 @@
 
 ## Kom igång
 Power buddy visar elpriset i ditt elområde och säger när det är bäst att starta disk, tvätt och laddning.
-Första gången väljer du språk och elområde. Skriv ditt postnummer, eller välj SE1–SE4 själv. Postnumret sparas inte – bara elområdet.
+Första gången väljer du språk, elområde och hur din el debiteras. Skriv ditt postnummer, eller välj SE1–SE4 själv. Postnumret sparas inte – bara elområdet.
+Debitering: Per kvart är förvalt. Står det timpris på elräkningen, välj Per timme – då visar planen hela timmar (Disk fr. 23:00). Med Månadssnitt eller Fast pris visas planen ändå, men du sparar inget på att flytta förbrukningen.
 Öppna appen, läs planen överst, stäng. Mer behövs inte.
 
 ## Planen
@@ -23,6 +24,11 @@ Diagrammet visar dygnet per kvart (eller per timme). Den streckade linjen är nu
 Tryck på en stapel för att se tid och pris. Bakåt stänger.
 Imorgon är grå och visar Kommer ca kl. 13 tills priserna finns.
 
+## Alla zoner
+Längre ner på Idag finns alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat billigt/medel/dyrt mot zonens eget snitt. Ditt område har en ram.
+Tryck på en ruta för att se den zonens dygn. Där finns Gör till mitt område.
+Under rutorna visar ett linjediagram alla zoner i samma graf, så att skillnaden mellan t.ex. SE1 och SE4 syns.
+
 ## Vecka och Månad
 Vecka: en stapel per dag med medelpriset, och en tunn linje från dagens lägsta till högsta pris. Under står veckans medel jämfört med förra veckan.
 Månad: varje dag färgad efter medelpriset, med siffran i liten text. Under står månadens medel, lägsta och högsta dag, och jämförelse med förra månaden och samma månad i fjol.
@@ -41,7 +47,6 @@ Elskatten är förvald till 36 öre/kWh (2026, utan moms). Vissa kommuner i norr
 ## Elområde
 Sverige har fyra elområden: SE1 Luleå, SE2 Sundsvall, SE3 Stockholm och SE4 Malmö. Byt under Inställningar → Allmänt → Elområde.
 Postnummersökningen är ungefärlig. Gränserna följer elnätet, inte postnummer. Nära en gräns säger appen till – kolla då elområdet på din elräkning.
-Jämför med visar ett annat områdes pris bredvid ditt.
 
 ## Varifrån priserna kommer
 Elpriser tillhandahålls av Elpriset just nu.se.

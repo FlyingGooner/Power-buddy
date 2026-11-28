@@ -22,3 +22,8 @@ test('bakåt: program i planen och redigera program', () => {
   const S = { prog: 'disk' }; assert.equal(closeTop(S), true); assert.equal(S.prog, null);
   const P = { pedit: 'bil' }; assert.equal(layerDepth(P), 1); closeTop(P); assert.equal(P.pedit, null);
 });
+test('bakåt: en zons dygn (från Idag) ligger under stapel och program', () => {
+  assert.equal(topLayer({ zone: 'SE1', bar: { k: '2026-11-20', i: 0 } }), 'bar');
+  const S = { zone: 'SE4' }; assert.equal(layerDepth(S), 1); assert.equal(topLayer(S), 'zone');
+  assert.equal(closeTop(S), true); assert.equal(S.zone, null);
+});

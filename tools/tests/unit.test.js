@@ -120,14 +120,27 @@ T.test('vecka och månad: ISO-vecka och kalender', () => {
   T.eq(monthDays('2026-11').lead, 6); T.eq(monthDays('2026-02').days.length, 28);
 });
 
+T.test('planen vid timpris: timsnitt och bara hela timmar', () => {
+  // 21:45 är billigaste kvarten, men timmen 22:00 är billigast i snitt.
+  const t = tl(['2026-11-20', '2026-11-21'], (k, i) => (k !== '2026-11-20' ? 9000 : i === 87 ? 100 : i >= 88 && i < 92 ? 3000 : 9000));
+  const q = goodStart(prog('18:00', '23:00', 15), t, at('2026-11-20', '10:00'), { margin: 0, minOre: 0 });
+  T.eq(hhmm(q.start), '21:45', 'kvartspris');
+  const h = goodStart(prog('18:00', '23:00', 60), t, at('2026-11-20', '10:00'), { hour: true, margin: 0, minOre: 0 });
+  T.eq(hhmm(h.start), '22:00', 'timpris');
+  const n = goodStart(prog('18:15', '23:00', 60), tl(['2026-11-20', '2026-11-21'], flat), at('2026-11-20', '19:20'), { hour: true });
+  T.eq([hhmm(n.start), n.now], ['19:00', true], 'nu = innevarande timme');
+  const f = goodStart(prog('18:15', '23:00', 60), tl(['2026-11-20', '2026-11-21'], flat), at('2026-11-20', '10:00'), { hour: true });
+  T.eq(hhmm(f.start), '19:00', 'fönster från 18:15 → första hela timme 19:00');
+});
+
 /* ---------- Inställningar ---------- */
 T.test('validering av inställningar: ogiltigt → förval, program rensas', () => {
-  const s = validate({ zone: 'SE9', compare: 'SE3', res: 'x', mode: 'total', markup: 1e9, tax: 40, vat: 'ja', margin: 15, theme: 'dark', run: 9,
+  const s = validate({ zone: 'SE9', billing: 'yearly', res: 'x', mode: 'total', markup: 1e9, tax: 40, vat: 'ja', margin: 15, theme: 'dark', run: 9,
     programs: [{ id: 'a', name: ' Disk‮ ', minutes: 125, from: '18:00', to: '23:00' }, { id: 'b', name: 'Bil', minutes: 240, from: '18:00', to: '23:15', days: [9, 1, 1], kw: 7.25 },
       { id: 'b', name: 'Dubblett', minutes: 60, from: '18:00', to: '19:00' }, { id: '__proto__', name: 'x', minutes: 60, from: '18:00', to: '19:00' }, { id: 'c', name: 'Fel tid', minutes: 60, from: '18:10', to: '19:00' }] });
-  T.eq([s.zone, s.compare, s.res, s.mode, s.markup, s.tax, s.vat, s.margin, s.theme, s.run], ['SE3', '', 'q', 'total', 0, 40, true, 15, 'dark', 3]);
+  T.eq([s.zone, s.billing, s.res, s.mode, s.markup, s.tax, s.vat, s.margin, s.theme, s.run], ['SE3', 'quarter', 'q', 'total', 0, 40, true, 15, 'dark', 3]);
   T.eq(s.programs, [{ id: 'b', name: 'Bil', minutes: 240, from: '18:00', to: '23:15', days: [1], kw: 7.3 }]);
-  T.eq(validate(null), defaults()); T.eq(defaults().programs.map((p) => p.name), ['Disk', 'Tvätt', 'Ladda bil']);
+  T.eq(validate(null), defaults()); T.eq(validate({ billing: 'hour' }).billing, 'hour'); T.eq(defaults().programs.map((p) => p.name), ['Disk', 'Tvätt', 'Ladda bil']);
   T.eq(cleanProgram({ id: 'x', name: 'A', minutes: 15, from: '22:00', to: '02:00' }).days.length, 7);
 });
 T.test('export/import: bara inställningar, kuvert kontrolleras', () => {

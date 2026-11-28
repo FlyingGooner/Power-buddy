@@ -11,6 +11,7 @@ export const FIRST_DAY = '2022-11-01';
 export const LIM = { programs: 10, name: 30 };
 export const P_MIN = -20000, P_MAX = 300000;   // −2 … 30 kr/kWh i hundradels öre (samma gräns som tools/fetch-prices.mjs)
 export const DAY_LENS = [23, 24, 25, 92, 96, 100];
+export const BILLING = ['quarter', 'hour', 'month', 'fixed'];   // hur elen debiteras (välkomstrutan, Inställningar)
 export const TAX_DEFAULT = 36;   // elskatt öre/kWh utan moms (2026, kan ändras i Inställningar)
 const Q = 900000, H = 3600000;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, YM_RE = /^\d{4}-(0[1-9]|1[0-2])$/, TIME_RE = /^([01]\d|2[0-3]):(00|15|30|45)$/, ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
@@ -130,11 +131,17 @@ export const pct = (a, b) => (b ? Math.round(((a - b) / Math.abs(b)) * 100) : nu
    Startfönster = när man kan trycka på start (from–to, till ingår; from > to = över midnatt). För varje kvart i fönstret räknas
    snittpriset över programmets längd. Bästa snittet B; den tidigaste start vars snitt ≤ B + marginal (opt.margin %, minst opt.minOre öre).
    Passerat fönster → nästa dags fönster. Saknade priser: snitt av de kända kvartarna och prel = true.
+   opt.hour (debitering per timme): priset = timmens snitt och bara hela timmar föreslås ("Disk fr. 23:00").
    → { start, end, avg, best, now, tomorrow, prel, nowAvg } eller { nodata: true, start? } eller null (inga dagar). */
+export function hourAverage(tl) {
+  const by = new Map();
+  for (const s of tl) { const h = Math.floor(s.t / H) * H, b = by.get(h) || [0, 0]; b[0] += s.p; b[1]++; by.set(h, b); }
+  return tl.map((s) => { const b = by.get(Math.floor(s.t / H) * H); return { t: s.t, p: b[0] / b[1] }; });
+}
 export function goodStart(prog, tl, now, opt = {}) {
-  const margin = opt.margin ?? 10, floor = (opt.minOre ?? 2) * 100;
-  const n = Math.max(1, Math.round(prog.minutes / 15)), price = new Map(tl.map((s) => [s.t, s.p]));
-  const nowQ = quarterFloor(now), today = dateKey(new Date(now));
+  const margin = opt.margin ?? 10, floor = (opt.minOre ?? 2) * 100, step = opt.hour ? H : Q;
+  const n = Math.max(1, Math.round(prog.minutes / 15)), price = new Map((opt.hour ? hourAverage(tl) : tl).map((s) => [s.t, s.p]));
+  const nowQ = Math.floor(now / step) * step, today = dateKey(new Date(now));
   const days = Array.isArray(prog.days) && prog.days.length ? prog.days : [0, 1, 2, 3, 4, 5, 6];
   const avgAt = (t) => { let s = 0, k = 0; for (let j = 0; j < n; j++) { const p = price.get(t + j * Q); if (p != null) { s += p; k++; } } return k ? { avg: s / k, k } : null; };
   let firstMissing = null;
@@ -142,7 +149,7 @@ export function goodStart(prog, tl, now, opt = {}) {
     if (!days.includes(weekday(d))) continue;
     const from = wallTime(d, prog.from), to = wallTime(prog.from <= prog.to ? d : addDays(d, 1), prog.to);
     const cands = [];
-    for (let t = Math.max(from, nowQ); t <= to; t += Q) cands.push(t);
+    for (let t = Math.ceil(Math.max(from, nowQ) / step) * step; t <= to; t += step) cands.push(t);
     if (!cands.length) continue;   // fönstret har passerat
     const rows = cands.map((t) => ({ t, a: avgAt(t) })).filter((r) => r.a);
     if (!rows.length) { firstMissing ??= cands[0]; if (d > today) break; continue; }
@@ -169,7 +176,7 @@ export function defaultPrograms() {
   ];
 }
 export function defaults() {
-  return { version: VERSION, zone: 'SE3', compare: '', res: 'q', mode: 'spot', markup: 0, tax: TAX_DEFAULT, vat: true, margin: 10, theme: 'system', run: 3,
+  return { version: VERSION, zone: 'SE3', billing: 'quarter', res: 'q', mode: 'spot', markup: 0, tax: TAX_DEFAULT, vat: true, margin: 10, theme: 'system', run: 3,
     programs: defaultPrograms(), backup: { remind: 'off' } };
 }
 const num = (v, lo, hi, dec = 1) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v * 10 ** dec) / 10 ** dec : null);
@@ -187,7 +194,7 @@ export function validate(raw) {
   const s = defaults();
   if (!isObj(raw)) return s;
   if (ZONES.includes(raw.zone)) s.zone = raw.zone;
-  if (ZONES.includes(raw.compare) && raw.compare !== s.zone) s.compare = raw.compare;
+  if (BILLING.includes(raw.billing)) s.billing = raw.billing;
   if (raw.res === 'h' || raw.res === 'q') s.res = raw.res;
   if (raw.mode === 'total' || raw.mode === 'spot') s.mode = raw.mode;
   const mk = num(raw.markup, -100, 500); if (mk != null) s.markup = mk;
@@ -341,7 +348,7 @@ export function importText(text) {
 export const EXPORT_README = 'Backup från Power buddy: bara inställningar och program (priserna hämtas igen). Ändra bara inom "data". Ogiltiga delar ersätts med förval vid import. Tider: HH:MM i kvartar. id: A–Z a–z 0–9 _ -, högst 40 tecken.';
 export const EXPORT_SCHEMA = {
   version: `tal, ${VERSION}`,
-  zone: `elområde: ${ZONES.join(' | ')}`, compare: `jämför med område: "" | ${ZONES.join(' | ')}`,
+  zone: `elområde: ${ZONES.join(' | ')}`, billing: `hur elen debiteras: ${BILLING.map((b) => `"${b}"`).join(' | ')} (förval "quarter")`,
   res: '"q" (kvart) | "h" (timme)', mode: '"spot" | "total"', markup: 'påslag öre/kWh utan moms', tax: 'elskatt öre/kWh utan moms', vat: 'moms 25 % på totalpris: true | false',
   margin: 'marginal för "tidigast bra tid", procent 0–50', theme: '"system" | "light" | "dark"', run: 'billigaste timmar i följd, 1–6',
   programs: `lista { id, name ≤ ${LIM.name}, minutes (15–1440, kvartar), from: "HH:MM", to: "HH:MM", days: [0 = mån … 6 = sön], kw?: 0,1–50 }, ≤ ${LIM.programs}`,

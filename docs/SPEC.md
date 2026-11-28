@@ -12,7 +12,7 @@ Visa elpriset (spotpris) i Sveriges elområden SE1–SE4: idag, imorgon och bak�
 - Öppna appen och se direkt dagens pris nu, dagens lägsta/högsta och när det är billigast.
 - Imorgon visas när priserna finns (ca kl. 13–14).
 - Vecko- och månadsvy bakåt i tiden: medelpris per dag, lägsta/högsta, jämförelse med föregående period.
-- Eget elområde (förval SE3), kan bytas när som helst. Jämför gärna två områden.
+- Eget elområde (förval SE3), kan bytas när som helst. Alla fyra zoner syns på Idag.
 - Välj visning: spotpris eller "ungefärligt totalpris" (spotpris + eget påslag + elskatt + moms, värden i Inställningar).
 - Svenska och engelska, ljust och mörkt tema, fungerar offline med det som redan hämtats.
 
@@ -27,7 +27,7 @@ Visa elpriset (spotpris) i Sveriges elområden SE1–SE4: idag, imorgon och bak�
 - **Pris**: lagras i öre/kWh utan moms, som heltal ×100 (hundradels öre) för att undvika avrundningsfel.
 
 ## Vad användaren anger
-Krävs (välkomstrutan, 2 steg): språk, elområde (postnummer eller välj själv).
+Krävs (välkomstrutan, 3 steg): språk, elområde (postnummer eller välj själv) och **Hur debiteras din el?** (beslut 2026-11-28): Per kvart (förval, förifyllt) / Per timme / Månadssnitt / Fast pris – sparas i `pb.settings.billing` (`'quarter'|'hour'|'month'|'fixed'`), ingår i backupen, ändras under Inställningar → Allmänt → Elområde och debitering. Appen frågar bara elområde och debitering.
 Frivilligt (Inställningar):
 - **Program** – det appen planerar. Per program: namn, hur länge det går (15-minuterssteg), startfönster (när du kan trycka på start), vilka dagar (förval alla), effekt i kW (frivilligt, ger besparing i kronor). Exempel: Disk 2 h, start 18–23; Ladda bil 4 h, start 18–23, 7 kW.
 - **Pris**: påslag, elskatt, moms – bara för totalpris.
@@ -46,6 +46,7 @@ Tryck på raden → detaljer (snitt, % mot nu, kronor, kurva). Under raderna: pr
 3. Bästa snittet = B. Appen visar den **tidigaste** start vars snitt ≤ B + marginal (förval 10 %, minst 2 öre/kWh; ändras i Inställningar).
 4. Är det bra redan nu: "**Disk nu**" i gult. Är fönstret passerat: morgondagens tid med "imorgon".
 5. Saknas nattens priser (före ca 13–15): tid av kända priser med liten markering "prel.".
+6. Debitering (2026-11-28): **Per timme** → planen räknar på timsnitt och visar bara hela timmar ("Disk fr. 23:00"). **Månadssnitt** eller **Fast pris** → planen visas ändå, med en liten rad "Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris." Påslag/elskatt/moms behövs inte för planen.
 
 Program: namn, längd (15-minuterssteg), startfönster från–till, dagar (förval alla), kW (frivilligt). Förinställt: Disk 2 h 18–23, Tvätt 2 h 07–22, Ladda bil 4 h 18–23 (laddboxen tar över efter start).
 
@@ -58,6 +59,7 @@ Flikar: **Idag**, **Vecka**, **Månad**, **Inställningar**.
    - Lägst, högst, medel. "Billigaste 3 timmarna i följd: 02–05" (längden går att välja: 1–6 h).
    - Växla Idag/Imorgon; Imorgon är grå med texten "Kommer ca kl. 13" tills priserna finns.
    - Tryck på en stapel → lager med tid och pris (Bakåt stänger).
+   - **Dashboard (2026-11-28)**, uppifrån: Planen, priset nu + dagens kurva i mitt område, sedan **Alla zoner**: 2×2-rutor SE1–SE4 med pris nu (stort), dagens snitt, lägst–högst, färg billig/medel/dyr mot zonens eget snitt, eget område markerat. Tryck på en ruta → zonens dagskurva som lager (Bakåt stänger) med "Gör till mitt område". Under rutorna ett linjediagram med alla fyra zonernas dygn (fyra linjer, legend). Ersätter "Jämför med område", som är struken.
 2. **Vecka**
    - Mån–sön, en stapel per dag (medelpris), min–max som tunn linje. Pilar ‹ › byter vecka, svep fungerar också.
    - Summering: veckans medel, jämfört med förra veckan (+/− %).
@@ -67,7 +69,7 @@ Flikar: **Idag**, **Vecka**, **Månad**, **Inställningar**.
    - Summering: månadens medel, lägsta och högsta dag, jämfört med förra månaden och samma månad förra året.
    - Tryck på en dag → dagsvy (lager).
 4. **Inställningar** (kort som i de andra apparna)
-   - Allmänt: Språk, Tema, Elområde, Jämför med område (av/SE1–SE4), Upplösning (kvart/timme).
+   - Allmänt: Språk, Tema, Elområde och debitering, Upplösning (kvart/timme). ("Jämför med område" struken 2026-11-28 – dashboarden på Idag ersätter den.)
    - Pris: Visa spotpris/totalpris, påslag (öre/kWh), elskatt (förval aktuell nivå, kan ändras), moms på/av.
    - Data: Rensa sparade priser, Backup (U5, bara inställningar), Radera all data sist.
    - Hjälp, Alla mina appar (STANDARD 8), Ladda ner (HTML), version.
@@ -81,7 +83,7 @@ Flikar: **Idag**, **Vecka**, **Månad**, **Inställningar**.
 
 ## Datamodell
 `localStorage`, prefix `pb.`:
-- `pb.settings` – `{ zone, compare, res, mode, markup, tax, vat, lang, theme, programs: [{ id, name, minutes, from, to }] }` (programmen ingår i backupen).
+- `pb.settings` – `{ zone, billing, res, mode, markup, tax, vat, lang, theme, programs: [{ id, name, minutes, from, to }] }` (programmen ingår i backupen).
 - `pb.prices.<zone>.<YYYY-MM>` – en månad per nyckel: `{ "DD": [p0, p1, …] }`, heltal (hundradels öre/kWh, utan moms), 24 eller 96 värden per dag. Ca 96 × 31 tal ≈ 15 kB per månad och område, så några års historik ryms.
 - `pb.meta` – när varje dag hämtades (för att veta om dagen är komplett).
 - Prisdata är en cache: den exporteras inte och kan alltid hämtas igen. Bara inställningarna går till backup-filen.
