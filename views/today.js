@@ -70,7 +70,7 @@ function planCard(now) {
             el('div', { class: 'fbox fnow' }, el('span', { class: 'flbl', text: 'Nu' }), el('span', { class: 'fval' }, el('b', { text: money(cur.p, kr) }), el('span', { class: 'funit', text: kr ? ' kr/kWh' : ' öre/kWh' }))),
             el('span', { class: 'farrow', 'aria-hidden': 'true', text: '→' }),
             el('div', { class: 'fbox fcheap' }, el('span', { class: 'flbl', text: when }), el('span', { class: 'fval' }, el('b', { text: money(avg, kr) }), el('span', { class: 'funit', text: kr ? ' kr/kWh' : ' öre/kWh' })))),
-          el('p', { class: 'fdown' }, el('span', { class: 'fpill', text: `▼ ${down} %` }), el('span', { class: 'fnext', text: end ? `↗ Priset stiger kl. ${hhmm(end)}` : '🌙 Billigt hela natten' }))],
+          el('p', { class: 'fdown' }, el('span', { class: 'fpill', text: `▼ ${down} %` }), end ? el('span', { class: 'fpill fup', 'aria-label': `Priset stiger kl. ${hhmm(end)}`, text: `${hhmm(end)} ▲` }) : el('span', { class: 'fnext', text: '🌙 Billigt hela natten' }))],
       null);
   }
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2

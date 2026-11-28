@@ -276,6 +276,7 @@ I18N.add({
   [/^Just nu är elen (\d+) % dyrare$/, 'Right now electricity is $1 % more expensive'], [/^än (imorgon )?(\d\d:\d\d)–(\d\d:\d\d)$/, (g) => `than ${g[1] ? 'tomorrow ' : ''}${g[2]}–${g[3]}`], [/^än (imorgon )?från (\d\d:\d\d) och hela natten$/, (g) => `than ${g[1] ? 'tomorrow ' : ''}from ${g[2]} and all night`],
   [/^✅ Billigast nu( till (\d\d:\d\d))?$/, (g) => `✅ Cheapest now${g[2] ? ' until ' + g[2] : ''}`], [/^✅ Billigast (imorgon )?(.+)$/, (g) => `✅ Cheapest ${g[1] ? 'tomorrow ' : ''}${g[2].replace('fr. ', 'from ')}`], [/^(🌙|☀️) (imorgon )?(fr\. )?(\d\d:\d\d(–\d\d:\d\d)?)$/, (g) => `${g[1]} ${g[2] ? 'tomorrow ' : ''}${g[3] ? 'from ' : ''}${g[4]}`], [/^ (.+) · hela natten$/, (g, tr) => ` ${tr(g[1])} · all night`],
   [/^↗ Priset stiger kl\. (\d\d:\d\d)$/, '↗ Price rises at $1'],
+  [/^Priset stiger kl\. (\d\d:\d\d)$/, 'Price rises at $1'],
   [/^klar (\d\d:\d\d)$/, 'done $1'], [/^Tar (.+)$/, (g, tr) => `Takes ${tr(g[1])}`], [/^nu–(\d\d:\d\d)$/, 'now–$1'], [/^(.+) · start (\d\d:\d\d)–(\d\d:\d\d)$/, (g, tr) => `${tr(g[1])} · start ${g[2]}–${g[3]}`], [/^Lägst (\d.*\D.*)$/, 'Lowest $1'], [/^Högst (\d.*\D.*)$/, 'Highest $1'],
   [/^Lägst (\d\d:\d\d)$/, 'Lowest $1'], [/^Högst (\d\d:\d\d)$/, 'Highest $1'],
   [/^Billigaste timmen: (.+)$/, 'Cheapest hour: $1'], [/^Billigaste (\d) timmarna i följd: (.+)$/, 'Cheapest $1 hours in a row: $2'],
