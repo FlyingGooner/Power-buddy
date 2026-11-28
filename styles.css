@@ -400,3 +400,30 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .bill-opt input { width: 20px; height: 20px; accent-color: var(--primary-text); flex: none; }
 .bill-opt span { display: grid; }
 .bill-opt:has(input:checked) { background: var(--secondary-container); border-color: transparent; }
+/* Idag: tätare dashboard (0.1.3) */
+.now-card { padding: 12px 16px 14px; }
+.now-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.now-lbl { font-size: .8125rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.now-card .now-line-txt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; margin: 2px 0 0; }
+.now-p { font-size: 2.75rem; line-height: 1.05; font-weight: 500; font-variant-numeric: tabular-nums; }
+.now-u { font-size: .875rem; color: var(--on-surface-variant); }
+.lvl-badge { margin-left: auto; align-self: center; padding: 4px 12px; border-radius: var(--r-full); font-size: .875rem; font-weight: 600; }
+.lvl-badge.lvl-low { background: var(--low-bg); color: var(--low); } .lvl-badge.lvl-mid { background: var(--mid-bg); color: var(--mid); } .lvl-badge.lvl-high { background: var(--high-bg); color: var(--high); }
+.now-card.now-low { box-shadow: inset 4px 0 0 var(--low); } .now-card.now-mid { box-shadow: inset 4px 0 0 var(--bar-mid); } .now-card.now-high { box-shadow: inset 4px 0 0 var(--high); }
+main .now-card + .plan { margin-top: 10px; }
+.card-h { margin: 4px 10px 2px; font-size: .8125rem; font-weight: 500; color: var(--on-surface-variant); text-transform: none; letter-spacing: 0; }
+.plan { padding: 6px 6px; }
+.plan-row { min-height: 48px; padding: 4px 10px; }
+.plan-text { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 1rem; font-weight: 400; }
+.plan-text.plan-wide { display: block; font-size: 1rem; }
+.plan-text .pn { font-size: 1.0625rem; }
+.plan-text .pt { font-size: 1.5rem; font-weight: 600; white-space: nowrap; }
+.plan-row::after { content: '›'; color: var(--on-surface-variant); font-size: 1.25rem; margin-left: 2px; }
+.plan-row.now .plan-text { display: flex; flex: 1; padding: 0; background: none; color: inherit; }
+.plan-row.now .pt { padding: 0 12px; border-radius: var(--r-md); background: var(--primary); color: var(--on-primary); }
+.plan-row.now::after { content: '›'; flex: none; }
+.day-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 2px 8px; }
+.day-head .day-name { margin: 0; font-size: .9375rem; }
+.day-head .segs { margin: 0; flex: none; }
+.day-head .seg { flex: none; min-height: 34px; padding: 0 12px; font-size: .875rem; }
+.day-head .seg.on::before { content: ''; }

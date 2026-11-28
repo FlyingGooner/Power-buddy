@@ -22,15 +22,21 @@ export function planText(p, r) {
   if (r.now) return `${p.name} nu`;
   return `${p.name} ${r.tomorrow ? 'imorgon ' : ''}fr. ${hhmm(r.start)}`;
 }
+// Raden ritad i två delar: namnet till vänster, tiden stor till höger (textContent = planText).
+function planEl(p, r) {
+  const full = planText(p, r), rest = full.slice(p.name.length);
+  if (!r || r.nodata || !full.startsWith(p.name)) return el('span', { class: 'plan-text plan-wide', text: full });
+  return el('span', { class: 'plan-text' }, el('span', { class: 'pn', text: p.name }), ' ', el('span', { class: 'pt', text: rest.trim() }));
+}
 function planCard(now) {
   const st = S.st, t = tl();
   const rows = st.programs.map((p) => {
     const r = goodStart(p, t, now, { margin: st.margin, hour: st.billing === 'hour' });
     return el('li', {}, el('button', { class: 'plan-row' + (r?.now ? ' now' : ''), 'data-act': 'prog', 'data-id': p.id },
-      el('span', { class: 'plan-text', text: planText(p, r) }),
+      planEl(p, r),
       r?.prel ? el('span', { class: 'prel', text: 'prel.', title: 'Preliminär – alla priser för perioden är inte publicerade än' }) : null));
   });
-  return el('section', { class: 'card plan' },
+  return el('section', { class: 'card plan' }, el('h2', { class: 'card-h', text: 'Bästa start' }),
     rows.length ? el('ul', { class: 'plan-list' }, rows) : el('p', { class: 'muted', text: 'Inga program än. Lägg till under Inställningar → Program.' }),
     noGain() ? el('p', { class: 'muted small plan-note', text: 'Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris.' }) : null);
 }
@@ -60,13 +66,17 @@ function zoneLines(k, now) {
     el('p', { class: 'legend zl-legend' }, series.map((x) => el('span', { class: `zl zl-${x.zone}${x.zone === S.st.zone ? ' me' : ''}`, text: x.zone }))),
     el('p', { class: 'muted small center', text: `Dagens pris i alla zoner · ${unit()}` }));
 }
+// Priset nu som en egen ruta överst: stort tal, nivå som etikett, område.
 function nowLine(now) {
   const k = today(), sl = daySlots(k), cur = sl.find((s) => now >= s.t && now < s.t + s.min * 60000);
-  if (!cur) return el('p', { class: 'now-line-txt muted', text: 'Priset nu saknas' });
-  const s = stats(sl.map((x) => x.p)), lv = level(cur.p, s.mean);
-  return el('p', { class: 'now-line-txt' },
-    el('span', { text: 'Nu ' }), el('b', { class: 'now-p', text: ore(cur.p) }), el('span', { text: ` ${unit()} · ` }),
-    el('span', { class: `lvl-txt lvl-${lv}`, text: LVL[lv] }));
+  const chip = el('span', { class: 'zone-chip', text: `${S.st.zone} ${ZONE_NAMES[S.st.zone]}` });
+  if (!cur) return el('section', { class: 'card now-card' }, el('div', { class: 'now-top' }, el('span', { class: 'now-lbl', text: 'Nu' }), chip), el('p', { class: 'now-line-txt muted', text: 'Priset nu saknas' }));
+  const s = stats(sl.map((x) => x.p)), lv = level(cur.p, s.mean), end = cur.t + cur.min * 60000;
+  return el('section', { class: `card now-card now-${lv}` },
+    el('div', { class: 'now-top' }, el('span', { class: 'now-lbl', text: `Nu ${hhmm(cur.t)}–${hhmm(end)}` }), chip),
+    el('p', { class: 'now-line-txt' },
+      el('b', { class: 'now-p', text: ore(cur.p) }), el('span', { class: 'now-u', text: ` ${unit()} ` }),
+      el('span', { class: `lvl-badge lvl-${lv}`, text: LVL[lv] })));
 }
 // Dygnets block: diagram, lägst/högst/medel och billigaste timmarna i följd. Används av Idag och dagsvyn.
 export function dayBlock(k, now, zone = S.st.zone) {
@@ -104,13 +114,13 @@ export function viewToday() {
   const now = Date.now(), k = today(), tk = addDays(k, 1), sel = S.which === 'tomorrow' ? tk : k;
   const hasTomorrow = !!dayPrices(S.st.zone, tk);
   return [
-    el('h1', { class: 'view-title' }, el('span', { text: 'Planen' }), el('span', { class: 'zone-chip', text: `${S.st.zone} ${ZONE_NAMES[S.st.zone]}` })),
-    planCard(now),
+    el('h1', { class: 'sr-only', text: 'Idag' }),
     nowLine(now),
+    planCard(now),
+    el('div', { class: 'day-head' }, el('p', { class: 'day-name', text: longDate(sel) }),
     el('div', { class: 'segs', role: 'group', 'aria-label': 'Dag' },
       el('button', { class: 'seg' + (sel === k ? ' on' : ''), 'aria-pressed': String(sel === k), 'data-act': 'which', 'data-id': 'today', text: 'Idag' }),
-      el('button', { class: 'seg' + (sel === tk ? ' on' : '') + (hasTomorrow ? '' : ' dim'), 'aria-pressed': String(sel === tk), 'data-act': 'which', 'data-id': 'tomorrow', text: 'Imorgon' })),
-    el('p', { class: 'day-name', text: longDate(sel) }),
+      el('button', { class: 'seg' + (sel === tk ? ' on' : '') + (hasTomorrow ? '' : ' dim'), 'aria-pressed': String(sel === tk), 'data-act': 'which', 'data-id': 'tomorrow', text: 'Imorgon' }))),
     dayBlock(sel, now),
     zoneTiles(now),
     source(),
