@@ -544,3 +544,14 @@ html, body, main, header { touch-action: pan-y; }
 .day-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding: 0 4px; }
 .day-nav { min-height: 40px; }
 .tl-top .prel { margin-left: 6px; }
+
+/* Billigast nu (2026-11-28): priset nu och den billiga perioden i ett kort. */
+.now-cheap .cheap-h { font-size: 1.25rem; font-weight: 600; color: var(--low); }
+.cheap-run { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-md); background: var(--low-bg); }
+.cr-bar { display: flex; align-items: center; gap: 0; height: 16px; }
+.cr-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--low); }
+.cr-line { flex: 1; height: 4px; border-radius: 2px; background: var(--low); }
+.cr-up { flex: none; margin-left: 4px; font-size: .875rem; line-height: 1; color: var(--high); }
+.cr-lbl { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: .9375rem; color: var(--on-surface); font-variant-numeric: tabular-nums; }
+.cr-end { text-align: right; font-weight: 600; }
+.cr-end small { font-size: .8125rem; font-weight: 400; color: var(--on-surface-variant); }
