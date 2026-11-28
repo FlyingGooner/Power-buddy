@@ -196,8 +196,10 @@ export function viewToday() {
   const hasTomorrow = !!dayPrices(S.st.zone, tk);
   return [
     el('h1', { class: 'sr-only', text: 'Idag' }),
-    nowLine(now),
-    planCard(now),
+    ...(() => { const pc = planCard(now), tl3 = pc.querySelector('.tl3');   // tidslinjen visar redan priset nu → ingen egen ruta
+      if (!tl3) return [nowLine(now), pc];
+      pc.prepend(el('div', { class: 'tl-top' }, el('span', { class: 'muted small', text: unit() }), el('span', { class: 'zone-chip', text: `${S.st.zone} ${ZONE_NAMES[S.st.zone]}` })));
+      return [pc]; })(),
     el('div', { class: 'day-head' }, el('p', { class: 'day-name', text: longDate(sel) }),
     el('div', { class: 'segs', role: 'group', 'aria-label': 'Dag' },
       el('button', { class: 'seg' + (sel === k ? ' on' : ''), 'aria-pressed': String(sel === k), 'data-act': 'which', 'data-id': 'today', text: 'Idag' }),

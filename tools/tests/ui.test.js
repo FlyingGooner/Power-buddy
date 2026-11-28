@@ -13,7 +13,7 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
   const common = q('.plan[data-common]'), rows = qa('[data-plan]').map((x) => x.dataset.plan);
   if (common) T.ok(/^\d\d:(00|15|30|45)$/.test(common.dataset.common) && /Billigast|Nu/.test(common.textContent) && !rows.length, 'gemensam tid: bara perioden, inga programrader');
   else T.ok(rows.length === 2 && rows.every((r) => /^(Hushållsel|Ladda bil) (nu|(imorgon )?fr\. \d\d:(00|15|30|45))$/.test(r)), rows.join(' | '));
-  T.ok(q('.now-p') && /öre\/kWh/.test(q('.now-line-txt').textContent));
+  T.ok((q('.now-p') && /öre\/kWh/.test(q('.now-line-txt').textContent)) || (q('.tl3') && /öre\/kWh/.test(q('.tl-top').textContent)), 'priset nu');
   T.ok(q('.source a') && q('.source a').href.startsWith('https://www.elprisetjustnu.se'), 'källhänvisning med länk');
   T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
 });
@@ -124,7 +124,7 @@ T.test('Totalpris: påslag, elskatt och moms', async () => {
   change(q('select[data-act="mode"]'), 'total'); await T.wait();
   T.eq(stored().mode, 'total'); T.ok(q('input[data-act="tax"]'));
   await tab('today');
-  T.ok(/skatt och påslag/.test(q('.now-line-txt').textContent));
+  T.ok(/skatt och påslag/.test((q('.now-line-txt') || q('.tl-top')).textContent));
 });
 T.test('Radera all data: alla pb.-nycklar bort, välkomstrutan visas', async () => {
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="data"]').open = true; await T.wait();

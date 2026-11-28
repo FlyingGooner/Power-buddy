@@ -503,3 +503,4 @@ main .now-card + .plan { margin-top: 10px; }
 .tl-open .tl-lbl { color: var(--low); font-weight: 600; }
 .tl-step { align-content: start; } .tl-lbl { height: 22px; line-height: 22px; overflow: hidden; } .tl3::before { top: 35px; }
 .tl3-open::before { background: linear-gradient(90deg, var(--high), var(--low) 50%, var(--low)); }
+.tl-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 2px 6px 6px; }
