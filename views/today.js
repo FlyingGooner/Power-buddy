@@ -71,6 +71,10 @@ function planCard(now, day = false) {   // day = en annan dag än idag: utgå fr
     const when = `${icon} ${r0.tomorrow && !day ? 'imorgon ' : ''}fr. ${a}`;
     head = el('div', { class: 'plan-head' },
       r0.now && !day ? timeline3(cur0 ? cur0.p : avg, common, avg, end, t, icon, false, 'Nu', true)
+      : !day && up < 1 && cur0 ? (() => {   // priset nu är redan lika lågt som den bästa starten → lågt pris nu, till när det stiger
+        const e2 = cheapUntil(t, cur0.t) || null, in2 = t.filter((x) => x.t >= cur0.t && x.t < (e2 || cur0.t + 8 * 3600000));
+        const a2 = in2.length ? in2.reduce((a, x) => a + x.p, 0) / in2.length : cur0.p;
+        return timeline3(cur0.p, cur0.t, a2, e2, t, icon, false, 'Nu', true); })()
       : r0.now || up < 1
         ? el('p', { class: 'plan-all', text: r0.now ? `✅ Billigast nu${end ? ` till ${hhmm(end)}` : ''}` : `✅ Billigast ${when.slice(icon.length + 1)}` })
         : timeline3(cur.p, common, avg, end, t, icon, r0.tomorrow && !day, day ? `☀️ ${hhmm(cur.t)}` : 'Nu'),
