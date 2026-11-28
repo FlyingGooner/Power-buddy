@@ -61,7 +61,14 @@ test('parseDay: fel värden, luckor, dubbletter och text avvisas', () => {
   bad((d) => { d[5].time_end = d[7].time_start; }, /time_end/);
   // 2023-10-29 (vintertid): källan har time_end en timme för sent på perioden före bytet – godtas bara den dagen.
   { const k = '2023-10-29', d = apiDay(k, { min: 60 }); const i = d.findIndex((e) => /T02:/.test(e.time_start));
-    d[i].time_end = d[i + 2].time_start; assert.equal(F.parseDay(k, d).length, d.length); }
+    d[i].time_end = d[i + 2].time_start; assert.equal(F.parseDay(k, d).length, d.length);
+    d[i].time_end = d[i + 3].time_start; assert.throws(() => F.parseDay(k, d), /time_end/); d[i].time_end = d[i + 2].time_start; }
+  // Sommartid (23 h) med kvartar: time_end en timme fel godtas också, men aldrig före eller lika med start.
+  { const k = '2026-03-29', d = apiDay(k); const i = 7;
+    d[i].time_end = iso(Date.parse(d[i].time_end) + 3600000); assert.equal(F.parseDay(k, d).length, 92);
+    d[i].time_end = d[i].time_start; assert.throws(() => F.parseDay(k, d), /time_end/);
+    const n = apiDay('2026-11-20'); n[7].time_end = iso(Date.parse(n[7].time_end) + 3600000); assert.throws(() => F.parseDay('2026-11-20', n), /time_end/, 'vanlig dag: strikt');
+  }
   bad((d) => { d[0].time_start = '<script>'; }, /tidsformat/);
   bad((d) => { d[2] = null; }, /objekt/);
   assert.throws(() => F.parseDay('2026-11-20', { a: 1 }), /lista/);
