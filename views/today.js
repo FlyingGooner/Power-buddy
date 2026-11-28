@@ -61,7 +61,7 @@ function planCard(now) {
     const up = !r0.now && avg != null && avg > 0 && cur && cur.p > avg ? Math.round((cur.p / avg - 1) * 100) : 0;   // så mycket dyrare nu än i perioden
     const a = r0.now ? 'Nu' : hhmm(common);
     const h = new Date(common).getHours(), icon = h >= 18 || h < 6 ? '🌙' : '☀️', down = up >= 1 ? Math.round((1 - avg / cur.p) * 100) : 0;
-    const kr = up >= 1 && cur.p >= 10000 && avg >= 10000;   // båda minst 1 kr → kronor, annars öre (samma enhet i båda)
+    const kr = false;   // alltid öre/kWh (beslut 2026-11-28)
     const when = `${icon} ${r0.tomorrow ? 'imorgon ' : ''}${end ? `${a}–${hhmm(end)}` : `fr. ${a}`}`;
     head = el('div', { class: 'plan-head' },
       r0.now || up < 1
