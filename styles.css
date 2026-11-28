@@ -446,3 +446,4 @@ main .now-card + .plan { margin-top: 10px; }
 .legend { font-size: .75rem; }
 .card.sum .stat-n { font-size: 1.375rem; }
 .read-meta.cmp { margin: 10px 2px 0; padding-top: 10px; border-top: 1px solid var(--outline-variant); font-size: .9375rem; }
+.plan-text .save { font-size: .8125rem; font-weight: 600; color: var(--low); font-variant-numeric: tabular-nums; }

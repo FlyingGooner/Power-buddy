@@ -177,6 +177,9 @@ export function planAll(progs, tl, now, opt = {}) {
   return { results: rs, common: rs.filter(real).length >= 2 && starts.length === 1 ? starts[0] : null };
 }
 // Besparing i kronor om programmet startas vid start i stället för nu: (nu − snitt) × kW × timmar.
+// Förvalsprogrammen utan angiven effekt räknas med en typisk effekt (kW) så att kronor kan visas.
+export const KW_GUESS = { disk: 0.6, tvatt: 0.8, bil: 7 };
+export const kwOf = (prog) => prog.kw || KW_GUESS[prog.id] || null;
 export const savingKr = (prog, r) => (prog.kw && r && r.nowAvg != null ? ((r.nowAvg - r.avg) / 10000) * prog.kw * (prog.minutes / 60) : null);
 
 /* ---------- Inställningar och program ---------- */

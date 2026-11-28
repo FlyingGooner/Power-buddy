@@ -1,6 +1,6 @@
 // Vy: Idag (dashboard) – Planen överst (en rad per program), priset nu och dygnets diagram i mitt område, alla zoner (2×2-rutor + linjediagram).
 // Lager: dagsvy (från Vecka/Månad), en stapel, ett program i planen och en zons dygn (S.zone). Rendering: el()/svg(), aldrig HTML.
-import { addDays, planAll, savingKr, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
+import { addDays, planAll, savingKr, kwOf, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
 import { S, el, today, longDate, ore, timeline } from '../ui.js';
 import { dayChart, zonesChart } from './chart.js';
 
@@ -23,11 +23,17 @@ export function planText(p, r) {
   return `${p.name} ${r.tomorrow ? 'imorgon ' : ''}fr. ${hhmm(r.start)}`;
 }
 // Raden: namnet till vänster, tiden stor till höger; under namnet varför (längd och startfönster). data-plan = planText.
+// Vad man sparar på att vänta i stället för att starta nu: procent och (med effekt) kronor.
+export function saveText(p, r) {
+  if (!r || r.nodata || r.now || r.nowAvg == null || r.nowAvg <= 0 || r.avg >= r.nowAvg) return null;
+  const d = Math.round((1 - r.avg / r.nowAvg) * 100), kr = savingKr({ ...p, kw: kwOf(p) }, r);
+  return d < 1 ? null : `Sparar ${d} %${kr != null && kr >= 0.005 ? ` · ca ${kr.toFixed(2).replace('.', ',')} kr` : ''}`;
+}
 function planEl(p, r, common) {
-  const full = planText(p, r), why = `${DUR(p.minutes)} · start ${p.from}–${p.to}`;
+  const full = planText(p, r), why = `${DUR(p.minutes)} · start ${p.from}–${p.to}`, sv = saveText(p, r);
   const right = common && r && !r.nodata ? `klar ${hhmm(r.end)}` : full.startsWith(p.name) && r && !r.nodata ? full.slice(p.name.length).trim() : null;
   return el('span', { class: 'plan-text' + (right ? '' : ' plan-wide') },
-    el('span', { class: 'pn' }, el('span', { text: right ? p.name : full }), el('span', { class: 'why', text: why })),
+    el('span', { class: 'pn' }, el('span', { text: right ? p.name : full }), el('span', { class: 'why', text: why }), sv ? el('span', { class: 'save', text: sv }) : null),
     right ? el('span', { class: 'pt' + (common ? ' pt-end' : ''), text: right }) : null);
 }
 export const plan = (now = Date.now()) => planAll(S.st.programs, tl(), now, planOpt());
@@ -44,10 +50,12 @@ function planCard(now) {
     ? el('div', { class: 'plan-head' }, el('span', { class: 'card-h', text: r0.now ? 'Bäst att starta allt' : `Bäst att starta allt${r0.tomorrow ? ' imorgon' : ''}` }),
         el('span', { class: 'plan-all', text: r0.now ? 'nu' : `fr. ${hhmm(common)}` }))
     : el('h2', { class: 'card-h', text: 'Bästa start' });
+  const anySave = st.programs.some((p, i) => saveText(p, results[i]));
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
     ? el('p', { class: 'muted small plan-note', text: 'Olika tider: ingen gemensam start är billig för alla, eftersom programmen har olika längd och startfönster. Ändra under Inställningar → Program.' }) : null;
   return el('section', { class: 'card plan' }, head,
     rows.length ? el('ul', { class: 'plan-list' }, rows) : el('p', { class: 'muted', text: 'Inga program än. Lägg till under Inställningar → Program.' }),
+    anySave ? el('p', { class: 'muted small plan-note', text: 'Sparar = mot att starta nu. Kronor med programmets effekt (ungefärlig om du inte angett kW).' }) : null,
     note,
     noGain() ? el('p', { class: 'muted small plan-note', text: 'Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris.' }) : null);
 }
@@ -176,7 +184,7 @@ export function viewProg() {
   if (r && !r.nodata) {
     rows.push(el('p', { class: 'plan-big', text: planText(p, r) }));
     rows.push(el('p', { class: 'muted', text: `Klar ca ${hhmm(r.end)}${r.tomorrow ? ' imorgon' : ''}` }));
-    const d = r.nowAvg != null ? pct(r.avg, r.nowAvg) : null, kr = savingKr(p, r);
+    const d = r.nowAvg != null ? pct(r.avg, r.nowAvg) : null, kr = savingKr({ ...p, kw: kwOf(p) }, r);
     rows.push(el('dl', { class: 'read-meta' },
       el('dt', { text: 'Snitt' }), el('dd', { text: `${ore(r.avg)} ${unit()}` }),
       el('dt', { text: 'Bästa i fönstret' }), el('dd', { text: `${ore(r.best)} ${unit()}` }),

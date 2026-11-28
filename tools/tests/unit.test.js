@@ -105,6 +105,7 @@ T.test('planen vid vintertid: 25-timmarsdygnet, 02:00 finns två gånger', () =>
 T.test('besparing i kronor och prisvisning', () => {
   T.eq(savingKr({ minutes: 240, kw: 7 }, { avg: 3000, nowAvg: 8000 }), 14);
   T.eq(savingKr({ minutes: 240 }, { avg: 3000, nowAvg: 8000 }), null);
+  T.eq(S.kwOf({ id: 'disk', minutes: 120 }), 0.6); T.eq(S.kwOf({ id: 'x', minutes: 60 }), null); T.eq(S.kwOf({ id: 'disk', kw: 2 }), 2);
   const st = { mode: 'total', markup: 5, tax: 36, vat: true };
   T.eq(shown(4000, st), Math.round((4000 + 500 + 3600) * 1.25)); T.eq(shown(4000, { mode: 'spot' }), 4000);
   T.eq([ore(8432), ore(-150), ore(520), ore(1000)], ['84', '−1,5', '5,2', '10']);
