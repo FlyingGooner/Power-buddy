@@ -280,6 +280,7 @@ I18N.add({
   [/^(🌙|☀️) imorgon (\d\d:\d\d)$/, (g) => `${g[1]} tomorrow ${g[2]}`],
   [/^till minst (\d\d:\d\d)$/, 'until at least $1'],
   [/^Kommande (\d+) timmarna$/, 'Next $1 hours'], [/^billigast (.+), dyrast (.+)$/, (g) => `cheapest ${g[1]}, most expensive ${g[2].replace('kl. ', 'at ').replace(' och ', ' and ')}`],
+  [/^(Idag|Imorgon) · (.+)$/, (g, tr) => `${g[1] === 'Idag' ? 'Today' : 'Tomorrow'} · ${tr(g[2])}`],
   [/^klar (\d\d:\d\d)$/, 'done $1'], [/^Tar (.+)$/, (g, tr) => `Takes ${tr(g[1])}`], [/^nu–(\d\d:\d\d)$/, 'now–$1'], [/^(.+) · start (\d\d:\d\d)–(\d\d:\d\d)$/, (g, tr) => `${tr(g[1])} · start ${g[2]}–${g[3]}`], [/^Lägst (\d.*\D.*)$/, 'Lowest $1'], [/^Högst (\d.*\D.*)$/, 'Highest $1'],
   [/^Lägst (\d\d:\d\d)$/, 'Lowest $1'], [/^Högst (\d\d:\d\d)$/, 'Highest $1'],
   [/^Billigaste timmen: (.+)$/, 'Cheapest hour: $1'], [/^Billigaste (\d) timmarna i följd: (.+)$/, 'Cheapest $1 hours in a row: $2'],

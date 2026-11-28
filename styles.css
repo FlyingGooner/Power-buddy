@@ -525,3 +525,9 @@ main .now-card + .plan { margin-top: 10px; }
 .strip { margin-bottom: 20px; }
 .sc-p { position: static; transform: none; margin: 0 -14px 2px; text-align: center; }
 .sc-p { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; }
+.strip-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.strip-nav .strip-h { margin: 0; flex: 1; text-align: center; font-weight: 500; color: var(--on-surface); }
+.strip-nav .strip-h::first-letter { text-transform: uppercase; }
+.strip-nav .icon.sm { width: 36px; height: 36px; background: var(--surface-container-high); font-size: 1.125rem; }
+.strip-nav .icon.sm:disabled { visibility: hidden; }
+.sc.past .sc-bar { opacity: .35; }

@@ -207,23 +207,27 @@ export function viewToday() {
 
 // Kommande 24 timmar som en färgad remsa (en ruta per timme, grön/gul/röd mot snittet för de 24 timmarna) + en rad om imorgon.
 function stripCard(now) {
-  const H = 3600000, h0 = Math.floor(now / H) * H, t = tl();
-  const hours = [];
-  for (let i = 0; i < 24; i++) { const a = t.filter((x) => x.t >= h0 + i * H && x.t < h0 + (i + 1) * H); if (!a.length) break; hours.push({ t: h0 + i * H, p: a.reduce((s, x) => s + x.p, 0) / a.length }); }
-  if (hours.length < 2) return null;
-  const mean = hours.reduce((s, x) => s + x.p, 0) / hours.length;
-  // Höjd efter pris: billigaste timmen 20 %, dyraste 100 % – skillnaden syns tydligt. Pris skrivs ut vid billigast och dyrast.
-  const lo = Math.min(...hours.map((x) => x.p)), hi = Math.max(...hours.map((x) => x.p)), iLo = hours.findIndex((x) => x.p === lo), iHi = hours.findIndex((x) => x.p === hi);
+  // Ett dygn i taget (idag eller imorgon, ‹ › och svep). En stapel per timme, höjd efter pris, färg mot dygnets snitt.
+  const H = 3600000, k0 = today(), k1 = addDays(k0, 1), has1 = daySlots(k1).length > 0, k = S.which === 'tomorrow' && has1 ? k1 : k0, sl = daySlots(k);
+  const by = new Map();
+  for (const x of sl) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); }
+  const hours = [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n }));
+  const nav = el('div', { class: 'strip-nav' },
+    el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '0', 'aria-label': 'Idag', text: '‹', disabled: k === k0 }),
+    el('span', { class: 'strip-h', text: `${k === k0 ? 'Idag' : 'Imorgon'} · ${longDate(k)}` }),
+    el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Imorgon', text: '›', disabled: k === k1 || !has1 }));
+  if (hours.length < 2) return el('section', { class: 'card strip-card swipe' }, nav, el('p', { class: 'muted', text: 'Inga priser för den här dagen' }));
+  const mean = hours.reduce((s, x) => s + x.p, 0) / hours.length, nowH = Math.floor(now / H) * H;
+  const lo = Math.min(...hours.map((x) => x.p)), hi = Math.max(...hours.map((x) => x.p)), iLo = hours.findIndex((x) => x.p === lo), iHi = hours.findIndex((x) => x.p === hi), iNow = hours.findIndex((x) => x.t === nowH);
   const cells = hours.map((x, i) => { const h = new Date(x.t).getHours(), lv = level(x.p, mean), pc = hi > lo ? 20 + 80 * (x.p - lo) / (hi - lo) : 60;
-    return el('div', { class: `sc lvl-${lv}${i === 0 ? ' now' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
-      i === iLo || i === iHi || i === 0 ? (() => { const l = el('span', { class: 'sc-p', text: ore(x.p) }); l.style.bottom = `calc(${pc.toFixed(0)}% + 3px)`; return l; })() : null,
+    return el('div', { class: `sc lvl-${lv}${i === iNow ? ' now' : ''}${x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
+      i === iLo || i === iHi || i === iNow ? (() => { const l = el('span', { class: 'sc-p', text: ore(x.p) }); l.style.bottom = `calc(${pc.toFixed(0)}% + 3px)`; return l; })() : null,
       (() => { const b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`; return b; })(),
-      el('span', { class: 'sc-h', text: i === 0 ? 'nu' : i > 2 && h % 3 === 0 ? String(h).padStart(2, '0') : '' })); });
-  return el('section', { class: 'card strip-card' },
-    el('p', { class: 'strip-h', text: `Kommande ${hours.length} timmarna` }),
+      el('span', { class: 'sc-h', text: i === iNow ? 'nu' : h % 6 === 0 && (iNow < 0 || Math.abs(i - iNow) > 1) ? String(h).padStart(2, '0') : '' })); });
+  return el('section', { class: 'card strip-card swipe' }, nav,
     el('div', { class: 'strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
     el('p', { class: 'legend strip-legend' }, el('span', { class: 'lg lvl-low', text: '▼ billigt' }), el('span', { class: 'lg lvl-mid', text: '● medel' }), el('span', { class: 'lg lvl-high', text: '▲ dyrt' })),
-    tomorrowLine());
+    k === k0 ? tomorrowLine() : null);
 }
 // Imorgon i en rad: billigaste 3 timmarna i följd och dyraste timmen på för- och eftermiddagen.
 function tomorrowLine() {
