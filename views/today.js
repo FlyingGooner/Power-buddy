@@ -66,10 +66,10 @@ function planCard(now) {
       r0.now || up < 1
         ? el('p', { class: 'plan-all', text: r0.now ? `✅ Billigast nu${end ? ` till ${hhmm(end)}` : ''}` : `✅ Billigast ${when.slice(icon.length + 1)}` })
         : [el('div', { class: 'flow', role: 'img', 'aria-label': `Nu ${ore(cur.p)}, ${when.slice(icon.length + 1)} ${ore(avg)} öre/kWh, ${down} % billigare` },
-            el('div', { class: 'fbox fnow' }, el('span', { class: 'flbl', text: 'Nu' }), el('b', { text: ore(cur.p) })),
+            el('div', { class: 'fbox fnow' }, el('span', { class: 'flbl', text: 'Nu' }), el('span', { class: 'fval' }, el('b', { text: ore(cur.p) }), el('span', { class: 'funit', text: ' öre/kWh' }))),
             el('span', { class: 'farrow', 'aria-hidden': 'true', text: '→' }),
-            el('div', { class: 'fbox fcheap' }, el('span', { class: 'flbl', text: when }), el('b', { text: ore(avg) }))),
-          el('p', { class: 'fdown' }, el('span', { class: 'fpill', text: `▼ ${down} %` }), el('span', { class: 'muted small', text: unit() }), end ? null : el('span', { class: 'muted small', text: '· hela natten' }))],
+            el('div', { class: 'fbox fcheap' }, el('span', { class: 'flbl', text: when }), el('span', { class: 'fval' }, el('b', { text: ore(avg) }), el('span', { class: 'funit', text: ' öre/kWh' })))),
+          el('p', { class: 'fdown' }, el('span', { class: 'fpill', text: `▼ ${down} %` }), el('span', { class: 'muted small', text: S.st.mode === 'total' ? 'totalpris' : 'spotpris' }), end ? null : el('span', { class: 'muted small', text: '· hela natten' }))],
       null);
   }
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2

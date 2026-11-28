@@ -78,7 +78,7 @@ I18N.add({
   "Preliminär – alla priser för perioden är inte publicerade än": "Preliminary – not all prices for the period are published yet",
   "Inga program än. Lägg till under Inställningar → Program.": "No programmes yet. Add one under Settings → Programmes.",
   "Priset nu saknas": "No price for now yet",
-  "Nu": "Now", "· hela natten": "· all night",
+  "Nu": "Now", "totalpris": "total price", "spotpris": "spot price", "· hela natten": "· all night",
   "Bästa start": "Best start",
   "Billigt hela natten": "Cheap all night", "Nu": "Now", "prel. – alla priser för natten är inte publicerade än (ca kl. 13).": "prel. – not all prices for the night are published yet (about 13:00).", "Det sparar du jämfört med att starta nu:": "What you save compared with starting now:",
   "Billigast att använda el": "Cheapest time to use electricity", "Billigast att använda el imorgon": "Cheapest time to use electricity tomorrow",

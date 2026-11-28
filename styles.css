@@ -487,3 +487,4 @@ main .now-card + .plan { margin-top: 10px; }
 .farrow { align-self: center; font-size: 1.5rem; color: var(--on-surface-variant); }
 .fdown { margin: 8px 6px 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .fpill { padding: 3px 12px; border-radius: var(--r-full); background: var(--low-bg); color: var(--low); font-weight: 700; font-size: 1.125rem; }
+.funit { font-size: .8125rem; font-weight: 400; color: var(--on-surface-variant); white-space: nowrap; }
