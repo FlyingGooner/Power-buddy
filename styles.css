@@ -555,3 +555,5 @@ html, body, main, header { touch-action: pan-y; }
 /* Två steg när priser saknas efter den billiga starten (2026-11-28). */
 .tl3.tl2 { grid-template-columns: repeat(2, 1fr); }
 .tl3.tl2::before { left: 25%; right: 25%; background: linear-gradient(90deg, var(--high), var(--low)); }
+.tl3.tl2.tl2-up::before { background: linear-gradient(90deg, var(--low), var(--high)); }
+.day-tl { padding: 4px 0 8px; }

@@ -224,11 +224,32 @@ export function viewToday() {
     el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '-1', 'aria-label': 'Dagen före', text: '‹', disabled: k <= FIRST_DAY }),
     el('button', { class: 'day-title', 'data-act': 'tday', 'data-id': '0', text: name ? `${name} · ${longDate(k)}` : longDate(k), title: off ? 'Tillbaka till idag' : '' }),
     el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Dagen efter', text: '›', disabled: off >= (has1 ? 1 : 0) }));
-  const pc = planCard(vnow, other), tl3 = pc.querySelector('.tl3');
+  const pc = (other && dayCard(k)) || planCard(vnow, other), tl3 = pc.querySelector('.tl3');
   if (tl3) pc.prepend(el('div', { class: 'tl-top' }, el('span', { class: 'muted small', text: unit(), title: pc.dataset.prel ? 'Preliminär – alla priser för natten är inte publicerade än (ca kl. 13)' : '' }, pc.dataset.prel ? el('span', { class: 'prel', text: ' prel.' }) : null), el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] })));
   const out = [nav, ...(tl3 || other ? [pc] : [nowLine(now), pc]), stripCard(now, k), source(), updated()];
   dayK = null;
   return out;
+}
+
+// Annan dag än idag: dygnets billigaste och dyraste 3 timmar i följd, i tidsordning (2026-11-28).
+function dayCard(k) {
+  const H = 3600000, by = new Map();
+  for (const x of daySlots(k)) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); }
+  const hrs = [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n }));
+  const L = 3; if (hrs.length < L * 2) return null;
+  const win = hrs.slice(0, hrs.length - L + 1).map((x, i) => ({ t: x.t, p: hrs.slice(i, i + L).reduce((a, y) => a + y.p, 0) / L }));
+  const lo = win.reduce((a, b) => (b.p < a.p ? b : a)), hi = win.reduce((a, b) => (b.p > a.p ? b : a));
+  const icon = (t) => { const h = new Date(t).getHours(); return h >= 6 && h < 18 ? '☀️' : '🌙'; };
+  const lbl = (w) => `${icon(w.t)} ${hhmm(w.t)}–${hhmm(w.t + L * H)}`;
+  const step = (cls, w, chg) => el('li', { class: 'tl-step ' + cls },
+    el('span', { class: 'tl-lbl', text: lbl(w) }), el('span', { class: 'tl-dot', 'aria-hidden': 'true' }),
+    el('span', { class: 'tl-p' }, el('b', { text: ore(w.p) }), el('span', { class: 'funit', text: ' öre' })),
+    el('span', { class: 'tl-chg', text: chg }));
+  const up = lo.p > 0 ? Math.round((hi.p / lo.p - 1) * 100) : 0;
+  const a = step('tl-low tl-now', lo, '▼ billigast'), b = step('tl-high', hi, up > 0 ? `▲ ${up} %` : '▲ dyrast');
+  const loFirst = lo.t < hi.t;
+  return el('section', { class: 'card plan' }, el('div', { class: 'day-tl' },
+    el('ol', { class: 'tl3 tl2' + (loFirst ? ' tl2-up' : ''), 'aria-label': 'Dygnets billigaste och dyraste tre timmar, öre/kWh' }, loFirst ? [a, b] : [b, a])));
 }
 
 function stripCard(now, k) {
