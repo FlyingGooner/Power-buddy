@@ -300,7 +300,13 @@ document.addEventListener('visibilitychange', () => {
   setTimeout(maybeAskBackup, 300);
 });
 // Planen och "nu" följer klockan: ny kvart → rita om (bara när inget fält har fokus).
-setInterval(() => { if (document.visibilityState === 'visible' && !document.activeElement?.matches?.('input, textarea, select') && !document.querySelector('dialog[open]')) render(); }, 60000);
+// Omritning exakt på kvartsslaget (:00, :15, :30, :45) så att "Nu" och priset byter direkt; vänta om man skriver eller har en dialog öppen.
+const idle = () => document.visibilityState === 'visible' && !document.activeElement?.matches?.('input, textarea, select') && !document.querySelector('dialog[open]');
+(function quarterTick() {
+  const Q = 15 * 60000, wait = Q - (Date.now() % Q) + 500;   // +0,5 s så att nya kvarten säkert har börjat
+  setTimeout(() => { if (idle()) render(); quarterTick(); }, wait);
+})();
+setInterval(() => { if (idle()) render(); }, 60000);   // reserv: om något väntat (fält, dialog) eller telefonen sovit
 
 applyTheme();
 updateOnline();
