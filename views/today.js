@@ -60,11 +60,16 @@ function planCard(now) {
     const avg = inP.length ? inP.reduce((a, x) => a + x.p, 0) / inP.length : null;
     const up = !r0.now && avg != null && avg > 0 && cur && cur.p > avg ? Math.round((cur.p / avg - 1) * 100) : 0;   // så mycket dyrare nu än i perioden
     const a = r0.now ? 'Nu' : hhmm(common);
+    const h = new Date(common).getHours(), icon = h >= 18 || h < 6 ? '🌙' : '☀️', down = up >= 1 ? Math.round((1 - avg / cur.p) * 100) : 0;
+    const when = `${icon} ${r0.tomorrow ? 'imorgon ' : ''}${end ? `${a}–${hhmm(end)}` : `fr. ${a}`}`;
     head = el('div', { class: 'plan-head' },
       r0.now || up < 1
-        ? el('p', { class: 'plan-all', text: r0.now ? `Nu är elen som billigast${end ? ` till ${hhmm(end)}` : ''}` : end ? `${a}–${hhmm(end)} är elen som billigast` : `Från ${a} är elen som billigast` })
-        : [el('p', { class: 'plan-all', text: `Just nu är elen ${up} % dyrare` }),
-          el('p', { class: 'plan-save', text: end ? `än ${r0.tomorrow ? 'imorgon ' : ''}${a}–${hhmm(end)}` : `än ${r0.tomorrow ? 'imorgon ' : ''}från ${a} och hela natten` })],
+        ? el('p', { class: 'plan-all', text: r0.now ? `✅ Billigast nu${end ? ` till ${hhmm(end)}` : ''}` : `✅ Billigast ${when.slice(icon.length + 1)}` })
+        : [el('div', { class: 'flow', role: 'img', 'aria-label': `Nu ${ore(cur.p)}, ${when.slice(icon.length + 1)} ${ore(avg)} öre/kWh, ${down} % billigare` },
+            el('div', { class: 'fbox fnow' }, el('span', { class: 'flbl', text: 'Nu' }), el('b', { text: ore(cur.p) })),
+            el('span', { class: 'farrow', 'aria-hidden': 'true', text: '→' }),
+            el('div', { class: 'fbox fcheap' }, el('span', { class: 'flbl', text: when }), el('b', { text: ore(avg) }))),
+          el('p', { class: 'fdown' }, el('span', { class: 'fpill', text: `▼ ${down} %` }), el('span', { class: 'muted small', text: unit() }), end ? null : el('span', { class: 'muted small', text: '· hela natten' }))],
       null);
   }
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
