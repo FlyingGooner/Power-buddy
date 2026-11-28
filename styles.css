@@ -490,3 +490,16 @@ main .now-card + .plan { margin-top: 10px; }
 .funit { font-size: .8125rem; font-weight: 400; color: var(--on-surface-variant); white-space: nowrap; }
 .fdown { gap: 10px; } .fnext { font-size: 1rem; color: var(--on-surface); }
 .fpill.fup { background: var(--high-bg); color: var(--high); }
+/* Tidslinje (0.1.30) */
+.tl3 { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); position: relative; }
+.tl3::before { content: ''; position: absolute; left: 16.6%; right: 16.6%; top: 33px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--high), var(--low) 50%, var(--high)); opacity: .55; }
+.tl-step { display: grid; justify-items: center; gap: 4px; text-align: center; position: relative; }
+.tl-lbl { font-size: .875rem; color: var(--on-surface-variant); white-space: nowrap; }
+.tl-dot { width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--card); box-sizing: content-box; position: relative; z-index: 1; }
+.tl-high .tl-dot { background: var(--high); } .tl-low .tl-dot { background: var(--low); }
+.tl-p b { font-size: 1.625rem; font-variant-numeric: tabular-nums; }
+.tl-chg { font-size: .9375rem; font-weight: 700; padding: 1px 10px; border-radius: var(--r-full); }
+.tl-low .tl-chg { background: var(--low-bg); color: var(--low); } .tl-high .tl-chg { background: var(--high-bg); color: var(--high); }
+.tl-open .tl-lbl { color: var(--low); font-weight: 600; }
+.tl-step { align-content: start; } .tl-lbl { height: 22px; line-height: 22px; overflow: hidden; } .tl3::before { top: 35px; }
+.tl3-open::before { background: linear-gradient(90deg, var(--high), var(--low) 50%, var(--low)); }

@@ -66,11 +66,7 @@ function planCard(now) {
     head = el('div', { class: 'plan-head' },
       r0.now || up < 1
         ? el('p', { class: 'plan-all', text: r0.now ? `✅ Billigast nu${end ? ` till ${hhmm(end)}` : ''}` : `✅ Billigast ${when.slice(icon.length + 1)}` })
-        : [el('div', { class: 'flow', role: 'img', 'aria-label': `Nu ${ore(cur.p)}, ${when.slice(icon.length + 1)} ${ore(avg)} öre/kWh, ${down} % billigare` },
-            el('div', { class: 'fbox fnow' }, el('span', { class: 'flbl', text: 'Nu' }), el('span', { class: 'fval' }, el('b', { text: money(cur.p, kr) }), el('span', { class: 'funit', text: kr ? ' kr/kWh' : ' öre/kWh' }))),
-            el('span', { class: 'farrow', 'aria-hidden': 'true', text: '→' }),
-            el('div', { class: 'fbox fcheap' }, el('span', { class: 'flbl', text: when }), el('span', { class: 'fval' }, el('b', { text: money(avg, kr) }), el('span', { class: 'funit', text: kr ? ' kr/kWh' : ' öre/kWh' })))),
-          el('p', { class: 'fdown' }, el('span', { class: 'fpill', text: `▼ ${down} %` }), end ? el('span', { class: 'fpill fup', 'aria-label': `Priset stiger kl. ${hhmm(end)}`, text: `${hhmm(end)} ▲` }) : el('span', { class: 'fnext', text: '🌙 Billigt hela natten' }))],
+        : timeline3(cur.p, common, avg, end, t, icon, r0.tomorrow),
       null);
   }
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
@@ -166,6 +162,21 @@ function historyCard() {
     el('p', { class: 'hist-big' }, el('b', { text: `${r.pct} %` }), el('span', { text: ' billigare el för dina program' })),
     el('p', { class: 'muted small', text: `${r.n} körningar, planens tid mot att starta när startfönstret öppnar` }),
     noGain() ? el('p', { class: 'muted small', text: 'Gäller med kvarts- eller timpris – inte med ditt nuvarande avtal.' }) : null);
+}
+// Tidslinje i ett vågrätt kort: Nu (pris) → start (pris, ▼ %) → när det stiger (pris, ▲ %) eller 🌙 hela natten.
+function timeline3(pNow, start, avg, end, t, icon, tomorrow) {
+  const hourAvg = (t0) => { const a = t.filter((x) => x.t >= t0 && x.t < t0 + 3600000); return a.length ? a.reduce((s, x) => s + x.p, 0) / a.length : null; };
+  const pct = (a, b) => Math.round((b / a - 1) * 100);
+  const pEnd = end ? hourAvg(end) : null;
+  const step = (cls, lbl, p, chg) => el('li', { class: 'tl-step ' + cls },
+    el('span', { class: 'tl-lbl', text: lbl }), el('span', { class: 'tl-dot', 'aria-hidden': 'true' }),
+    p != null ? el('span', { class: 'tl-p' }, el('b', { text: ore(p) }), el('span', { class: 'funit', text: ' öre' })) : el('span', { class: 'tl-p', text: '' }),
+    chg ? el('span', { class: 'tl-chg', text: chg }) : null);
+  const d1 = pct(pNow, avg), d2 = pEnd != null ? pct(avg, pEnd) : null;
+  return [el('ol', { class: 'tl3' + (end ? '' : ' tl3-open'), 'aria-label': 'Priset framåt, öre/kWh' },
+    step('tl-high', 'Nu', pNow, null),
+    step('tl-low', `${icon} ${tomorrow ? 'imorgon ' : ''}${hhmm(start)}`, avg, `▼ ${Math.abs(d1)} %`),
+    end ? step('tl-high', `${hhmm(end)}`, pEnd, d2 != null && d2 > 0 ? `▲ ${d2} %` : null) : step('tl-low tl-open', '🌙 hela natten', null, null))];
 }
 // Pris i kr (två decimaler, komma) eller öre (heltal). p i hundradels öre.
 const money = (p, kr) => (kr ? (p / 10000).toFixed(2).replace('.', ',') : ore(p));

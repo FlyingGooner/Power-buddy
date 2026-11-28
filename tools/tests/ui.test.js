@@ -11,7 +11,7 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
   await T.until(() => qa('.chart .bar').length === 96, 'priserna hämtade');
   T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
   const common = q('.plan[data-common]'), rows = qa('[data-plan]').map((x) => x.dataset.plan);
-  if (common) T.ok(/^\d\d:(00|15|30|45)$/.test(common.dataset.common) && /Billigast|→/.test(common.textContent) && !rows.length, 'gemensam tid: bara perioden, inga programrader');
+  if (common) T.ok(/^\d\d:(00|15|30|45)$/.test(common.dataset.common) && /Billigast|Nu/.test(common.textContent) && !rows.length, 'gemensam tid: bara perioden, inga programrader');
   else T.ok(rows.length === 2 && rows.every((r) => /^(Hushållsel|Ladda bil) (nu|(imorgon )?fr\. \d\d:(00|15|30|45))$/.test(r)), rows.join(' | '));
   T.ok(q('.now-p') && /öre\/kWh/.test(q('.now-line-txt').textContent));
   T.ok(q('.source a') && q('.source a').href.startsWith('https://www.elprisetjustnu.se'), 'källhänvisning med länk');
