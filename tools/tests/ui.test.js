@@ -131,3 +131,18 @@ T.test('Radera all data: alla pb.-nycklar bort, välkomstrutan visas', async () 
   T.eq([stored().zone, stored().billing], ['SE1', 'quarter']);
   T.ok(!q('dialog.welcome[open]'));
 });
+
+T.test('fliken Dag går tillbaka till idag, Månad till denna månad', async () => {
+  const q = (s) => document.querySelector(s);
+  q('.tabbar [data-view="today"]').click(); await T.wait(200);
+  q('[data-act="tday"][data-id="-1"]').click(); await T.wait(200);
+  T.ok(!/^Idag/.test(q('.day-title').textContent), 'en annan dag');
+  q('.tabbar [data-view="today"]').click(); await T.wait(200);
+  T.ok(/^Idag/.test(q('.day-title').textContent), 'tillbaka till idag');
+  q('.tabbar [data-view="month"]').click(); await T.wait(200);
+  const t0 = document.querySelector('main').textContent;
+  q('[data-act="month"][data-id="-1"]').click(); await T.wait(200);
+  T.ok(document.querySelector('main').textContent !== t0, 'förra månaden');
+  q('.tabbar [data-view="month"]').click(); await T.wait(200);
+  T.eq(document.querySelector('main').textContent, t0, 'tillbaka till denna månad');
+});

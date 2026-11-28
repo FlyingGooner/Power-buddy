@@ -124,7 +124,9 @@ addEventListener('popstate', (e) => {
 tabbar.addEventListener('click', (ev) => {
   const t = ev.target.closest('[data-view]');
   if (!t) return;
-  ev.preventDefault(); closeLayers(); go(t.dataset.view);
+  const v = t.dataset.view;
+  if (v === 'today') S.dayOff = 0; else if (v === 'month') S.month = null;   // fliken tar dig alltid till idag / denna månad
+  ev.preventDefault(); closeLayers(); go(v);
 });
 
 /* ---------- Prisdata: hämta saknade månader från egen sida (högst 4 anrop åt gången, aldrig i loop) ---------- */
