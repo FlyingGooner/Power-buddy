@@ -58,11 +58,13 @@ function planCard(now) {
     const t = tl(), e = cheapUntil(t, common), end = e && e - common <= 12 * 3600000 ? e : null;
     const inP = t.filter((x) => x.t >= common && x.t < (end || common + 8 * 3600000)), cur = t.find((x) => now >= x.t && now < x.t + 15 * 60000);
     const avg = inP.length ? inP.reduce((a, x) => a + x.p, 0) / inP.length : null;
-    const d = !r0.now && avg != null && cur && cur.p > 0 && avg < cur.p ? Math.round((1 - avg / cur.p) * 100) : 0;
+    const up = !r0.now && avg != null && avg > 0 && cur && cur.p > avg ? Math.round((cur.p / avg - 1) * 100) : 0;   // så mycket dyrare nu än i perioden
     const a = r0.now ? 'Nu' : hhmm(common);
     head = el('div', { class: 'plan-head' },
-      el('p', { class: 'plan-all', text: r0.now ? `Nu är elen som billigast${end ? ` till ${hhmm(end)}` : ''}` : end ? `${r0.tomorrow ? 'Imorgon ' : ''}${a}–${hhmm(end)} är elen som billigast` : `${r0.tomorrow ? 'Imorgon fr.' : 'Från'} ${a} är elen som billigast` }),
-      d >= 1 ? el('p', { class: 'plan-save', text: `${d} % lägre pris än nu${end ? '' : ', hela natten'}` }) : null,
+      r0.now || up < 1
+        ? el('p', { class: 'plan-all', text: r0.now ? `Nu är elen som billigast${end ? ` till ${hhmm(end)}` : ''}` : end ? `${a}–${hhmm(end)} är elen som billigast` : `Från ${a} är elen som billigast` })
+        : [el('p', { class: 'plan-all', text: `Just nu är elen ${up} % dyrare` }),
+          el('p', { class: 'plan-save', text: end ? `än ${r0.tomorrow ? 'imorgon ' : ''}${a}–${hhmm(end)}` : `än ${r0.tomorrow ? 'imorgon ' : ''}från ${a} och hela natten` })],
       null);
   }
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
