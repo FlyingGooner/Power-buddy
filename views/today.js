@@ -62,7 +62,7 @@ function planCard(now) {
     const a = r0.now ? 'Nu' : hhmm(common);
     const h = new Date(common).getHours(), icon = h >= 18 || h < 6 ? '🌙' : '☀️', down = up >= 1 ? Math.round((1 - avg / cur.p) * 100) : 0;
     const kr = false;   // alltid öre/kWh (beslut 2026-11-28)
-    const when = `${icon} ${r0.tomorrow ? 'imorgon ' : ''}${end ? `${a}–${hhmm(end)}` : `fr. ${a}`}`;
+    const when = `${icon} ${r0.tomorrow ? 'imorgon ' : ''}fr. ${a}`;
     head = el('div', { class: 'plan-head' },
       r0.now || up < 1
         ? el('p', { class: 'plan-all', text: r0.now ? `✅ Billigast nu${end ? ` till ${hhmm(end)}` : ''}` : `✅ Billigast ${when.slice(icon.length + 1)}` })
@@ -70,7 +70,7 @@ function planCard(now) {
             el('div', { class: 'fbox fnow' }, el('span', { class: 'flbl', text: 'Nu' }), el('span', { class: 'fval' }, el('b', { text: money(cur.p, kr) }), el('span', { class: 'funit', text: kr ? ' kr/kWh' : ' öre/kWh' }))),
             el('span', { class: 'farrow', 'aria-hidden': 'true', text: '→' }),
             el('div', { class: 'fbox fcheap' }, el('span', { class: 'flbl', text: when }), el('span', { class: 'fval' }, el('b', { text: money(avg, kr) }), el('span', { class: 'funit', text: kr ? ' kr/kWh' : ' öre/kWh' })))),
-          el('p', { class: 'fdown' }, el('span', { class: 'fpill', text: `▼ ${down} %` }), el('span', { class: 'muted small', text: S.st.mode === 'total' ? 'totalpris' : 'spotpris' }), end ? null : el('span', { class: 'muted small', text: '· hela natten' }))],
+          el('p', { class: 'fdown' }, el('span', { class: 'fpill', text: `▼ ${down} %` }), el('span', { class: 'fnext', text: end ? `↗ Priset stiger kl. ${hhmm(end)}` : '🌙 Billigt hela natten' }))],
       null);
   }
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
