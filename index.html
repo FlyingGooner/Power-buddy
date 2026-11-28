@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f1f1f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+  <title>Power buddy</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="status" role="status" aria-live="polite"></div>
+  <header class="topbar">
+    <span class="brand">Power buddy</span>
+    <span id="version" class="version" aria-label="Appversion"></span>
+  </header>
+  <main id="app"></main>
+  <nav class="tabbar" aria-label="Vyer">
+    <a class="tab" href="#today" data-view="today"><span aria-hidden="true">⚡</span>Idag</a>
+    <a class="tab" href="#week" data-view="week"><span aria-hidden="true">📊</span>Vecka</a>
+    <a class="tab" href="#month" data-view="month"><span aria-hidden="true">📅</span>Månad</a>
+    <a class="tab" href="#settings" data-view="settings"><span aria-hidden="true">⚙️</span>Inst.</a>
+  </nav>
+  <!-- Hjälp i appen (Inställningar → Hjälp), klonas av helpCard() i views/settings.js. Byggs från docs/MANUAL.md av tools/build-help.mjs – ändra bara MANUAL.md. -->
+  <template id="help-tpl">
+    <section class="card help">
+      <h2>Hjälp</h2>
+      <details><summary>Kom igång</summary>
+        <p>Power buddy visar elpriset i ditt elområde och säger när det är bäst att starta disk, tvätt och laddning.</p>
+        <p>Första gången väljer du språk och elområde. Skriv ditt postnummer, eller välj SE1–SE4 själv. Postnumret sparas inte – bara elområdet.</p>
+        <p>Öppna appen, läs planen överst, stäng. Mer behövs inte.</p>
+      </details>
+      <details><summary>Planen</summary>
+        <p>Överst på Idag står en rad per program, t.ex. Disk fr. 22:45. Det betyder: starta disken klockan 22:45 eller senare – då är det billigt.</p>
+        <p>Står det Disk nu (i gult) är det bra redan nu.</p>
+        <p>Står det imorgon har dagens startfönster passerat, och tiden gäller imorgon.</p>
+        <p>prel. betyder preliminär: alla priser för perioden är inte publicerade än. Morgondagens priser kommer ca kl. 13, och då kan tiden ändras.</p>
+        <p>Tryck på en rad för detaljer: snittpris, hur mycket billigare det är än att starta nu, kronor (om du angett kW) och en kurva.</p>
+      </details>
+      <details><summary>Så väljs tiden</summary>
+        <p>Varje program har ett startfönster – när du kan trycka på start, t.ex. Disk 18:00–23:00. Appen föreslår aldrig en tid utanför fönstret.</p>
+        <p>För varje kvart i fönstret räknas snittpriset över hela programmets längd, även in i natten. Den billigaste starten är B.</p>
+        <p>Appen visar den tidigaste start som är högst 10 % dyrare än B (minst 2 öre). Då slipper du vänta en timme för att spara några öre. Marginalen ändrar du under Inställningar → Pris.</p>
+      </details>
+      <details><summary>Idag och Imorgon</summary>
+        <p>Under planen står priset nu, färgat billigt (▼ grönt), medel (● gult) eller dyrt (▲ rött) jämfört med dygnets medel.</p>
+        <p>Diagrammet visar dygnet per kvart (eller per timme). Den streckade linjen är nu. Det ljusa fältet är de billigaste timmarna i följd – välj hur många (1–6) i rutan under.</p>
+        <p>Tryck på en stapel för att se tid och pris. Bakåt stänger.</p>
+        <p>Imorgon är grå och visar Kommer ca kl. 13 tills priserna finns.</p>
+      </details>
+      <details><summary>Vecka och Månad</summary>
+        <p>Vecka: en stapel per dag med medelpriset, och en tunn linje från dagens lägsta till högsta pris. Under står veckans medel jämfört med förra veckan.</p>
+        <p>Månad: varje dag färgad efter medelpriset, med siffran i liten text. Under står månadens medel, lägsta och högsta dag, och jämförelse med förra månaden och samma månad i fjol.</p>
+        <p>Byt vecka eller månad med ‹ › eller genom att svepa. Tryck på rubriken för att komma tillbaka till nu. Tryck på en dag för att se den dagen.</p>
+      </details>
+      <details><summary>Program</summary>
+        <p>Under Inställningar → Program finns Disk, Tvätt och Ladda bil från början. Tryck på ett program för att ändra det, eller + Nytt program.</p>
+        <p>Per program: namn, hur länge det går (i kvartar), startfönster (start tidigast och senast), vilka dagar, och effekt i kW om du vill se besparingen i kronor.</p>
+        <p>Ett fönster kan gå över midnatt, t.ex. 22:00–02:00.</p>
+        <p>Ta bort ett program med Ta bort – Ångra finns direkt efteråt.</p>
+      </details>
+      <details><summary>Pris</summary>
+        <p>Spotpris är elbörsens pris utan moms. Välj Ungefärligt totalpris för att lägga till ditt påslag, elskatten och moms. Nätavgiften ingår inte.</p>
+        <p>Elskatten är förvald till 36 öre/kWh (2026, utan moms). Vissa kommuner i norra Sverige har lägre elskatt – ändra då värdet.</p>
+      </details>
+      <details><summary>Elområde</summary>
+        <p>Sverige har fyra elområden: SE1 Luleå, SE2 Sundsvall, SE3 Stockholm och SE4 Malmö. Byt under Inställningar → Allmänt → Elområde.</p>
+        <p>Postnummersökningen är ungefärlig. Gränserna följer elnätet, inte postnummer. Nära en gräns säger appen till – kolla då elområdet på din elräkning.</p>
+        <p>Jämför med visar ett annat områdes pris bredvid ditt.</p>
+      </details>
+      <details><summary>Varifrån priserna kommer</summary>
+        <p>Elpriser tillhandahålls av Elpriset just nu.se.</p>
+        <p>En GitHub Action hämtar priserna några gånger om dagen (ca 13:30, 15:00 och 18:00), kontrollerar dem och sparar dem som filer på appens egen sida. Appen hämtar bara därifrån – din telefon pratar aldrig med någon annan.</p>
+        <p>Priserna sparas i telefonen, så appen fungerar utan nät med det som redan hämtats. Rensa dem under Inställningar → Data.</p>
+      </details>
+      <details><summary>Bakåt</summary>
+        <p>Bakåt stänger det som är öppet (en dag, en stapel, ett program) och går sedan tillbaka genom flikarna du besökt.</p>
+      </details>
+      <details><summary>Backup och flytt</summary>
+        <p>Backup-filen innehåller bara dina inställningar och program – priserna hämtas igen. Under Inställningar → Allmänt → Data: tryck Spara backup-fil.</p>
+        <p>Filen krypteras alltid med din kod, som appen skapar åt dig. Under Din kod finns Visa, Kopiera och Ny kod. Spara koden i din lösenordshanterare.</p>
+        <p>Läs in backup-fil ersätter inställningarna – Ångra finns direkt efteråt.</p>
+        <p>Radera all data tar bort inställningar, program, sparade priser och koden från telefonen.</p>
+      </details>
+      <details><summary>Installera som app</summary>
+        <p>Android (Chrome): öppna appens länk, tryck ⋮ och välj Installera app.</p>
+        <p>iPhone (Safari): tryck Dela och välj Lägg till på hemskärmen.</p>
+      </details>
+      <details><summary>Integritet</summary>
+        <p>Inget konto, ingen analys, ingen reklam. Webbläsaren spärrar alla anrop utom till appens egen sida. Postnumret används bara i telefonen och sparas inte.</p>
+      </details>
+    </section>
+  </template>
+  <template id="help-tpl-en">
+    <section class="card help">
+      <h2>Help</h2>
+      <details><summary>Get started</summary>
+        <p>Power buddy shows the electricity price in your bidding zone and tells you when it is best to start the dishwasher, the washing and charging.</p>
+        <p>The first time you choose a language and your zone. Type your postcode, or pick SE1–SE4 yourself. The postcode is not saved – only the zone.</p>
+        <p>Open the app, read the plan at the top, close. That is all.</p>
+      </details>
+      <details><summary>The plan</summary>
+        <p>At the top of Today there is one line per programme, e.g. Dishwasher from 22:45. It means: start the dishwasher at 22:45 or later – then it is cheap.</p>
+        <p>Dishwasher now (in yellow) means now is already a good time.</p>
+        <p>tomorrow means today's start window has passed, and the time is for tomorrow.</p>
+        <p>prel. means preliminary: not all prices for the period are published yet. Tomorrow's prices come at about 13:00, and the time may change then.</p>
+        <p>Tap a line for details: average price, how much cheaper it is than starting now, kronor (if you entered kW) and a curve.</p>
+      </details>
+      <details><summary>How the time is chosen</summary>
+        <p>Every programme has a start window – when you can press start, e.g. Dishwasher 18:00–23:00. The app never suggests a time outside the window.</p>
+        <p>For every quarter in the window the average price over the whole programme is calculated, even into the night. The cheapest start is B.</p>
+        <p>The app shows the earliest start that is at most 10 % more expensive than B (at least 2 öre). So you do not have to wait an hour to save a few öre. Change the margin under Settings → Price.</p>
+      </details>
+      <details><summary>Today and Tomorrow</summary>
+        <p>Below the plan is the price now, coloured cheap (▼ green), average (● yellow) or expensive (▲ red) compared with the day's average.</p>
+        <p>The chart shows the day per quarter (or per hour). The dashed line is now. The light area is the cheapest hours in a row – choose how many (1–6) in the box below.</p>
+        <p>Tap a bar to see time and price. Back closes it.</p>
+        <p>Tomorrow is grey and shows Comes at about 13:00 until the prices are there.</p>
+      </details>
+      <details><summary>Week and Month</summary>
+        <p>Week: one bar per day with the average price, and a thin line from the day's lowest to highest price. Below is the week's average compared with last week.</p>
+        <p>Month: every day coloured by its average price, with the number in small text. Below is the month's average, the lowest and highest day, and a comparison with last month and the same month last year.</p>
+        <p>Change week or month with ‹ › or by swiping. Tap the heading to go back to now. Tap a day to see that day.</p>
+      </details>
+      <details><summary>Programmes</summary>
+        <p>Under Settings → Programmes there are Dishwasher, Washing and Charge car from the start. Tap a programme to change it, or + New programme.</p>
+        <p>Per programme: name, how long it runs (in quarters), start window (earliest and latest start), which days, and power in kW if you want to see the saving in kronor.</p>
+        <p>A window can cross midnight, e.g. 22:00–02:00.</p>
+        <p>Remove a programme with Remove – Undo is there right after.</p>
+      </details>
+      <details><summary>Price</summary>
+        <p>Spot price is the power exchange price without VAT. Choose Approximate total price to add your supplier's mark-up, the energy tax and VAT. The grid fee is not included.</p>
+        <p>The energy tax is preset to 36 öre/kWh (2026, without VAT). Some municipalities in northern Sweden have a lower tax – change the value then.</p>
+      </details>
+      <details><summary>Bidding zone</summary>
+        <p>Sweden has four zones: SE1 Luleå, SE2 Sundsvall, SE3 Stockholm and SE4 Malmö. Change it under Settings → General → Bidding zone.</p>
+        <p>The postcode lookup is approximate. The borders follow the grid, not postcodes. Near a border the app tells you – check the zone on your electricity bill.</p>
+        <p>Compare with shows another zone's price next to yours.</p>
+      </details>
+      <details><summary>Where the prices come from</summary>
+        <p>Electricity prices provided by Elpriset just nu.se.</p>
+        <p>A GitHub Action fetches the prices a few times a day (about 13:30, 15:00 and 18:00), checks them and saves them as files on the app's own site. The app only fetches from there – your phone never talks to anyone else.</p>
+        <p>The prices are kept on the phone, so the app works offline with what it has already fetched. Clear them under Settings → Data.</p>
+      </details>
+      <details><summary>Back</summary>
+        <p>Back closes what is open (a day, a bar, a programme) and then goes back through the tabs you visited.</p>
+      </details>
+      <details><summary>Backup and moving</summary>
+        <p>The backup file only holds your settings and programmes – the prices are fetched again. Under Settings → General → Data: tap Save backup file.</p>
+        <p>The file is always encrypted with your code, which the app creates for you. Under Your code there are Show, Copy and New code. Keep the code in your password manager.</p>
+        <p>Read backup file replaces the settings – Undo is there right after.</p>
+        <p>Delete all data removes settings, programmes, saved prices and the code from the phone.</p>
+      </details>
+      <details><summary>Install as an app</summary>
+        <p>Android (Chrome): open the app's link, tap ⋮ and choose Install app.</p>
+        <p>iPhone (Safari): tap Share and choose Add to Home Screen.</p>
+      </details>
+      <details><summary>Privacy</summary>
+        <p>No account, no analytics, no ads. The browser blocks every request except to the app's own site. The postcode is only used on the phone and is not saved.</p>
+      </details>
+    </section>
+  </template>
+  <dialog id="confirm-dialog" aria-labelledby="cd-title">
+    <form method="dialog">
+      <h2 id="cd-title">Radera all data?</h2>
+      <p class="muted">Inställningar, program, sparade priser och din kod tas bort från den här enheten. Det går inte att ångra – spara en backup-fil först om du vill kunna få tillbaka dem.</p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-text" value="cancel">Avbryt</button>
+        <button type="submit" class="btn-danger" value="ok" id="cd-ok">Radera</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="newcode-dialog" aria-labelledby="nk-title">
+    <form method="dialog">
+      <h2 id="nk-title">Byta kod?</h2>
+      <p class="muted">Backup-filer du redan har sparat går bara att öppna med den gamla koden. Har du inte kvar den gamla koden blir de värdelösa. Spara en ny backup direkt efter bytet.</p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-text" value="cancel">Avbryt</button>
+        <button type="submit" class="btn-danger" value="ok" id="nk-ok">Bara byt</button>
+        <button type="submit" class="btn-filled" value="save" id="nk-save">Byt och spara backup</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="pw-dialog" aria-labelledby="pw-title">
+    <form method="dialog" novalidate>
+      <h2 id="pw-title">Spara backup-fil</h2>
+      <p class="muted" id="pw-text"></p>
+      <input type="text" id="pw-user" name="username" autocomplete="username" value="Power buddy backup" readonly tabindex="-1" aria-hidden="true" class="sr-only">
+      <label class="field" id="pw-1-row"><span>Lösenord</span><input type="password" id="pw-1" name="password" maxlength="200" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <label class="field" id="pw-2-row"><span>Upprepa lösenord</span><input type="password" id="pw-2" name="confirm-password" maxlength="200" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <label class="check" id="pw-show-row"><input type="checkbox" id="pw-show" autocomplete="off"> Visa lösenord</label>
+      <div class="pw-preview-row"><p class="pw-preview" id="pw-preview" aria-hidden="true" hidden></p><button type="button" class="btn-text" id="pw-copy" hidden>Kopiera</button></div>
+      <button type="button" class="btn-text" id="pw-gen">Skapa slumpmässigt lösenord</button>
+      <p class="muted small" id="pw-note" role="status"></p>
+      <p class="muted small" id="pw-hint">Minst 16 tecken med stor och liten bokstav, siffra och specialtecken. Välj inte ett vanligt ord + årtal.</p>
+      <p class="muted" id="pw-warn"></p>
+      <p class="import-error small" id="pw-error" role="alert"></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn-text" id="pw-cancel">Avbryt</button>
+        <button type="submit" class="btn-filled" id="pw-ok">Spara krypterad</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="import-dialog" aria-labelledby="imp-title">
+    <form method="dialog">
+      <h2 id="imp-title">Ersätta inställningarna?</h2>
+      <p id="imp-sum"></p>
+      <p class="muted" id="imp-note">Nuvarande inställningar och program ersätts. Du kan ångra direkt efteråt.</p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-text" value="cancel">Avbryt</button>
+        <button type="submit" class="btn-filled" value="ok" id="imp-ok">Ersätt</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="backup-dialog" aria-labelledby="bk-title">
+    <form method="dialog">
+      <h2 id="bk-title">Dags för backup?</h2>
+      <p id="bk-sum"></p>
+      <p class="muted">Inställningar och program finns bara på den här enheten. Påminnelsen ändrar du under Inställningar → Allmänt → Data.</p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-text" value="later" id="bk-later">Inte nu</button>
+        <button type="submit" class="btn-filled" value="save" id="bk-ok">Spara backup</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="snackbar" role="status" aria-live="polite" hidden><span id="snack-text"></span><button type="button" id="snack-action"></button></div>
+  <script src="i18n.js"></script>
+  <script src="install.js" data-prefix="pb"></script>
+  <script src="i18n-en.js"></script>
+  <script src="version.js"></script>
+  <script src="backup.js"></script>
+  <script src="data/zones.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

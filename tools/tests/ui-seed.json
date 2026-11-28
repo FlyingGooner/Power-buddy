@@ -1,0 +1,8 @@
+{
+  "pb.lang": "sv",
+  "pb.settings": { "version": 1, "zone": "SE3", "programs": [
+    { "id": "disk", "name": "Disk", "minutes": 120, "from": "18:00", "to": "23:00", "days": [0, 1, 2, 3, 4, 5, 6] },
+    { "id": "tvatt", "name": "Tvätt", "minutes": 120, "from": "07:00", "to": "22:00", "days": [0, 1, 2, 3, 4, 5, 6] },
+    { "id": "bil", "name": "Ladda bil", "minutes": 240, "from": "18:00", "to": "23:00", "days": [0, 1, 2, 3, 4, 5, 6], "kw": 7 }
+  ], "backup": { "remind": "off" } }
+}

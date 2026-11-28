@@ -1,0 +1,53 @@
+# Hämtar elpriserna (SE1–SE4) från Elpriset just nu.se några gånger om dagen, kontrollerar dem (tools/fetch-prices.mjs)
+# och committar bara data/prices/ om något ändrats. Appen läser sedan filerna från sin egen sida (connect-src 'self').
+# Tider i UTC: ca 13:35, 15:05 och 18:05 svensk tid både vinter- och sommartid (en extra körning gör inget om inget ändrats).
+# GitHub kan försena schemalagda körningar. Historik: kör för hand med backfill = true (tools/backfill.mjs).
+name: Hämta elpriser
+on:
+  schedule:
+    - cron: '35 11,12 * * *'
+    - cron: '5 13,14 * * *'
+    - cron: '5 16,17 * * *'
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: 'Hämta historik (tools/backfill.mjs)'
+        type: boolean
+        default: false
+      from:
+        description: 'Historik från (ÅÅÅÅ-MM-DD)'
+        type: string
+        default: '2022-11-01'
+permissions:
+  contents: write
+concurrency:
+  group: prices
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TZ: Europe/Stockholm
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Hämta och kontrollera
+        env:
+          BACKFILL: ${{ inputs.backfill }}
+          FROM: ${{ inputs.from }}
+        run: |
+          node --version
+          if [ "$BACKFILL" = "true" ]; then
+            if ! [[ "$FROM" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then echo "Ogiltigt datum"; exit 1; fi
+            node tools/backfill.mjs --from "$FROM"
+          fi
+          node tools/fetch-prices.mjs
+      - name: Committa data/prices
+        run: |
+          git add data/prices
+          if git diff --cached --quiet; then echo "Inga nya priser"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Elpriser $(date +%F' '%H:%M)"
+          git pull --rebase origin main
+          git push origin HEAD:main

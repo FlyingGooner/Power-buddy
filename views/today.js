@@ -1,0 +1,140 @@
+// Vy: Idag – Planen överst (en rad per program), priset nu, dygnets diagram, lägst/högst/medel, billigaste timmarna i följd.
+// Dagsvy (lager, från Vecka/Månad) och lager för en stapel och för ett program i planen. Rendering: el()/svg(), aldrig HTML.
+import { addDays, goodStart, savingKr, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, lastUpdated, pct } from '../store.js';
+import { S, el, today, longDate, ore, timeline } from '../ui.js';
+import { dayChart } from './chart.js';
+
+const LVL = { low: '▼ billigt', mid: '● medel', high: '▲ dyrt' };
+export const unit = () => (S.st.mode === 'total' ? 'öre/kWh, totalpris' : 'öre/kWh, spotpris');
+// Visade perioder för en dag (spot eller totalpris, kvart eller timme).
+export function daySlots(k, zone = S.st.zone) {
+  const a = dayPrices(zone, k);
+  return a ? bySetting(k, a, S.st.res).map((s) => ({ ...s, p: shown(s.p, S.st) })) : [];
+}
+const tl = () => timeline(S.st.zone).map((s) => ({ ...s, p: shown(s.p, S.st) }));
+const DUR = (m) => (m % 60 ? `${Math.floor(m / 60) ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min` : `${m / 60} h`);
+export const durText = DUR;
+
+// En rad i planen: "Disk fr. 22:45", "Disk nu", "Disk imorgon fr. 19:00".
+export function planText(p, r) {
+  if (!r) return `${p.name}: inte idag eller imorgon`;
+  if (r.nodata) return `${p.name}: priser saknas`;
+  if (r.now) return `${p.name} nu`;
+  return `${p.name} ${r.tomorrow ? 'imorgon ' : ''}fr. ${hhmm(r.start)}`;
+}
+function planCard(now) {
+  const st = S.st, t = tl();
+  const rows = st.programs.map((p) => {
+    const r = goodStart(p, t, now, { margin: st.margin });
+    return el('li', {}, el('button', { class: 'plan-row' + (r?.now ? ' now' : ''), 'data-act': 'prog', 'data-id': p.id },
+      el('span', { class: 'plan-text', text: planText(p, r) }),
+      r?.prel ? el('span', { class: 'prel', text: 'prel.', title: 'Preliminär – alla priser för perioden är inte publicerade än' }) : null));
+  });
+  return el('section', { class: 'card plan' },
+    rows.length ? el('ul', { class: 'plan-list' }, rows) : el('p', { class: 'muted', text: 'Inga program än. Lägg till under Inställningar → Program.' }));
+}
+function nowLine(now) {
+  const k = today(), sl = daySlots(k), cur = sl.find((s) => now >= s.t && now < s.t + s.min * 60000);
+  if (!cur) return el('p', { class: 'now-line-txt muted', text: 'Priset nu saknas' });
+  const s = stats(sl.map((x) => x.p)), lv = level(cur.p, s.mean);
+  const cmp = S.st.compare ? daySlots(k, S.st.compare).find((x) => now >= x.t && now < x.t + x.min * 60000) : null;
+  return el('p', { class: 'now-line-txt' },
+    el('span', { text: 'Nu ' }), el('b', { class: 'now-p', text: ore(cur.p) }), el('span', { text: ` ${unit()} · ` }),
+    el('span', { class: `lvl-txt lvl-${lv}`, text: LVL[lv] }),
+    cmp ? el('span', { class: 'muted', text: ` · ${S.st.compare} ${ore(cmp.p)}` }) : null);
+}
+// Dygnets block: diagram, lägst/högst/medel och billigaste timmarna i följd. Används av Idag och dagsvyn.
+export function dayBlock(k, now) {
+  const sl = daySlots(k);
+  if (!sl.length) {
+    const tomorrow = k === addDays(today(), 1);
+    return el('section', { class: 'card day-empty' }, el('p', { class: 'muted', text: tomorrow ? 'Kommer ca kl. 13' : 'Inga priser för den här dagen' }),
+      tomorrow ? el('p', { class: 'muted small', text: 'Morgondagens priser publiceras efter middag och hämtas när du öppnar appen.' }) : null);
+  }
+  const s = stats(sl.map((x) => x.p)), run = cheapestRun(sl, S.st.run);
+  const per = sl[0].min === 15 ? 'kvart' : 'timme';
+  const cmpS = S.st.compare ? stats(daySlots(k, S.st.compare).map((x) => x.p)) : null;
+  return el('section', { class: 'card day' },
+    dayChart(sl, { k, now, act: 'bar', band: run ? [run.from, run.to] : null, sel: S.bar?.k === k ? S.bar.i : null, label: `Pris per ${per}` }),
+    el('div', { class: 'stats' },
+      el('div', { class: 'stat' }, el('span', { class: 'stat-n', text: ore(s.min) }), el('span', { text: `Lägst ${hhmm(sl[s.minI].t)}` })),
+      el('div', { class: 'stat' }, el('span', { class: 'stat-n', text: ore(s.mean) }), el('span', { text: 'Medel' })),
+      el('div', { class: 'stat' }, el('span', { class: 'stat-n', text: ore(s.max) }), el('span', { text: `Högst ${hhmm(sl[s.maxI].t)}` }))),
+    el('p', { class: 'muted small center', text: `${unit()} · per ${per}` }),
+    run ? el('div', { class: 'run-row' },
+      el('label', { class: 'run-sel' }, el('span', { class: 'sr-only', text: 'Antal timmar' }),
+        el('select', { 'data-act': 'run', 'aria-label': 'Antal timmar' }, [1, 2, 3, 4, 5, 6].map((h) => el('option', { value: h, selected: h === S.st.run, text: `${h} h` })))),
+      el('span', { text: `Billigaste ${S.st.run === 1 ? 'timmen' : S.st.run + ' timmarna i följd'}: ${hhmm(run.from)}–${hhmm(run.to)} (${ore(run.mean)})` })) : null,
+    cmpS ? el('p', { class: 'muted small', text: `${S.st.compare} (${ZONE_NAMES[S.st.compare]}): medel ${ore(cmpS.mean)}, lägst ${ore(cmpS.min)}, högst ${ore(cmpS.max)}` }) : null);
+}
+export function source() {
+  const a = Object.assign(el('a', { class: 'link-inline', target: '_blank', rel: 'noopener', text: 'Elpriset just nu.se' }), { href: 'https://www.elprisetjustnu.se' });
+  return el('p', { class: 'source muted small' }, el('span', { text: 'Elpriser tillhandahålls av ' }), a);
+}
+function updated() {
+  const t = lastUpdated(S.st.zone);
+  const txt = t ? `Senast uppdaterad ${new Date(t).toLocaleDateString(self.I18N?.locale?.() || 'sv-SE', { day: 'numeric', month: 'short' })} ${hhmm(t)}` : 'Inte uppdaterad än';
+  return el('p', { class: 'muted small center', text: txt + (navigator.onLine ? '' : ' · offline') });
+}
+
+export function viewToday() {
+  const now = Date.now(), k = today(), tk = addDays(k, 1), sel = S.which === 'tomorrow' ? tk : k;
+  const hasTomorrow = !!dayPrices(S.st.zone, tk);
+  return [
+    el('h1', { class: 'view-title' }, el('span', { text: 'Planen' }), el('span', { class: 'zone-chip', text: `${S.st.zone} ${ZONE_NAMES[S.st.zone]}` })),
+    planCard(now),
+    nowLine(now),
+    el('div', { class: 'segs', role: 'group', 'aria-label': 'Dag' },
+      el('button', { class: 'seg' + (sel === k ? ' on' : ''), 'aria-pressed': String(sel === k), 'data-act': 'which', 'data-id': 'today', text: 'Idag' }),
+      el('button', { class: 'seg' + (sel === tk ? ' on' : '') + (hasTomorrow ? '' : ' dim'), 'aria-pressed': String(sel === tk), 'data-act': 'which', 'data-id': 'tomorrow', text: 'Imorgon' })),
+    el('p', { class: 'day-name', text: longDate(sel) }),
+    dayBlock(sel, now),
+    source(),
+    updated(),
+  ];
+}
+
+/* ---------- Lager ---------- */
+const head = (title, act) => el('div', { class: 'add-top' }, el('button', { class: 'icon sm', 'data-act': act, 'aria-label': 'Tillbaka', text: '←' }), el('h2', { class: 'add-title', text: title }));
+// Dagsvy (från Vecka och Månad).
+export function viewDay(k) {
+  return [head(longDate(k), 'dayclose'), dayBlock(k, Date.now()), source()];
+}
+// En stapel: tid och pris.
+export function viewBar() {
+  const { k, i } = S.bar, sl = daySlots(k), s = sl[i];
+  if (!s) return [head('Pris', 'barclose')];
+  const st = stats(sl.map((x) => x.p)), lv = level(s.p, st.mean), end = s.t + s.min * 60000;
+  return [head(longDate(k), 'barclose'),
+    el('section', { class: 'card bar-card' },
+      el('p', { class: 'bar-time', text: `${hhmm(s.t)}–${hhmm(end)}` }),
+      el('p', {}, el('span', { class: 'big-n', text: ore(s.p) }), el('span', { text: ` ${unit()}` })),
+      el('p', { class: `lvl-txt lvl-${lv}`, text: LVL[lv] }),
+      el('p', { class: 'muted', text: `Dygnets medel ${ore(st.mean)} (${(pct(s.p, st.mean) ?? 0) > 0 ? '+' : ''}${pct(s.p, st.mean) ?? 0} %)` }),
+      el('div', { class: 'save-row' }, el('button', { class: 'btn-filled pill', 'data-act': 'barclose', text: 'Stäng' })))];
+}
+// Ett program i planen: snitt, % mot nu, kronor, kurva över fönstret.
+export function viewProg() {
+  const p = S.st.programs.find((x) => x.id === S.prog);
+  if (!p) return [head('Program', 'progclose')];
+  const now = Date.now(), t = tl(), r = goodStart(p, t, now, { margin: S.st.margin });
+  const rows = [];
+  if (r && !r.nodata) {
+    rows.push(el('p', { class: 'plan-big', text: planText(p, r) }));
+    rows.push(el('p', { class: 'muted', text: `Klar ca ${hhmm(r.end)}${r.tomorrow ? ' imorgon' : ''}` }));
+    const d = r.nowAvg != null ? pct(r.avg, r.nowAvg) : null, kr = savingKr(p, r);
+    rows.push(el('dl', { class: 'read-meta' },
+      el('dt', { text: 'Snitt' }), el('dd', { text: `${ore(r.avg)} ${unit()}` }),
+      el('dt', { text: 'Bästa i fönstret' }), el('dd', { text: `${ore(r.best)} ${unit()}` }),
+      d != null && !r.now ? [el('dt', { text: 'Mot att starta nu' }), el('dd', { text: `${d > 0 ? '+' : ''}${d} %` })] : null,
+      kr != null && !r.now ? [el('dt', { text: 'Sparar' }), el('dd', { text: `ca ${kr.toFixed(2).replace('.', ',')} kr` })] : null));
+    if (r.prel) rows.push(el('p', { class: 'muted small', text: 'prel. – alla priser för perioden är inte publicerade än. Tiden kan ändras när de kommer (ca kl. 13).' }));
+    // Kurva: från fönstrets början till programmets slut, start markerad.
+    const win = t.filter((s) => s.t >= r.start - 4 * 3600000 && s.t < r.end + 2 * 3600000);
+    if (win.length) rows.push(dayChart(win, { now, band: [r.start, r.end], label: 'Pris runt starten' }));
+  } else rows.push(el('p', { class: 'muted', text: r ? 'Priserna för startfönstret finns inte än.' : 'Programmet går inga av de närmaste dagarna.' }));
+  const days = p.days.length === 7 ? 'alla dagar' : p.days.map((d) => ['mån', 'tis', 'ons', 'tor', 'fre', 'lör', 'sön'][d]).join(', ');
+  rows.push(el('p', { class: 'muted small', text: `Startfönster ${p.from}–${p.to} · ${DUR(p.minutes)} · ${days}${p.kw ? ` · ${String(p.kw).replace('.', ',')} kW` : ''}` }));
+  return [head(p.name, 'progclose'), el('section', { class: 'card prog-card' }, rows,
+    el('div', { class: 'save-row' }, el('button', { class: 'btn-text', 'data-act': 'pedit', 'data-id': p.id, text: 'Ändra programmet' }), el('button', { class: 'btn-filled pill', 'data-act': 'progclose', text: 'Stäng' })))];
+}

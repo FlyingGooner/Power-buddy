@@ -1,0 +1,27 @@
+// Service worker: appens filer cache först (offline + installera). Prisfilerna (data/prices/) nätet först, cache som reserv – de ligger inte i ASSETS.
+// Svarar bara på GET från egen origin och raderar bara egna 'pb-'-cacher: apparna delar origin på GitHub Pages.
+importScripts('version.js');
+const CACHE_VERSION = 'pb-' + self.APP_VERSION, DATA_CACHE = 'pb-data';
+const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'store.js', 'ui.js', 'nav.js', 'views/today.js', 'views/week.js', 'views/month.js', 'views/settings.js', 'views/data.js', 'views/chart.js',
+  'version.js', 'i18n.js', 'install.js', 'i18n-en.js', 'backup.js', 'data/zones.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_VERSION).then((c) => c.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' })))));
+  self.skipWaiting();
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('pb-') && k !== CACHE_VERSION && k !== DATA_CACHE).map((k) => caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (/\/data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(url.pathname)) {
+    e.respondWith(fetch(e.request).then((r) => {
+      if (r.ok) { const copy = r.clone(); caches.open(DATA_CACHE).then((c) => c.put(e.request, copy)); }
+      return r;
+    }).catch(() => caches.open(DATA_CACHE).then((c) => c.match(e.request)).then((r) => r || Response.error())));
+    return;
+  }
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request)));
+});

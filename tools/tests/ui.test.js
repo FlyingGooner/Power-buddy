@@ -1,0 +1,104 @@
+// UI-flöden (T-API) i single-HTML-bygget med tools/tests/ui-seed.json. "Idag" = today.txt kl. 10:00, priserna från ui-before.js (fejkat, inget nät).
+// Kör: node ../FlyingGooner/template/tools/ui-run.js $PWD power-buddy.html
+const q = (s) => document.querySelector(s);
+const qa = (s) => [...document.querySelectorAll(s)];
+const stored = () => JSON.parse(localStorage.getItem('pb.settings'));
+const tab = async (v) => { q(`.tabbar [data-view="${v}"]`).click(); await T.wait(150); };
+const change = (e, v) => { if (e.type === 'checkbox') e.checked = v; else e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
+const back = async () => { history.back(); await T.real(200); };
+
+T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async () => {
+  await T.until(() => qa('.chart .bar').length === 96, 'priserna hämtade');
+  T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
+  const rows = qa('.plan-text').map((x) => x.textContent);
+  T.eq(rows.length, 3);
+  T.ok(rows.every((r) => /^(Disk|Tvätt|Ladda bil) (nu|(imorgon )?fr\. \d\d:(00|15|30|45))$/.test(r)), rows.join(' | '));
+  T.ok(q('.now-p') && /öre\/kWh/.test(q('.now-line-txt').textContent));
+  T.ok(q('.source a') && q('.source a').href.startsWith('https://www.elprisetjustnu.se'), 'källhänvisning med länk');
+  T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE3\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
+});
+T.test('planen före kl. 13: nattens priser saknas → prel.', () => {
+  T.ok(qa('.plan .prel').length >= 1);
+});
+T.test('tryck på en rad → detaljer, Bakåt stänger', async () => {
+  q('[data-act="prog"][data-id="bil"]').click(); await T.wait();
+  T.ok(/Snitt/.test(q('#app').textContent) && /Sparar|Mot att starta nu|nu/.test(q('#app').textContent));
+  await back();
+  T.ok(q('.plan-list'), 'tillbaka i planen');
+});
+T.test('stapel → tid och pris, Bakåt stänger', async () => {
+  q('.chart .hit[data-i="8"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); await T.wait();
+  T.eq(q('.bar-time').textContent, '02:00–02:15');
+  await back();
+  T.ok(q('.plan-list'));
+});
+T.test('Imorgon före kl. 13: Kommer ca kl. 13', async () => {
+  q('[data-act="which"][data-id="tomorrow"]').click(); await T.wait();
+  T.ok(/Kommer ca kl\. 13/.test(q('#app').textContent));
+  q('[data-act="which"][data-id="today"]').click(); await T.wait();
+});
+T.test('billigaste timmar i följd: välj 2 h', async () => {
+  change(q('select[data-act="run"]'), '2'); await T.wait();
+  T.eq(stored().run, 2); T.ok(/Billigaste 2 timmarna i följd: \d\d:\d\d–\d\d:\d\d/.test(q('.run-row').textContent));
+});
+T.test('Vecka: sju dagar, förra veckan, dagsvy', async () => {
+  await tab('week');
+  T.eq(qa('.day-row').length, 7);
+  await T.until(() => qa('.day-row b').filter((b) => b.textContent !== '–').length >= 5, 'veckans priser');
+  q('[data-act="week"][data-id="-1"]').click(); await T.wait(300);
+  T.ok(/↺/.test(q('.cal-month').textContent));
+  q('.day-row').click(); await T.wait(300);
+  T.ok(q('.add-title') && q('.chart'), 'dagsvy');
+  await back();
+  T.eq(qa('.day-row').length, 7);
+});
+T.test('Månad: dagar färgade efter medel, tryck → dagsvy', async () => {
+  await tab('month');
+  await T.until(() => qa('.cal-cell.lvl-low, .cal-cell.lvl-mid, .cal-cell.lvl-high').length >= 15, 'månadens priser');
+  T.ok(/Månadens medel/.test(q('.sum').textContent));
+  q('.cal-cell.lvl-high').click(); await T.wait(300);
+  T.ok(q('.add-title'));
+  await back();
+  T.ok(q('.cal-grid'));
+});
+T.test('Program: lägg till, ändra, ta bort med Ångra', async () => {
+  await tab('settings');
+  q('details[data-sec="g-prog"]').open = true; await T.wait();
+  q('[data-act="padd"]').click(); await T.wait();
+  change(q('#pe-name'), 'Torktumlare'); await T.wait();
+  change(q('select[data-act="pmin"]'), '90'); await T.wait();
+  change(q('select[data-act="pfrom"]'), '22:00'); change(q('select[data-act="pto"]'), '01:00'); await T.wait();
+  const p = stored().programs.at(-1);
+  T.eq([p.name, p.minutes, p.from, p.to], ['Torktumlare', 90, '22:00', '01:00']);
+  T.ok(/över midnatt/.test(q('#app').textContent));
+  q('[data-act="pdel"]').click(); await T.wait(300);
+  T.eq(stored().programs.length, 3);
+  q('#snack-action').click(); await T.wait();
+  T.eq(stored().programs.length, 4, 'Ångra');
+});
+T.test('Elområde via postnummer: förslag, Ja sparar bara zonen', async () => {
+  await tab('settings');
+  q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
+  q('.pc-in').value = '853 50'; q('.zone-pick .weigh-save').click(); await T.wait();
+  T.ok(/troligen i SE2/.test(q('.pc-out').textContent));
+  [...qa('.pc-out button')].find((b) => b.textContent === 'Ja').click(); await T.wait(300);
+  T.eq(stored().zone, 'SE2');
+  T.ok(!Object.keys(localStorage).filter((k) => !k.startsWith('pb.prices.')).some((k) => /853/.test(localStorage.getItem(k))), 'postnumret sparas inte');
+  q('.zone-btn:nth-child(3)').click(); await T.wait(200);
+  T.eq(stored().zone, 'SE3');
+});
+T.test('Totalpris: påslag, elskatt och moms', async () => {
+  await tab('settings'); q('details[data-sec="g-price"]').open = true; await T.wait();
+  change(q('select[data-act="mode"]'), 'total'); await T.wait();
+  T.eq(stored().mode, 'total'); T.ok(q('input[data-act="tax"]'));
+  await tab('today');
+  T.ok(/totalpris/.test(q('.now-line-txt').textContent));
+});
+T.test('Radera all data: alla pb.-nycklar bort, välkomstrutan visas', async () => {
+  await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="data"]').open = true; await T.wait();
+  q('details[data-sec="data-more"]').open = true; await T.wait();
+  q('[data-act="wipe"]').click(); await T.wait();
+  q('#cd-ok').click(); await T.wait(300);
+  T.eq(Object.keys(localStorage).filter((k) => k.startsWith('pb.') && k !== 'pb.pwd'), []);
+  T.ok(q('dialog.welcome[open]'), 'välkomstrutan');
+});
