@@ -229,7 +229,7 @@ function stripCard(now, k) {
   const lo = Math.min(...hours.map((x) => x.p)), hi = Math.max(...hours.map((x) => x.p)), iLo = hours.findIndex((x) => x.p === lo), iHi = hours.findIndex((x) => x.p === hi), iNow = hours.findIndex((x) => x.t === nowH);
   const cells = hours.map((x, i) => { const h = new Date(x.t).getHours(), lv = level(x.p, mean), pc = hi > lo ? 20 + 80 * (x.p - lo) / (hi - lo) : 60;
     return el('div', { class: `sc lvl-${lv}${i === iNow ? ' now' : ''}${k === k0 && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
-      i === iLo || i === iHi || i === iNow ? (() => { const l = el('span', { class: 'sc-p', text: ore(x.p) }); l.style.bottom = `calc(${pc.toFixed(0)}% + 3px)`; return l; })() : null,
+      i === iNow || ((i === iLo || i === iHi) && (iNow < 0 || Math.abs(i - iNow) > 1)) ? (() => { const l = el('span', { class: 'sc-p', text: ore(x.p) }); l.style.bottom = `calc(${pc.toFixed(0)}% + 3px)`; return l; })() : null,
       (() => { const b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`; return b; })(),
       el('span', { class: 'sc-h', text: i === iNow ? 'nu' : h % 6 === 0 && (iNow < 0 || Math.abs(i - iNow) > 1) ? String(h).padStart(2, '0') : '' })); });
   return el('section', { class: 'card strip-card swipe' }, nav,
