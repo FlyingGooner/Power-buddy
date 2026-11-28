@@ -1,11 +1,10 @@
 // Power buddy – elpriset i SE1–SE4 och när det är bäst att starta disk, tvätt och laddning. Se CLAUDE.md och docs/SPEC.md.
 // Hämtar bara prisfiler från sin egen sida (connect-src 'self'); inställningar i localStorage (pb.). Vyer i views/*.js, delat tillstånd i ui.js,
 // Bakåt-logik i nav.js. Samma struktur som Task buddy. Rendering: el()/svg()/textContent – aldrig innerHTML.
-import { BILLING, save, loadFailed, setSaveErrorHandler, uid, cleanProgram, cleanText, LIM, ZONES, needMonth, loadMonth, addDays, shiftMonth, weekStart, monthDays, clearPrices, forgetTries, validDate } from './store.js';
+import { BILLING, save, loadFailed, setSaveErrorHandler, uid, cleanProgram, cleanText, LIM, ZONES, needMonth, loadMonth, addDays, shiftMonth, monthDays, clearPrices, forgetTries, validDate } from './store.js';
 import { today, S, setOpen } from './ui.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
 import { viewToday, viewDay, viewBar, viewProg, viewZone, viewZones } from './views/today.js';
-import { viewWeek, weekKeys } from './views/week.js';
 import { viewMonth } from './views/month.js';
 import { viewSettings, viewProgEdit } from './views/settings.js';
 import { initData, saveBackup, maybeAskBackup, readBackup, openImport, rememberPassword, copyPassword, ownPassword, applyTheme } from './views/data.js';
@@ -52,7 +51,6 @@ function withUndo(label, change) {
 const VIEWS = {
   today: () => (S.bar ? viewBar() : S.prog ? viewProg() : viewToday()),
   zones: () => (S.zone ? viewZone() : viewZones()),
-  week: () => (S.bar ? viewBar() : S.day ? viewDay(S.day) : viewWeek()),
   month: () => (S.bar ? viewBar() : S.day ? viewDay(S.day) : viewMonth()),
   settings: () => (S.pedit ? viewProgEdit() : viewSettings()),
 };
@@ -133,7 +131,6 @@ tabbar.addEventListener('click', (ev) => {
 function visibleDays() {
   const k = today();
   if (S.day) return [S.day];
-  if (view === 'week') { const mon = S.week || weekStart(k); return [...weekKeys(mon), ...weekKeys(addDays(mon, -7))]; }
   if (view === 'month') { const ym = S.month || k.slice(0, 7); return [ym, shiftMonth(ym, -1), shiftMonth(ym, -12)].flatMap((m) => monthDays(m).days); }
   return [addDays(k, -1), k, addDays(k, 1)];
 }
@@ -181,7 +178,6 @@ app.addEventListener('click', (ev) => {
     case 'zonemine': if (!ZONES.includes(id)) return; S.zone = null; S.setZone(id); scrollTo(0, 0); return;
     case 'day': if (!validDate(t.dataset.k)) return; S.day = t.dataset.k; render(); scrollTo(0, 0); refresh(); return;
     case 'dayclose': S.day = null; break;
-    case 'week': { const cur = weekStart(today()); S.week = id === '0' ? cur : addDays(S.week || cur, 7 * Number(id)); if (S.week > cur) S.week = cur; render(); refresh(); return; }
     case 'month': { const cur = today().slice(0, 7); S.month = id === '0' ? cur : shiftMonth(S.month || cur, Number(id)); if (S.month > cur) S.month = cur; render(); refresh(); return; }
     case 'pedit': {   // från Inställningar, eller från planens lager (då byts flik)
       if (!S.st.programs.some((x) => x.id === id)) return;
@@ -265,16 +261,16 @@ app.addEventListener('change', (ev) => {
   persist(); render();
 });
 
-/* ---------- Svep: i Vecka/Månad byter vecka/månad var som helst ovanför menyn; i menyn byter flik ---------- */
+/* ---------- Svep: i Månad byter månad var som helst ovanför menyn; i menyn byter flik ---------- */
 (() => {
   let t0 = null;
   const skip = (n) => !n?.closest || n.closest('nav, dialog, input, select, textarea, [contenteditable], .no-swipe');
-  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; t0 = e.touches.length === 1 && !skip(e.target) && (view === 'week' || view === 'month') ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; t0 = e.touches.length === 1 && !skip(e.target) && view === 'month' ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
   document.addEventListener('touchend', (e) => {
     if (!t0 || S.day || S.bar) { t0 = null; return; }
     const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y; t0 = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
-    const act = view === 'week' ? 'week' : view === 'month' ? 'month' : null;
+    const act = view === 'month' ? 'month' : null;
     if (act) app.querySelector(`[data-act="${act}"][data-id="${dx < 0 ? 1 : -1}"]`)?.click();
   });
 })();

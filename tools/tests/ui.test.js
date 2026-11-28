@@ -75,17 +75,6 @@ T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spa
   change(q('select[data-act="billing"]'), 'quarter'); await T.wait();
   await tab('today');
 });
-T.test('Vecka: sju dagar, förra veckan, dagsvy', async () => {
-  await tab('week');
-  T.eq(qa('.day-row').length, 7);
-  await T.until(() => qa('.day-row b').filter((b) => b.textContent !== '–').length >= 5, 'veckans priser');
-  q('[data-act="week"][data-id="-1"]').click(); await T.wait(300);
-  T.ok(/↺/.test(q('.cal-month').textContent));
-  q('.day-row').click(); await T.wait(300);
-  T.ok(q('.add-title') && q('.chart'), 'dagsvy');
-  await back();
-  T.eq(qa('.day-row').length, 7);
-});
 T.test('Månad: dagar färgade efter medel, tryck → dagsvy', async () => {
   await tab('month');
   await T.until(() => qa('.cal-cell.lvl-low, .cal-cell.lvl-mid, .cal-cell.lvl-high').length >= 15, 'månadens priser');

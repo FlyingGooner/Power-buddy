@@ -30,26 +30,6 @@ export function dayChart(slots, opts = {}) {
   return svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opts.label || 'Pris per period' }, kids);
 }
 // Vecka: en stapel per dag (medel) och en tunn linje min–max. days = [{ k, s: stats | null, label }].
-export function weekChart(days, act = 'day') {
-  const all = days.filter((d) => d.s);
-  if (!all.length) return null;
-  const lo = Math.min(0, ...all.map((d) => d.s.min)), hi = Math.max(lo + 100, ...all.map((d) => d.s.max)), span = hi - lo;
-  const y = (v) => PAD_T + (H - PAD_B - PAD_T) * (1 - (v - lo) / span);
-  const bw = W / days.length, zero = y(0), mean = Math.round(all.reduce((a, d) => a + d.s.mean, 0) / all.length);
-  const kids = [];
-  days.forEach((d, i) => {
-    const cx = i * bw + bw / 2;
-    if (d.s) {
-      kids.push(svg('line', { class: 'range', x1: cx, x2: cx, y1: y(d.s.max), y2: y(d.s.min) }));
-      kids.push(svg('rect', { class: `bar lvl-${level(d.s.mean, mean)}`, x: cx - bw * 0.28, y: Math.min(y(d.s.mean), zero), width: bw * 0.56, height: Math.max(1, Math.abs(y(d.s.mean) - zero)) }));
-    }
-    kids.push(svg('text', { class: 'tick mid', x: cx, y: H - 4, text: d.label }));
-    kids.push(svg('rect', { class: 'hit', x: i * bw, y: 0, width: bw, height: H, 'data-act': act, 'data-k': d.k }));
-  });
-  kids.push(svg('line', { class: 'axis', x1: 0, x2: W, y1: zero, y2: zero }));
-  return svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Medelpris per dag' }, kids);
-}
-// Alla zoner i samma graf: en linje per zon (eget område tjockare). series = [{ zone, slots }], t0–t1 = dygnet.
 export function zonesChart(series, { t0, t1, now, me } = {}) {
   const all = series.flatMap((x) => x.slots.map((s) => s.p));
   const lo = Math.min(0, ...all), hi = Math.max(lo + 100, ...all), span = hi - lo;

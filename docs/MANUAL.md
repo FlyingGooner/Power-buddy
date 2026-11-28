@@ -29,10 +29,9 @@ Fliken Zoner visar alla fyra elområden i rutor: priset nu (stort), dagens snitt
 Tryck på en ruta för att se den zonens dygn. Där finns Gör till mitt område.
 Under rutorna visar ett linjediagram alla zoner i samma graf, så att skillnaden mellan t.ex. SE1 och SE4 syns.
 
-## Vecka och Månad
-Vecka: en stapel per dag med medelpriset, och en tunn linje från dagens lägsta till högsta pris. Under står veckans medel jämfört med förra veckan.
+## Månad
 Månad: varje dag färgad efter medelpriset, med siffran i liten text. Under står månadens medel, lägsta och högsta dag, och jämförelse med förra månaden och samma månad i fjol.
-Byt vecka eller månad med ‹ › eller genom att svepa. Tryck på rubriken för att komma tillbaka till nu. Tryck på en dag för att se den dagen.
+Byt månad med ‹ › eller genom att svepa. Tryck på rubriken för att komma tillbaka till nu. Tryck på en dag för att se den dagen.
 
 ## Program
 Under Inställningar → Program finns Hushållsel (disk, tvätt, torktumlare, dusch – allt som kan vänta till kvällen) och Ladda bil från början. Tryck på ett program för att ändra det, skriva egna exempel eller ange kW, eller + Nytt program.

@@ -1,9 +1,14 @@
 // Vy: Månad – kalenderrutnät, varje dag färgad efter medelpriset (med siffran i liten text). ‹ › och svep byter månad.
-import { monthDays, shiftMonth, level, pct, backtest, shown } from '../store.js';
+import { monthDays, shiftMonth, level, pct, backtest, shown, stats } from '../store.js';
 import { S, el, today, monthName, shortDate, ore, timeline } from '../ui.js';
-import { unit, source } from './today.js';
-import { periodStats } from './week.js';
+import { unit, source, daySlots } from './today.js';
 
+// Medel för en följd av dagar: medel av dagarnas medel (dagar utan priser hoppas över).
+function periodStats(keys, zone = S.st.zone) {
+  const per = keys.map((k) => ({ k, s: stats(daySlots(k, zone).map((x) => x.p)) }));
+  const have = per.filter((d) => d.s);
+  return { per, mean: have.length ? Math.round(have.reduce((a, d) => a + d.s.mean, 0) / have.length) : null, n: have.length };
+}
 const WD = ['mån', 'tis', 'ons', 'tor', 'fre', 'lör', 'sön'];
 const diff = (a, b) => { const d = pct(a, b); return d == null ? '' : ` (${d > 0 ? '+' : ''}${d} %)`; };
 export function viewMonth() {

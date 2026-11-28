@@ -29,10 +29,9 @@ The Zones tab shows all four zones as tiles: the price now (large), today's aver
 Tap a tile to see that zone's day. There you find Make it my zone.
 Below the tiles a line chart shows all zones in one graph, so the difference between e.g. SE1 and SE4 is visible.
 
-## Week and Month
-Week: one bar per day with the average price, and a thin line from the day's lowest to highest price. Below is the week's average compared with last week.
+## Month
 Month: every day coloured by its average price, with the number in small text. Below is the month's average, the lowest and highest day, and a comparison with last month and the same month last year.
-Change week or month with ‹ › or by swiping. Tap the heading to go back to now. Tap a day to see that day.
+Change month with ‹ › or by swiping. Tap the heading to go back to now. Tap a day to see that day.
 
 ## Programmes
 Under Settings → Programmes there are Household (dishwasher, washing, dryer, shower – anything that can wait until the evening) and Charge car from the start. Tap a programme to change it, write your own examples or set kW, or + New programme.
