@@ -49,6 +49,11 @@ T.test('förval: Hushållsel + Ladda bil; gamla oförändrade Disk + Tvätt slå
   T.eq(validate({ zone: 'SE3', programs: [{ ...old[0], kw: 1 }, old[1]] }).programs.map((p) => p.id).join(), 'disk,tvatt', 'ändrad disk behålls');
   T.eq(cleanProgram({ ...old[0], note: '  dusch <b> ' }).note, 'dusch <b>');
 });
+T.test('cheapUntil: billigt från 22 tills priset stiger på morgonen; slut på priser → null', () => {
+  const line = tl(['2026-11-20', '2026-11-21'], (k, i) => (k === '2026-11-20' ? (i >= 88 ? 8000 : 15000) : i < 24 ? 7000 : 14000));
+  T.eq(hhmm(S.cheapUntil(line, at('2026-11-20', '22:00'))), '06:00', 'när priset stiger och håller i sig');
+  T.eq(S.cheapUntil(line.filter((s) => s.t < at('2026-11-21', '03:00')), at('2026-11-20', '22:00')), null);
+});
 /* ---------- backtest (historik) ---------- */
 T.test('backtest: dyrt när fönstret öppnar, billigt senare → besparing; dag utan priser hoppas över', () => {
   const days = ['2026-11-16', '2026-11-17', '2026-11-18'];

@@ -467,4 +467,5 @@ main .now-card + .plan { margin-top: 10px; }
 .hist-lbl { margin: 0; font-size: .8125rem; color: var(--on-surface-variant); }
 .hist-big { margin: 2px 0; color: var(--low); font-weight: 600; } .hist-big b { font-size: 2rem; font-variant-numeric: tabular-nums; }
 .plan-timer { margin: 6px 0 0 10px; font-size: 1.25rem; font-weight: 600; }
-.plan-timer::before { content: '⏲ '; }
+.plan-head .plan-all { font-size: 1.5rem; }
+.plan-head .ph-row { flex-direction: column; align-items: flex-start; gap: 0; } .plan-head .ph-row .card-h { margin-top: 2px; font-size: .875rem; color: var(--on-surface-variant); } .plan-head .plan-all { margin-left: 10px; font-size: 1.75rem; }
