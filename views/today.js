@@ -192,22 +192,45 @@ function updated() {
 }
 
 export function viewToday() {
-  const now = Date.now(), k = today(), tk = addDays(k, 1), sel = S.which === 'tomorrow' ? tk : k;
-  const hasTomorrow = !!dayPrices(S.st.zone, tk);
+  const now = Date.now();
   return [
     el('h1', { class: 'sr-only', text: 'Idag' }),
     ...(() => { const pc = planCard(now), tl3 = pc.querySelector('.tl3');   // tidslinjen visar redan priset nu → ingen egen ruta
       if (!tl3) return [nowLine(now), pc];
       pc.prepend(el('div', { class: 'tl-top' }, el('span', { class: 'muted small', text: unit() }), el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] })));
       return [pc]; })(),
-    el('div', { class: 'day-head' }, el('p', { class: 'day-name', text: longDate(sel) }),
-    el('div', { class: 'segs', role: 'group', 'aria-label': 'Dag' },
-      el('button', { class: 'seg' + (sel === k ? ' on' : ''), 'aria-pressed': String(sel === k), 'data-act': 'which', 'data-id': 'today', text: 'Idag' }),
-      el('button', { class: 'seg' + (sel === tk ? ' on' : '') + (hasTomorrow ? '' : ' dim'), 'aria-pressed': String(sel === tk), 'data-act': 'which', 'data-id': 'tomorrow', text: 'Imorgon' }))),
-    dayBlock(sel, now),
+    stripCard(now),
     source(),
     updated(),
   ];
+}
+
+// Kommande 24 timmar som en färgad remsa (en ruta per timme, grön/gul/röd mot snittet för de 24 timmarna) + en rad om imorgon.
+function stripCard(now) {
+  const H = 3600000, h0 = Math.floor(now / H) * H, t = tl();
+  const hours = [];
+  for (let i = 0; i < 24; i++) { const a = t.filter((x) => x.t >= h0 + i * H && x.t < h0 + (i + 1) * H); if (!a.length) break; hours.push({ t: h0 + i * H, p: a.reduce((s, x) => s + x.p, 0) / a.length }); }
+  if (hours.length < 2) return null;
+  const mean = hours.reduce((s, x) => s + x.p, 0) / hours.length;
+  const cells = hours.map((x, i) => { const h = new Date(x.t).getHours(), lv = level(x.p, mean);
+    return el('div', { class: `sc lvl-${lv}${i === 0 ? ' now' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
+      el('span', { class: 'sc-h', text: i === 0 ? 'nu' : i > 2 && h % 3 === 0 ? String(h).padStart(2, '0') : '' })); });
+  return el('section', { class: 'card strip-card' },
+    el('p', { class: 'strip-h', text: `Kommande ${hours.length} timmarna` }),
+    el('div', { class: 'strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
+    el('p', { class: 'legend strip-legend' }, el('span', { class: 'lg lvl-low', text: '▼ billigt' }), el('span', { class: 'lg lvl-mid', text: '● medel' }), el('span', { class: 'lg lvl-high', text: '▲ dyrt' })),
+    tomorrowLine());
+}
+// Imorgon i en rad: billigaste 3 timmarna i följd och dyraste timmen på för- och eftermiddagen.
+function tomorrowLine() {
+  const k = addDays(today(), 1), sl = daySlots(k);
+  if (!sl.length) return el('p', { class: 'tm-line muted', text: 'Imorgon: priserna kommer ca kl. 13' });
+  const run = cheapestRun(sl, 3), hr = new Map();
+  for (const x of sl) { const h = new Date(x.t).getHours(); const a = hr.get(h) || [0, 0]; a[0] += x.p; a[1]++; hr.set(h, a); }
+  const peak = (lo, hi) => { let b = null; for (const [h, [s2, n]] of hr) if (h >= lo && h < hi && (!b || s2 / n > b[1])) b = [h, s2 / n]; return b ? String(b[0]).padStart(2, '0') : null; };
+  const am = peak(0, 12), pm = peak(12, 24);
+  return el('p', { class: 'tm-line' }, el('b', { text: 'Imorgon: ' }),
+    el('span', { text: `billigast ${run ? `${hhmm(run.from)}–${hhmm(run.to)}` : '–'}, dyrast kl. ${[am, pm].filter(Boolean).join(' och ')}` }));
 }
 
 // Vy: Zoner – alla fyra elområden idag: rutor och linjediagram.

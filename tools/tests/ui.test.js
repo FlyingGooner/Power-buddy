@@ -8,7 +8,7 @@ const change = (e, v) => { if (e.type === 'checkbox') e.checked = v; else e.valu
 const back = async () => { history.back(); await T.real(200); };
 
 T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async () => {
-  await T.until(() => qa('.chart .bar').length === 96, 'priserna hämtade');
+  await T.until(() => qa('.strip .sc').length >= 2, 'priserna hämtade');
   T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
   const common = q('.plan[data-common]'), rows = qa('[data-plan]').map((x) => x.dataset.plan);
   if (common) T.ok(/^\d\d:(00|15|30|45)$/.test(common.dataset.common) && /Billigast|Nu/.test(common.textContent) && !rows.length, 'gemensam tid: bara perioden, inga programrader');
@@ -27,20 +27,9 @@ T.test('tryck på en rad → detaljer, Bakåt stänger', async () => {
     await back(); }
   T.ok(q('.plan'), 'tillbaka i planen');
 });
-T.test('stapel → tid och pris, Bakåt stänger', async () => {
-  q('.chart .hit[data-i="8"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); await T.wait();
-  T.eq(q('.bar-time').textContent, '02:00–02:15');
-  await back();
-  T.ok(q('.plan'));
-});
-T.test('Imorgon före kl. 13: Kommer ca kl. 13', async () => {
-  q('[data-act="which"][data-id="tomorrow"]').click(); await T.wait();
-  T.ok(/Kommer ca kl\. 13/.test(q('#app').textContent));
-  q('[data-act="which"][data-id="today"]').click(); await T.wait();
-});
-T.test('billigaste timmar i följd: välj 2 h', async () => {
-  change(q('select[data-act="run"]'), '2'); await T.wait();
-  T.eq(stored().run, 2); T.ok(/Billigaste 2 timmarna i följd: \d\d:\d\d–\d\d:\d\d/.test(q('.run-row').textContent));
+T.test('remsa 24 h och raden om imorgon (före kl. 13: kommer ca kl. 13)', () => {
+  T.ok(q('.sc.now') && qa('.sc').every((x) => /lvl-(low|mid|high)/.test(x.className)));
+  T.ok(/Imorgon: priserna kommer ca kl\. 13|Imorgon: billigast \d\d:\d\d–\d\d:\d\d/.test(q('.tm-line').textContent), q('.tm-line').textContent);
 });
 T.test('Alla zoner: fyra rutor, eget område markerat, ruta → zonens dygn, Gör till mitt område', async () => {
   await tab('zones');

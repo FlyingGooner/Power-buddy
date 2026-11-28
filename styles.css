@@ -504,3 +504,13 @@ main .now-card + .plan { margin-top: 10px; }
 .tl-step { align-content: start; } .tl-lbl { height: 22px; line-height: 22px; overflow: hidden; } .tl3::before { top: 35px; }
 .tl3-open::before { background: linear-gradient(90deg, var(--high), var(--low) 50%, var(--low)); }
 .tl-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 2px 6px 6px; }
+/* Remsa 24 h (0.1.37) */
+.strip-card { padding: 12px 14px 14px; } main .plan + .strip-card, main .card + .strip-card { margin-top: 10px; }
+.strip-h { margin: 0 0 8px; font-size: .875rem; color: var(--on-surface-variant); }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
+.sc { height: 40px; border-radius: 4px; position: relative; }
+.sc.lvl-low { background: var(--low); } .sc.lvl-mid { background: var(--bar-mid); } .sc.lvl-high { background: var(--high); }
+.sc.now { outline: 2px solid var(--on-surface); outline-offset: 1px; }
+.sc-h { position: absolute; top: 44px; left: 0; font-size: .6875rem; color: var(--on-surface-variant); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.strip-legend { margin-top: 26px; font-size: .75rem; }
+.tm-line { margin: 12px 0 0; font-size: 1rem; }
