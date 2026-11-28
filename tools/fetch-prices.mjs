@@ -8,7 +8,7 @@ process.env.TZ = 'Europe/Stockholm';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ZONES, dayStart, expectedLens, validateMonth, completeDay, addDays, dateKey, validDate, FIRST_DAY } from '../store.js';
+import { ZONES, dayStart, dayMinutes, expectedLens, validateMonth, completeDay, addDays, dateKey, validDate, FIRST_DAY } from '../store.js';
 
 export const HOST = 'www.elprisetjustnu.se', MAX_BYTES = 100000, SEK_MIN = -2, SEK_MAX = 30;
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,7 +22,7 @@ export function apiUrl(key, zone) {
 export function parseDay(key, data) {
   if (!Array.isArray(data)) throw new Error(`${key}: svaret är ingen lista`);
   if (!expectedLens(key).includes(data.length)) throw new Error(`${key}: ${data.length} perioder, väntade ${expectedLens(key).join(' eller ')}`);
-  const min = data.length >= 92 ? 15 : 60, t0 = dayStart(key);
+  const min = data.length >= 92 ? 15 : 60, t0 = dayStart(key), dst = dayMinutes(key) === 1500;
   return data.map((e, i) => {
     if (e === null || typeof e !== 'object' || Array.isArray(e)) throw new Error(`${key}[${i}]: inte ett objekt`);
     const v = e.SEK_per_kWh;
@@ -30,7 +30,8 @@ export function parseDay(key, data) {
     if (typeof e.time_start !== 'string' || typeof e.time_end !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?([+-]\d\d:\d\d|Z)$/.test(e.time_start) || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?([+-]\d\d:\d\d|Z)$/.test(e.time_end)) throw new Error(`${key}[${i}]: fel tidsformat`);
     const ts = Date.parse(e.time_start), te = Date.parse(e.time_end);
     if (ts !== t0 + i * min * 60000) throw new Error(`${key}[${i}]: time_start ${e.time_start} är inte i följd`);
-    if (te !== ts + min * 60000) throw new Error(`${key}[${i}]: time_end ${e.time_end} är inte start + ${min} min`);
+    // Dagen då vintertid börjar har källan (t.ex. 2023-10-29) time_end en timme för sent för perioden före bytet – time_start styr, så det tillåts just den dagen.
+    if (te !== ts + min * 60000 && !(dst && te === ts + (min + 60) * 60000)) throw new Error(`${key}[${i}]: time_end ${e.time_end} är inte start + ${min} min`);
     if (!e.time_start.startsWith(dateKey(new Date(ts)))) throw new Error(`${key}[${i}]: fel tidszon i time_start`);
     return Math.round(v * 10000);   // SEK/kWh → hundradels öre/kWh
   });

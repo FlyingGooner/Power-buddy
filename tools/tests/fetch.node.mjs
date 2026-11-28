@@ -59,6 +59,9 @@ test('parseDay: fel värden, luckor, dubbletter och text avvisas', () => {
   bad((d) => { d[3].SEK_per_kWh = NaN; }, /utanför/);
   bad((d) => { d[5].time_start = d[4].time_start; }, /i följd/);
   bad((d) => { d[5].time_end = d[7].time_start; }, /time_end/);
+  // 2023-10-29 (vintertid): källan har time_end en timme för sent på perioden före bytet – godtas bara den dagen.
+  { const k = '2023-10-29', d = apiDay(k, { min: 60 }); const i = d.findIndex((e) => /T02:/.test(e.time_start));
+    d[i].time_end = d[i + 2].time_start; assert.equal(F.parseDay(k, d).length, d.length); }
   bad((d) => { d[0].time_start = '<script>'; }, /tidsformat/);
   bad((d) => { d[2] = null; }, /objekt/);
   assert.throws(() => F.parseDay('2026-11-20', { a: 1 }), /lista/);

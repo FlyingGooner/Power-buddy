@@ -46,9 +46,9 @@ jobs:
             if ! [[ "$FROM" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then echo "Ogiltigt datum"; exit 1; fi
             if [ -n "$TO" ]; then
               if ! [[ "$TO" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then echo "Ogiltigt datum"; exit 1; fi
-              node tools/backfill.mjs --from "$FROM" --to "$TO"
+              node tools/backfill.mjs --from "$FROM" --to "$TO" || echo "BACKFILL_FAILED=1" >> "$GITHUB_ENV"
             else
-              node tools/backfill.mjs --from "$FROM"
+              node tools/backfill.mjs --from "$FROM" || echo "BACKFILL_FAILED=1" >> "$GITHUB_ENV"
             fi
           fi
           node tools/fetch-prices.mjs
@@ -61,3 +61,9 @@ jobs:
           git commit -m "Elpriser $(date +%F' '%H:%M)"
           git pull --rebase origin main
           git push origin HEAD:main
+      # Backfill som stoppade: hela månader före felet är kontrollerade och committade ovan; körningen visas ändå som misslyckad.
+      - name: Backfill stoppade
+        if: env.BACKFILL_FAILED == '1'
+        run: |
+          echo "Backfill stoppade – se loggen ovan. Månaderna före felet är sparade; kör igen för att fortsätta."
+          exit 1
