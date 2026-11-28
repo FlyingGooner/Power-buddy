@@ -1,5 +1,5 @@
 // Vy: Vecka – mån–sön, en stapel per dag (medelpris) med min–max som tunn linje. ‹ › och svep byter vecka. Tryck på en dag → dagsvy.
-import { addDays, weekStart, weekNo, stats, pct } from '../store.js';
+import { addDays, weekStart, weekNo, stats, pct, level } from '../store.js';
 import { S, el, today, shortDate, ore } from '../ui.js';
 import { daySlots, unit, source } from './today.js';
 import { weekChart } from './chart.js';
@@ -21,19 +21,20 @@ export function viewWeek() {
   return [
     el('div', { class: 'cal-nav' },
       el('button', { class: 'icon sm', 'data-act': 'week', 'data-id': '-1', 'aria-label': 'Förra veckan', text: '‹' }),
-      el('button', { class: 'cal-month link', 'data-act': 'week', 'data-id': '0', text: `Vecka ${weekNo(mon)}${mon !== cur ? ' ↺' : ''}` }),
-      el('button', { class: 'icon sm', 'data-act': 'week', 'data-id': '1', 'aria-label': 'Nästa vecka', text: '›', disabled: mon >= cur }),
-      el('span', { class: 'muted small cal-range', text: `${shortDate(keys[0])}–${shortDate(keys[6])}` })),
+      el('button', { class: 'cal-month link two', 'data-act': 'week', 'data-id': '0' },
+        el('span', { text: `Vecka ${weekNo(mon)}${mon !== cur ? ' ↺' : ''}` }), el('span', { class: 'cal-range', text: `${shortDate(keys[0])}–${shortDate(keys[6])}` })),
+      el('button', { class: 'icon sm', 'data-act': 'week', 'data-id': '1', 'aria-label': 'Nästa vecka', text: '›', disabled: mon >= cur })),
     el('section', { class: 'card day swipe' }, weekChart(days) || el('p', { class: 'muted', text: 'Inga priser för den här veckan' }),
       el('p', { class: 'muted small center', text: `Medelpris per dag, linjen = lägst–högst · ${unit()}` })),
     el('section', { class: 'card sum' },
       el('ul', { class: 'day-list' }, w.per.map((d, i) => el('li', {}, el('button', { class: 'day-row', 'data-act': 'day', 'data-k': d.k },
-        el('span', { text: `${WD[i]} ${shortDate(d.k)}` }),
+        el('span', { class: 'dr-name' }, el('i', { class: 'dot' + (d.s && w.mean != null ? ' lvl-' + level(d.s.mean, w.mean) : ''), 'aria-hidden': 'true' }), el('span', { text: `${WD[i]} ${shortDate(d.k)}` })),
         el('span', { class: 'muted small', text: d.s ? `${ore(d.s.min)}–${ore(d.s.max)}` : '' }),
         el('b', { text: d.s ? ore(d.s.mean) : '–' }))))),
-      el('dl', { class: 'read-meta' },
-        el('dt', { text: 'Veckans medel' }), el('dd', { text: w.mean != null ? `${ore(w.mean)} ${unit()}` : '–' }),
-        el('dt', { text: 'Förra veckan' }), el('dd', { text: prev.mean != null ? `${ore(prev.mean)}${w.mean != null ? diff(w.mean, prev.mean) : ''}` : '–' }))),
+      el('dl', { class: 'read-meta cmp' },
+        el('dt', { text: 'Veckans medel' }), el('dd', {}, el('b', { text: w.mean != null ? ore(w.mean) : '–' })),
+        el('dt', { text: 'Förra veckan' }), el('dd', { text: prev.mean != null ? `${ore(prev.mean)}${w.mean != null ? diff(w.mean, prev.mean) : ''}` : '–' })),
+      el('p', { class: 'muted small center', text: unit() })),
     source(),
   ];
 }

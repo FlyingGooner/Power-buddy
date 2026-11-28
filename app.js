@@ -263,11 +263,12 @@ app.addEventListener('change', (ev) => {
   persist(); render();
 });
 
-/* ---------- Svep: i Vecka/Månad byter vecka/månad; i menyn byter flik ---------- */
+/* ---------- Svep: i Vecka/Månad byter vecka/månad var som helst ovanför menyn; i menyn byter flik ---------- */
 (() => {
   let t0 = null;
-  app.addEventListener('touchstart', (e) => { const t = e.touches[0]; t0 = e.touches.length === 1 && e.target.closest('.swipe, .cal-nav') ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
-  app.addEventListener('touchend', (e) => {
+  const skip = (n) => !n?.closest || n.closest('nav, dialog, input, select, textarea, [contenteditable], .no-swipe');
+  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; t0 = e.touches.length === 1 && !skip(e.target) && (view === 'week' || view === 'month') ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
     if (!t0 || S.day || S.bar) { t0 = null; return; }
     const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y; t0 = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;

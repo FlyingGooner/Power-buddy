@@ -450,3 +450,14 @@ main .now-card + .plan { margin-top: 10px; }
 .ph-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .plan-save { margin: 2px 0 0 10px; font-size: 1rem; font-weight: 600; color: var(--low); text-align: right; font-variant-numeric: tabular-nums; }
 .btn-filled:disabled { background: var(--surface-container-high); color: var(--on-surface-variant); opacity: .7; cursor: default; }
+/* Vecka och planrubrik (0.1.8) */
+.cal-nav .cal-month.two { display: flex; flex-direction: column; align-items: center; justify-content: center; grid-auto-flow: row; line-height: 1.2; }
+.cal-month.two .cal-range { margin: 0; font-size: .75rem; font-weight: 400; color: var(--on-surface-variant); text-transform: none; }
+.day-list .day-row { min-height: 44px; }
+.dr-name { display: inline-flex; align-items: center; gap: 10px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--outline-variant); flex: none; }
+.dot.lvl-low { background: var(--low); } .dot.lvl-mid { background: var(--bar-mid); } .dot.lvl-high { background: var(--high); }
+.ph-row .card-h { flex: 1 1 auto; min-width: 0; }
+.plan-all { white-space: nowrap; flex: none; }
+.plan-save { text-align: left; }
+.day-list + .read-meta.cmp { border-top: 0; padding-top: 0; }
