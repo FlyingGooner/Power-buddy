@@ -27,7 +27,7 @@ Visa elpriset (spotpris) i Sveriges elområden SE1–SE4: idag, imorgon och bak�
 - **Pris**: lagras i öre/kWh utan moms, som heltal ×100 (hundradels öre) för att undvika avrundningsfel.
 
 ## Vad användaren anger
-Krävs (välkomstrutan, 3 steg): språk, elområde (postnummer eller välj själv) och **Hur debiteras din el?** (beslut 2026-11-28): Per kvart (förval, förifyllt) / Per timme / Månadssnitt / Fast pris – sparas i `pb.settings.billing` (`'quarter'|'hour'|'month'|'fixed'`), ingår i backupen, ändras under Inställningar → Allmänt → Elområde och debitering. Appen frågar bara elområde och debitering.
+Krävs (välkomstrutan, 3 steg): språk, elområde (postnummer eller välj själv) och **Hur debiteras din el?** (beslut 2026-11-28): Månadssnitt / Per kvart / Per timme / Fast pris, **inget förval** (Klar avstängd tills något valts; ändrat 2026-11-28) – sparas i `pb.settings.billing` (`'quarter'|'hour'|'month'|'fixed'`), ingår i backupen, ändras under Inställningar → Allmänt → Elområde och debitering. Appen frågar bara elområde och debitering.
 Frivilligt (Inställningar):
 - **Program** – det appen planerar. Per program: namn, hur länge det går (15-minuterssteg), startfönster (när du kan trycka på start), vilka dagar (förval alla), effekt i kW (frivilligt, ger besparing i kronor). Exempel: Disk 2 h, start 18–23; Ladda bil 4 h, start 18–23, 7 kW.
 - **Pris**: påslag, elskatt, moms – bara för totalpris.

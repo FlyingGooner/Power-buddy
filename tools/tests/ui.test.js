@@ -134,7 +134,8 @@ T.test('Radera all data: alla pb.-nycklar bort, välkomstrutan visas', async () 
   q('.welcome .seg[lang="sv"]').click(); await T.wait();
   T.ok(/Steg 2 av 3/.test(q('.welcome').textContent));
   q('.welcome .zone-btn').click(); await T.wait();
-  T.ok(/Steg 3 av 3/.test(q('.welcome').textContent) && q('.welcome input[value="quarter"]').checked, 'debitering, Per kvart förifyllt');
+  T.ok(/Steg 3 av 3/.test(q('.welcome').textContent) && !q('.welcome input[name="bill"]:checked') && [...qa('.welcome button')].find((b) => b.textContent === 'Klar').disabled, 'debitering: inget förval, Klar avstängd');
+  q('.welcome input[value="quarter"]').click(); await T.wait();
   [...qa('.welcome button')].find((b) => b.textContent === 'Klar').click(); await T.wait(300);
   T.eq([stored().zone, stored().billing], ['SE1', 'quarter']);
   T.ok(!q('dialog.welcome[open]'));

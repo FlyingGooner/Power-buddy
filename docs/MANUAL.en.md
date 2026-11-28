@@ -3,7 +3,7 @@
 ## Get started
 Power buddy shows the electricity price in your bidding zone and tells you when it is best to start the dishwasher, the washing and charging.
 The first time you choose a language, your zone and how your electricity is billed. Type your postcode, or pick SE1–SE4 yourself. The postcode is not saved – only the zone.
-Billing: Per quarter is the default. If your bill says hourly price, choose Per hour – the plan then shows whole hours (Dishwasher from 23:00). With Monthly average or Fixed price the plan is still shown, but you save nothing by moving your usage.
+Billing: nothing is preselected – choose what your bill or contract says (most people have Monthly average). If your bill says hourly price, choose Per hour – the plan then shows whole hours (Dishwasher from 23:00). With Monthly average or Fixed price the plan is still shown, but you save nothing by moving your usage.
 Open the app, read the plan at the top, close. That is all.
 
 ## The plan

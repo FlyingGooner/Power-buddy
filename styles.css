@@ -449,3 +449,4 @@ main .now-card + .plan { margin-top: 10px; }
 .plan-text .save { font-size: .8125rem; font-weight: 600; color: var(--low); font-variant-numeric: tabular-nums; }
 .ph-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .plan-save { margin: 2px 0 0 10px; font-size: 1rem; font-weight: 600; color: var(--low); text-align: right; font-variant-numeric: tabular-nums; }
+.btn-filled:disabled { background: var(--surface-container-high); color: var(--on-surface-variant); opacity: .7; cursor: default; }

@@ -213,22 +213,23 @@ function fillWelcome() {
       el('div', { class: 'welcome-actions' }, el('label', { class: 'btn-file' }, 'Jag har en backup-fil', file))],
     err].flat().filter(Boolean));
 }
-// Steg 3: hur elen debiteras. Per kvart är förifyllt – Klar räcker.
-const BILL = [['quarter', 'Per kvart', 'Rörligt pris per kvart (förval).'], ['hour', 'Per timme', 'Rörligt pris per timme – planen visar hela timmar.'],
-  ['month', 'Månadssnitt', 'Rörligt månadspris.'], ['fixed', 'Fast pris', 'Bundet pris.']];
+// Steg 3: hur elen debiteras. Inget förval (beslut 2026-11-28) – Klar går först när något är valt.
+const BILL = [['month', 'Månadssnitt', 'Rörligt månadspris – det vanligaste avtalet.'], ['quarter', 'Per kvart', 'Rörligt pris per kvart (kvartspris).'],
+  ['hour', 'Per timme', 'Rörligt pris per timme – planen visar hela timmar.'], ['fixed', 'Fast pris', 'Bundet pris.']];
 function billingStep() {
-  let pick = S.st.billing || 'quarter';
+  let pick = null;
   const opts = el('div', { class: 'bill-opts', role: 'radiogroup', 'aria-label': 'Hur debiteras din el?' }, BILL.map(([v, name, hint]) => {
     const inp = el('input', { type: 'radio', name: 'bill', value: v, checked: v === pick });
-    inp.addEventListener('change', () => { pick = v; });
+    inp.addEventListener('change', () => { pick = v; done.disabled = false; });
     return el('label', { class: 'bill-opt' }, inp, el('span', {}, el('b', { text: name }), el('small', { class: 'muted', text: hint })));
   }));
-  const done = Object.assign(el('button', { type: 'button', class: 'btn-filled pill', text: 'Klar' }), { onclick: () => {
+  const done = Object.assign(el('button', { type: 'button', class: 'btn-filled pill', text: 'Klar', disabled: true }), { onclick: () => {
+    if (!pick) return;
     S.st.billing = pick; S.wstep = null; persist(); welcomeDlg.close(); render(); refresh();
   } });
   const back = Object.assign(el('button', { type: 'button', class: 'btn-text', text: 'Tillbaka' }), { onclick: () => { S.wstep = 2; fillWelcome(); } });
   return [el('p', { text: `Elområde: ${S.st.zone} ${ZONE_NAMES[S.st.zone]}` }), el('p', { text: 'Hur debiteras din el?' }), opts,
-    el('p', { class: 'muted small', text: 'Står på elräkningen. Vet du inte: låt Per kvart vara kvar – det ändras under Inställningar.' }),
+    el('p', { class: 'muted small', text: 'Står på elräkningen eller i avtalet. Vet du inte: de flesta har Månadssnitt. Kan ändras under Inställningar.' }),
     el('div', { class: 'dlg-actions' }, back, done)];
 }
 export function welcomeCheck() {

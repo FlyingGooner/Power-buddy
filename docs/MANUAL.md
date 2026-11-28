@@ -3,7 +3,7 @@
 ## Kom igång
 Power buddy visar elpriset i ditt elområde och säger när det är bäst att starta disk, tvätt och laddning.
 Första gången väljer du språk, elområde och hur din el debiteras. Skriv ditt postnummer, eller välj SE1–SE4 själv. Postnumret sparas inte – bara elområdet.
-Debitering: Per kvart är förvalt. Står det timpris på elräkningen, välj Per timme – då visar planen hela timmar (Disk fr. 23:00). Med Månadssnitt eller Fast pris visas planen ändå, men du sparar inget på att flytta förbrukningen.
+Debitering: inget är förvalt – välj det som står på elräkningen eller i avtalet (de flesta har Månadssnitt). Står det timpris på elräkningen, välj Per timme – då visar planen hela timmar (Disk fr. 23:00). Med Månadssnitt eller Fast pris visas planen ändå, men du sparar inget på att flytta förbrukningen.
 Öppna appen, läs planen överst, stäng. Mer behövs inte.
 
 ## Planen
