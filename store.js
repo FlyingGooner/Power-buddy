@@ -176,6 +176,25 @@ export function planAll(progs, tl, now, opt = {}) {
   }
   return { results: rs, common: rs.filter(real).length >= 2 && starts.length === 1 ? starts[0] : null };
 }
+// Bakåttest (historik): för varje dag och program, jämför att starta när startfönstret öppnar (t.ex. 18:00) med planens tid.
+// tlFor(k) → tidslinje runt dagen k (kvartar, visade priser). Bara dagar där båda tiderna har kompletta priser räknas.
+// → { pct, kr (null om någon effekt saknas), n (antal körningar), per: [{ id, pct, kr, n }] }
+export function backtest(progs, tlFor, days, opt = {}) {
+  let A = 0, B = 0, kr = 0, krOk = true, n = 0;
+  const per = progs.map((p) => {
+    const kw = kwOf(p), e = (kw || 1) * p.minutes / 60, wd = Array.isArray(p.days) && p.days.length ? p.days : [0, 1, 2, 3, 4, 5, 6];
+    let a = 0, b = 0, k2 = 0, m = 0;
+    for (const k of days) {
+      if (!wd.includes(weekday(k))) continue;
+      const now = wallTime(k, p.from), r = goodStart(p, tlFor(k), now, opt);
+      if (!r || r.nodata || r.prel || r.nowAvg == null || r.tomorrow) continue;
+      a += r.avg * e; b += r.nowAvg * e; m++; if (kw) k2 += ((r.nowAvg - r.avg) / 10000) * kw * (p.minutes / 60);
+    }
+    A += a; B += b; n += m; if (kw) kr += k2; else if (m) krOk = false;
+    return { id: p.id, n: m, pct: b > 0 ? Math.round((1 - a / b) * 100) : null, kr: kw && m ? k2 : null };
+  });
+  return { pct: B > 0 && n ? Math.round((1 - A / B) * 100) : null, kr: krOk && n ? kr : null, n, per };
+}
 // Besparing i kronor om programmet startas vid start i stället för nu: (nu − snitt) × kW × timmar.
 // Förvalsprogrammen utan angiven effekt räknas med en typisk effekt (kW) så att kronor kan visas.
 export const KW_GUESS = { disk: 0.6, tvatt: 0.8, bil: 7 };

@@ -42,6 +42,15 @@ T.test('validering av prisfiler: bara heltal i rätt intervall och rätt antal',
   T.ok(completeDay('2026-03-29', Array(92).fill(1)) && !completeDay('2026-03-29', Array(96).fill(1)) && completeDay('2026-10-25', Array(25).fill(1)));
 });
 
+/* ---------- backtest (historik) ---------- */
+T.test('backtest: dyrt när fönstret öppnar, billigt senare → besparing; dag utan priser hoppas över', () => {
+  const days = ['2026-11-16', '2026-11-17', '2026-11-18'];
+  const line = tl(['2026-11-15', ...days, '2026-11-19'], (k, i) => (k === '2026-11-18' ? null : i >= 88 ? 5000 : 10000));
+  const t = line.filter((s) => s.p != null);
+  const r = S.backtest([{ id: 'disk', minutes: 60, from: '18:00', to: '23:00', days: [0, 1, 2, 3, 4, 5, 6] }], () => t, days, { margin: 10 });
+  T.eq(r.per[0].n, 2, 'dagen utan priser räknas inte'); T.eq(r.pct, 50); T.ok(Math.abs(r.kr - 2 * 0.5 * 0.6) < 1e-9, 'kr med typisk effekt för disk');
+  T.eq(S.backtest([{ id: 'x', minutes: 60, from: '18:00', to: '23:00' }], () => t, days).kr, null, 'okänd effekt: inga kronor');
+});
 /* ---------- goodStart (Planen) ---------- */
 const flat = (k, i) => 5000;
 T.test('planen: tidigast bra tid inom marginalen, inte den absolut billigaste', () => {

@@ -461,3 +461,5 @@ main .now-card + .plan { margin-top: 10px; }
 .plan-all { white-space: nowrap; flex: none; }
 .plan-save { text-align: left; }
 .day-list + .read-meta.cmp { border-top: 0; padding-top: 0; }
+.saved .card-h { margin: 0 0 4px; }
+.saved-big { margin: 0; font-size: 1.125rem; color: var(--low); font-weight: 600; } .saved-big b { font-size: 2rem; font-variant-numeric: tabular-nums; }
