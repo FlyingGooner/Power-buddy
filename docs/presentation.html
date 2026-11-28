@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; require-trusted-types-for 'script'; img-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f1f1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icons/icon-192.png">
+<title>Power buddy</title>
+<link rel="stylesheet" href="presentation.css?v=1">
+</head>
+<body>
+
+<main class="deck" id="deck">
+
+  <section class="title">
+    <div class="glow"></div><div class="glow g2"></div>
+    <div class="hero">
+      <div class="icons"><img src="../icons/icon-192.png" alt=""><span class="ver">v0.1.47</span></div>
+      <span class="eyebrow">Elpriset</span>
+      <h1>Power buddy</h1>
+      <p class="lead">När är det billigt att starta disken?</p>
+      <p><a class="cta" href="../" target="_blank" rel="noopener">Öppna appen</a> <a class="cta" href="#installera">Så installerar du</a></p>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Problemet</span>
+    <h2>Varför den här appen?</h2>
+    <p class="lead">Elpriset ändras varje kvart, och elbolagens appar vill ha inloggning och visar mest grafer. Du vill bara veta en sak: när ska jag starta disken, tvätten eller laddningen ikväll för att det ska bli billigast?</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">Appen</span>
+    <h2>Så ser det ut</h2>
+    <div class="shots">
+      <img src="screenshots/day.png" alt="Dag">
+      <img src="screenshots/month.png" alt="Månad">
+      <img src="screenshots/zones.png" alt="Zoner">
+    </div>
+    <p class="cap">Dag · Månad · Zoner – påhittad exempeldata</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">Dag</span>
+    <h2>Svaret på en sekund</h2>
+    <div class="cols">
+      <div class="card"><div class="ic" aria-hidden="true">🌙</div><h3>Billigast att starta</h3><p>Tidslinjen visar priset nu, när det är billigt att starta och när priset vänder uppåt – med pilar och procent.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">📊</div><h3>Pris per timme</h3><p>Staplar för hela dygnet i färg: billigt, medel och dyrt. Svep bakåt i historiken eller fram till imorgon.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">⏲️</div><h3>Sätt timern</h3><p>Appen räknar ut hur många timmar fram du ska ställa diskmaskinens eller tvättens timer.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Planen</span>
+    <h2>Dina program, din debitering</h2>
+    <div class="cols">
+      <div class="card"><div class="ic" aria-hidden="true">🧺</div><h3>Hushållsel och bil</h3><p>Disk, tvätt, torktumlare och laddning – med egna startfönster och hur lång tid de tar.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">🧾</div><h3>Kvart, timme eller månadssnitt</h3><p>Välj hur du betalar. Har du månadssnitt säger appen ärligt när det inte spelar någon roll.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">📅</div><h3>Månad</h3><p>Kalendern färgar varje dag och visar vad du hade sparat om du följt planen.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Data</span>
+    <h2>Varifrån priserna kommer</h2>
+    <div class="cols">
+      <div class="card"><div class="ic" aria-hidden="true">🗺️</div><h3>SE1–SE4</h3><p>Välj elområde med postnumret eller direkt. Postnumret sparas aldrig.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">🔌</div><h3>Bara egen sida</h3><p>Priserna hämtas av GitHub från Elpriset just nu.se och läggs bredvid appen. Appen frågar aldrig någon annan.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Din data är din</span>
+    <h2>Inget lämnar telefonen</h2>
+    <table class="cmp">
+      <tr><th></th><th>Vanliga appar</th><th>Mina appar</th></tr>
+      <tr><td>Din data</td><td>På företagets server – kan läcka eller säljas</td><td><b>Bara i telefonen</b></td></tr>
+      <tr><td>Konto</td><td>Krävs, med e-post och lösenord</td><td><b>Inget</b></td></tr>
+      <tr><td>Backup</td><td>I företagets moln</td><td><b>Låst fil</b> med ett starkt lösenord som skapas åt dig – samma hårda kryptering som är praxis hos banker</td></tr>
+      <tr><td>Reklam och spårning</td><td>Ofta</td><td><b>Aldrig</b></td></tr>
+    </table>
+    <p class="note">Appen sparar bara dina inställningar och program. Backupen är krypterad med ett lösenord du hittar under Inställningar – det finns aldrig i filen.</p>
+  </section>
+
+  <section id="installera">
+    <span class="eyebrow">Kom igång</span>
+    <h2>Spara som app på hemskärmen</h2>
+    <p class="lead">Ingen app-butik behövs. En genväg på hemskärmen startar appen i eget fönster utan adressfält – den ser ut och fungerar som en vanlig app, även utan nät.</p>
+    <div class="cols">
+      <div class="card"><div class="ic" aria-hidden="true">🤖</div><h3>Android</h3><p>Öppna i Chrome, Brave eller Samsung Internet. Tryck på ⋮ och välj Installera app eller Lägg till på startskärmen.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">🍎</div><h3>iPhone och iPad</h3><p>Öppna i Safari. Tryck på Dela (fyrkanten med pil uppåt), välj Lägg till på hemskärmen och sedan Lägg till.</p></div>
+    </div>
+    <p>Adress: <a class="url" href="../" target="_blank" rel="noopener">flyinggooner.github.io/Power-buddy</a></p>
+    <p class="note">Öppnade du länken i Messenger eller en annan app? Välj först Öppna i webbläsare – annars går det inte att installera.</p>
+  </section>
+
+  <section class="title">
+    <div class="glow"></div><div class="glow g2"></div>
+    <div class="hero">
+      <span class="eyebrow">Sammanfattning</span>
+      <h1>Enkelt för användaren.<br>Genomtänkt bakom kulisserna.</h1>
+      <p class="lead">Elpriset i ditt område och när det är billigt – utan konto, utan spårning, på en sekund.</p>
+      <p><a class="cta" href="../" target="_blank" rel="noopener">Öppna appen</a></p>
+    </div>
+  </section>
+
+</main>
+<nav class="nav" aria-label="Bläddra">
+  <button type="button" class="prev" id="prev">‹ Föregående</button>
+  <span class="count" id="count" aria-live="polite"></span>
+  <button type="button" class="next" id="next">Nästa ›</button>
+</nav>
+
+<script src="../i18n.js"></script>
+<script src="presentation-en.js?v=1"></script>
+<script src="presentation.js?v=1"></script>
+</body>
+</html>
