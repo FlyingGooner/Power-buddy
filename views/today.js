@@ -30,7 +30,14 @@ export function saveText(p, r) {
   return d < 1 ? null : `${d} % billigare än nu${kr != null && kr >= 0.005 ? ` · ca ${kr.toFixed(2).replace('.', ',')} kr` : ''}`;
 }
 function planEl(p, r, common) {
-  const full = planText(p, r), ok = r && !r.nodata, sv = saveText(p, r);
+  const full = planText(p, r), ok = r && !r.nodata;
+  if (common && ok) {   // gemensam tid: tiden och procenten står redan överst – raden säger bara vad och kronor
+    const kr = r.now ? null : savingKr({ ...p, kw: kwOf(p) }, r);
+    return el('span', { class: 'plan-text' },
+      el('span', { class: 'pn' }, el('span', { text: p.name }), el('span', { class: 'why', text: p.note ? `${p.note} · tar ${DUR(p.minutes)}` : `Tar ${DUR(p.minutes)}` })),
+      kr != null && kr >= 0.005 ? el('span', { class: 'pt pt-end pt-kr', text: `${p.kw ? '' : 'ca '}${kr.toFixed(2).replace('.', ',')} kr` }) : null);
+  }
+  const sv = saveText(p, r);
   // Rad: namn + "Tar 2 h" (+ besparing) till vänster; till höger när den går: "22:00–00:00" (gemensam tid) eller "fr. 22:00".
   const right = ok && full.startsWith(p.name) ? full.slice(p.name.length).trim() : null;   // "fr. 22:00" / "nu" – ingen sluttid
   return el('span', { class: 'plan-text' + (right ? '' : ' plan-wide') },
@@ -47,25 +54,27 @@ function planCard(now) {
       r?.prel ? el('span', { class: 'prel', text: 'prel.', title: 'Preliminär – alla priser för perioden är inte publicerade än' }) : null));
   });
   const r0 = results.find((r) => r && !r.nodata && r.start === common);
-  // Hela planen mot att starta allt nu: viktat med energi (kW × h; okänd effekt räknas som 1 kW).
-  let eNow = 0, eAt = 0, kr = 0, krOk = true;
-  st.programs.forEach((p, i) => { const r = results[i]; if (!r || r.nodata || r.nowAvg == null) return; const e = (kwOf(p) || 1) * p.minutes / 60;
-    eNow += r.nowAvg * e; eAt += r.avg * e; const k = savingKr({ ...p, kw: kwOf(p) }, r); if (k == null) krOk = false; else kr += k; });
-  const tot = eNow > 0 && eAt < eNow ? Math.round((1 - eAt / eNow) * 100) : 0;
-  const head = common != null && r0
-    ? el('div', { class: 'plan-head' },
-        el('div', { class: 'ph-row' }, el('span', { class: 'card-h', text: `Billigast att använda el${r0.tomorrow ? ' imorgon' : ''}` }),
-          el('span', { class: 'plan-all', text: r0.now ? 'nu' : `fr. ${hhmm(common)}` })),
-        (() => { const e = cheapUntil(tl(), common); return el('p', { class: 'plan-until', text: e && e - common <= 12 * 3600000 ? `Låt det vara klart före ${hhmm(e)} – då stiger priset` : 'Billigt hela natten' }); })(),
-        !r0.now && tot >= 1 ? el('p', { class: 'plan-save', text: `${tot} % billigare än att starta allt nu${krOk && kr >= 0.005 ? ` · ca ${kr.toFixed(2).replace('.', ',')} kr totalt` : ''}` }) : null)
-    : el('h2', { class: 'card-h', text: 'Bästa start' });
+  // Överst: perioden (start – när priset stiger) och hur mycket billigare elen är då än nu.
+  let head = el('h2', { class: 'card-h', text: 'Bästa start' });
+  if (common != null && r0) {
+    const t = tl(), e = cheapUntil(t, common), end = e && e - common <= 12 * 3600000 ? e : null;
+    const inP = t.filter((x) => x.t >= common && x.t < (end || common + 8 * 3600000)), cur = t.find((x) => now >= x.t && now < x.t + 15 * 60000);
+    const avg = inP.length ? inP.reduce((a, x) => a + x.p, 0) / inP.length : null;
+    const d = !r0.now && avg != null && cur && cur.p > 0 && avg < cur.p ? Math.round((1 - avg / cur.p) * 100) : 0;
+    const a = r0.now ? 'Nu' : hhmm(common);
+    head = el('div', { class: 'plan-head' },
+      el('span', { class: 'card-h', text: `Billigast att använda el${r0.tomorrow ? ' imorgon' : ''}` }),
+      el('p', { class: 'plan-all', text: end ? `${a}–${hhmm(end)}` : `${r0.now ? 'Nu' : 'Från ' + a} och hela natten` }),
+      d >= 1 ? el('p', { class: 'plan-save', text: `Elen är ${d} % billigare än nu${!r0.now ? ` – starta ${hhmm(common)}` : ''}` }) : null,
+      el('p', { class: 'plan-kr-h', text: 'Det sparar du jämfört med att starta nu:' }));
+  }
   const anySave = st.programs.some((p, i) => saveText(p, results[i]));
   const guessed = st.programs.filter((p, i) => !p.kw && kwOf(p) && saveText(p, results[i])).map((p) => p.name);
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
     ? el('p', { class: 'muted small plan-note', text: 'Olika tider: ingen gemensam start är billig för alla, eftersom programmen har olika längd och startfönster. Ändra under Inställningar → Program.' }) : null;
   return el('section', { class: 'card plan' }, head,
     rows.length ? el('ul', { class: 'plan-list' }, rows) : el('p', { class: 'muted', text: 'Inga program än. Lägg till under Inställningar → Program.' }),
-    anySave && guessed.length ? el('p', { class: 'muted small plan-note', text: `Kronorna för ${guessed.join(' och ')} är uppskattade (typisk effekt). Ange kW under Inställningar → Program för exakt belopp.` }) : null,
+    anySave && guessed.length && common == null ? el('p', { class: 'muted small plan-note', text: `Kronorna för ${guessed.join(' och ')} är uppskattade (typisk effekt). Ange kW under Inställningar → Program för exakt belopp.` }) : null,
     note,
     noGain() ? el('p', { class: 'muted small plan-note', text: 'Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris.' }) : null);
 }
