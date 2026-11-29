@@ -662,3 +662,14 @@ html, body, main, header { touch-action: pan-y; }
 .g-lohi.g-3 .g-stat b { font-size: 1.625rem; line-height: 1.1; }
 .g-lohi.g-3 > .g-stat > .g-vs { justify-self: center; margin: 2px 0 0; padding: 0 7px; font-size: .75rem; line-height: 17px; }
 .card.sum .g-lohi.g-3 { margin: 4px 0 8px; }
+/* Finputs Dag-kortet (2026-11-29): samma etikettstorlek, luft runt grafen, mindre enhetsrad. */
+.graph-card { padding: 14px 16px 12px; }
+.g-head { margin: 0 0 14px; display: grid; gap: 6px; }
+.g-head-l, .g-lohi .g-stat-l { font-size: .8125rem; color: var(--on-surface-variant); }
+.g-head-now b { font-size: 2.25rem; line-height: 1; font-weight: 600; }
+.g-head-peak { margin: 0; align-items: center; }
+.g-head-peak b { font-size: 1.25rem; font-weight: 600; }
+.strip.g-strip { margin-bottom: 22px; }
+.g-lohi.g-3 { margin-top: 4px; }
+.g-lohi.g-3 .g-stat b { font-size: 1.75rem; font-weight: 600; }
+.g-unit { margin: 12px 0 0; font-size: .75rem; }
