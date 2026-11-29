@@ -637,3 +637,7 @@ html, body, main, header { touch-action: pan-y; }
 .g-head-now .g-vs { justify-self: start; align-self: end; margin: 0 0 2px; }
 .g-head-now .funit { justify-self: start; align-self: start; }
 .g-tm-lo .g-stat-v { margin-left: auto; }
+/* Höger om priset nu: % och öre/kWh ryms inom talets höjd, centrerade under varandra (2026-11-29). */
+.g-head-now b { font-size: 2rem; line-height: 1; }
+.g-head-now .g-vs { justify-self: center; align-self: end; margin: 0 0 1px; padding: 0 6px; font-size: .6875rem; line-height: 15px; }
+.g-head-now .funit { justify-self: center; align-self: start; font-size: .6875rem; line-height: 15px; }
