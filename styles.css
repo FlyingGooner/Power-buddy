@@ -597,3 +597,6 @@ html, body, main, header { touch-action: pan-y; }
 .g-stat b { font-size: 1.625rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .g-stat-l { font-size: .8125rem; color: var(--on-surface-variant); }
 .g-unit { margin: 8px 0 0; text-align: center; }
+.g-head { margin: 0 2px 10px; }
+.g-head-t { margin: 0; font-size: 1.375rem; font-weight: 600; line-height: 1.25; }
+.g-head-sub { margin: 2px 0 0; font-size: .875rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
