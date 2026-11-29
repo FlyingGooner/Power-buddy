@@ -35,7 +35,8 @@ export function zonesChart(series, { t0, t1, now, me } = {}) {
   const lo = Math.min(0, ...all), hi = Math.max(lo + 100, ...all), span = hi - lo;
   const y = (v) => PAD_T + (H - PAD_B - PAD_T) * (1 - (v - lo) / span), x = (t) => ((t - t0) / (t1 - t0)) * W;
   const kids = [svg('line', { class: 'axis', x1: 0, x2: W, y1: y(0), y2: y(0) })];
-  for (const s of series) {
+  // SE1 ritas sist och streckad (2026-11-29): SE1 och SE2 har ofta nästan samma pris – annars döljer de varandra.
+  for (const s of [...series].sort((a, b) => (a.zone === 'SE1') - (b.zone === 'SE1'))) {
     const pts = s.slots.map((p) => `${x(p.t + p.min * 30000).toFixed(1)},${y(p.p).toFixed(1)}`).join(' ');
     kids.push(svg('polyline', { class: `zline zl-${s.zone}${s.zone === me ? ' me' : ''}`, points: pts }));
   }

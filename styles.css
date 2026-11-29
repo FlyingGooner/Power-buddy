@@ -613,3 +613,6 @@ html, body, main, header { touch-action: pan-y; }
 .tl3.tl2.tl-px::before { background: linear-gradient(90deg, var(--c1), var(--c2)); }
 .zone-legend { margin: 4px 0 8px; } .zone-legend .g-legend { margin: 0; }
 .zone-legend { text-align: center; } .zl-what { margin: 0 0 2px; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--on-surface-variant); }
+.chart .zline.zl-SE1 { stroke-dasharray: 6 4; }
+.zl.zl-SE1::before { background: repeating-linear-gradient(90deg, var(--zc) 0 5px, transparent 5px 8px); }
+.zl-same { margin: 4px 0 0; }

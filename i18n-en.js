@@ -298,6 +298,7 @@ I18N.add({
   [/^Jämfört med dagens snitt (\d+) (öre\/kWh, .+)$/, (g, tr) => `Compared with today's average ${g[1]} ${tr(g[2])}`],
   [/^Mot ([A-Za-zåäöÅÄÖ]+)( \d{4})?$/, 'vs $1$2'],
   [/^▼ under −(\d+) %$/, '▼ below −$1 %'], [/^▲ över \+(\d+) %$/, '▲ above +$1 %'],
+  [/^(.+) nästan lika idag$/, (g) => `${g[1].replace(/ och /g, ' and ')} almost the same today`],
   [/^Lägst (\d\d:\d\d)$/, 'Lowest $1'], [/^Högst (\d\d:\d\d)$/, 'Highest $1'],
   [/^Billigaste timmen: (.+)$/, 'Cheapest hour: $1'], [/^Billigaste (\d) timmarna i följd: (.+)$/, 'Cheapest $1 hours in a row: $2'],
   [/^(SE\d) \((.+)\): medel (.+), lägst (.+), högst (.+)$/, (g, tr) => `${g[1]} (${tr(g[2])}): average ${g[3]}, lowest ${g[4]}, highest ${g[5]}`],
