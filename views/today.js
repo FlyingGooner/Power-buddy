@@ -121,22 +121,11 @@ function zoneTiles(now) {
     el('div', { class: 'zone-legend' }, el('p', { class: 'zl-what', text: 'Färg = priset nu mot zonens snitt' }), legend(BAND)),   // färgförklaringen direkt under rutorna
     zoneLines(k, now));
 }
-// Zoner med nästan samma pris hela dagen (snittet av skillnaden < 3 % och < 2 öre per kvart) ritas ovanpå varandra – säg det (2026-11-29).
-function sameNote(series) {
-  const pairs = [];
-  for (let i = 0; i < series.length; i++) for (let j = i + 1; j < series.length; j++) {
-    const a = series[i].slots, b = series[j].slots, n = Math.min(a.length, b.length); if (!n) continue;
-    let d = 0, m = 0; for (let q = 0; q < n; q++) { d += Math.abs(a[q].p - b[q].p); m += Math.abs(a[q].p); }
-    if (d / n < Math.max(m / n * 0.03, 200)) pairs.push(`${series[i].zone} och ${series[j].zone}`);
-  }
-  return pairs.length ? el('p', { class: 'muted small center zl-same', text: `${pairs.join(', ')} nästan lika idag` }) : null;
-}
 function zoneLines(k, now) {
   const series = ZONES.map((z) => ({ zone: z, slots: daySlots(k, z) })).filter((x) => x.slots.length);
   if (!series.length) return null;
   return el('div', { class: 'card day zone-lines' }, zonesChart(series, { t0: dayStart(k), t1: dayStart(addDays(k, 1)), now, me: S.st.zone }),
     el('p', { class: 'legend zl-legend' }, series.map((x) => el('span', { class: `zl zl-${x.zone}${x.zone === S.st.zone ? ' me' : ''}`, text: x.zone }))),
-    sameNote(series),
     el('p', { class: 'muted small center', text: `Dagens pris i alla zoner · ${unit()}` }));
 }
 // Priset nu som en egen ruta överst: stort tal, nivå som etikett, område.

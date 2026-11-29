@@ -31,14 +31,24 @@ export function dayChart(slots, opts = {}) {
 }
 // Vecka: en stapel per dag (medel) och en tunn linje min–max. days = [{ k, s: stats | null, label }].
 export function zonesChart(series, { t0, t1, now, me } = {}) {
+  // Namnen står vid linjernas slut (2026-11-29): linjer som slutar nästan på samma höjd får ett gemensamt namn, t.ex. "SE1·SE2",
+  // så att det syns att en linje är två zoner (SE1 och SE2 har ofta samma pris).
+  const LW = 46, PW = W - LW;
   const all = series.flatMap((x) => x.slots.map((s) => s.p));
   const lo = Math.min(0, ...all), hi = Math.max(lo + 100, ...all), span = hi - lo;
-  const y = (v) => PAD_T + (H - PAD_B - PAD_T) * (1 - (v - lo) / span), x = (t) => ((t - t0) / (t1 - t0)) * W;
-  const kids = [svg('line', { class: 'axis', x1: 0, x2: W, y1: y(0), y2: y(0) })];
-  // SE1 ritas sist och streckad (2026-11-29): SE1 och SE2 har ofta nästan samma pris – annars döljer de varandra.
-  for (const s of [...series].sort((a, b) => (a.zone === 'SE1') - (b.zone === 'SE1'))) {
+  const y = (v) => PAD_T + (H - PAD_B - PAD_T) * (1 - (v - lo) / span), x = (t) => ((t - t0) / (t1 - t0)) * PW;
+  const kids = [svg('line', { class: 'axis', x1: 0, x2: PW, y1: y(0), y2: y(0) })];
+  for (const s of series) {
     const pts = s.slots.map((p) => `${x(p.t + p.min * 30000).toFixed(1)},${y(p.p).toFixed(1)}`).join(' ');
     kids.push(svg('polyline', { class: `zline zl-${s.zone}${s.zone === me ? ' me' : ''}`, points: pts }));
+  }
+  const ends = series.filter((s) => s.slots.length).map((s) => ({ zone: s.zone, y: y(s.slots[s.slots.length - 1].p) })).sort((a, b) => a.y - b.y);
+  const groups = [];
+  for (const e of ends) { const g = groups[groups.length - 1]; if (g && e.y - g.y1 < 11) { g.z.push(e.zone); g.y1 = e.y; g.ys.push(e.y); } else groups.push({ z: [e.zone], y1: e.y, ys: [e.y] }); }
+  let prev = -99;
+  for (const g of groups) {
+    let ty = g.ys.reduce((a, b) => a + b, 0) / g.ys.length + 3.5; ty = Math.max(ty, prev + 11); prev = ty;
+    kids.push(svg('text', { class: 'zend', x: PW + 4, y: ty }, g.z.map((z, k) => svg('tspan', { class: `zl-${z}${z === me ? ' me' : ''}`, text: (k ? '·' : '') + z }))));
   }
   if (now != null && now >= t0 && now < t1) kids.push(svg('line', { class: 'now-line', x1: x(now), x2: x(now), y1: 0, y2: H - PAD_B }));
   for (let h = 0; h < 24; h += 6) kids.push(svg('text', { class: 'tick', x: x(t0 + h * 3600000) + 1, y: H - 4, text: String(h).padStart(2, '0') }));
