@@ -234,6 +234,7 @@ html, body { overflow-x: clip; }
 .g-head-now.g-over b { color: var(--high); } .g-head-now.g-under b { color: var(--low); }
 .g-vs { display: inline-block; padding: 0 8px; border-radius: var(--r-sm); font-size: 12px; line-height: 24px; font-weight: 500; letter-spacing: .5px; font-variant-numeric: tabular-nums; }
 .g-vs-up { background: var(--high-bg); color: var(--high); } .g-vs-down { background: var(--low-bg); color: var(--low); }
+.g-vs-mid { background: var(--surface-container-high); color: var(--on-surface-variant); }
 .strip.g-strip { height: 56px; padding-top: 4px; margin-bottom: 24px; }
 .g-lohi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; align-items: start; text-align: center; }
 .g-stat { display: grid; gap: 4px; justify-items: center; align-content: start; }
