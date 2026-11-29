@@ -17,6 +17,14 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
   T.ok(!q('.source'), 'ingen källhänvisning på Dag (den står under Inst.)');
   T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
 });
+T.test('Dag: rubriken Använd el … och Dyrare än snittet … följer staplarna', async () => {
+  await tab('today');
+  const h = q('.g-head'); T.ok(h, 'rubrik över grafen');
+  if (!/Jämnt pris/.test(h.textContent)) {
+    T.ok(/^Använd el |^Dyrare än snittet hela dagen/.test(q('.g-head-t').textContent), q('.g-head-t').textContent);
+    T.ok(/^Dyrare än snittet \(\d+ öre\) \d\d–\d\d/.test(q('.g-head-sub').textContent), q('.g-head-sub').textContent);
+  }
+});
 T.test('remsa 24 h och raden om imorgon (före kl. 13: kommer ca kl. 13)', () => {
   T.ok(q('.sc.now') && qa('.sc').length >= 23 && qa('.sc').every((x) => /lvl-(low|mid|high)/.test(x.className)), 'idag, ett dygn');
   T.ok(q('[data-act="tday"][data-id="1"]').disabled, 'ingen pil till imorgon före kl. 13');
@@ -141,13 +149,4 @@ T.test('källhänvisning med länk under Inst.', async () => {
   const a = document.querySelector('.source a');
   T.ok(a && a.href.startsWith('https://www.elprisetjustnu.se'), 'länk till Elpriset just nu');
   document.querySelector('.tabbar [data-view="today"]').click(); await T.wait(200);
-});
-
-T.test('Dag: rubriken Använd el … och Dyrare än snittet … följer staplarna', async () => {
-  await tab('today');
-  const h = q('.g-head'); T.ok(h, 'rubrik över grafen');
-  if (!/Jämnt pris/.test(h.textContent)) {
-    T.ok(/^Använd el |^Dyrare än snittet hela dagen/.test(q('.g-head-t').textContent), q('.g-head-t').textContent);
-    T.ok(/^Dyrare än snittet \(\d+ öre\) \d\d–\d\d/.test(q('.g-head-sub').textContent), q('.g-head-sub').textContent);
-  }
 });
