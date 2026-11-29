@@ -49,6 +49,10 @@ function planEl(p, r, common) {
 }
 export const plan = (now = Date.now()) => planAll(S.st.programs, tl(), now, planOpt());
 // Billigast nu: första kvarten efter nu som är tydligt dyrare än nu (10 %, minst 2 öre). null = inte inom kända priser.
+// Nedräkning till när priset stiger: "om 42 min" / "om 1 h 5 min". Uppdateras varje halvminut utan omritning.
+const cdText = (until) => { const m = Math.max(0, Math.ceil((until - Date.now()) / 60000)); return m >= 60 ? `om ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `om ${m} min`; };
+const cdEl = (until) => el('span', { class: 'tl-cd', 'data-until': String(until), text: cdText(until) });
+setInterval(() => { for (const x of document.querySelectorAll('.tl-cd')) x.textContent = cdText(Number(x.dataset.until)); /* i18n.js översätter ändringen själv */ }, 30000);
 function risesAt(t, cur) {
   const lim = cur.p + Math.max(Math.abs(cur.p) * 0.1, 200);
   const x = t.find((y) => y.t > cur.t && y.p >= lim);
@@ -206,7 +210,7 @@ function timeline3(pNow, start, avg, end, t, icon, tomorrow, nowLbl = 'Nu', chea
     return [el('ol', { class: 'tl3 tl-cheap' + (low ? '' : ' tl-norm') + (end ? '' : ' tl3-open'), 'aria-label': 'Priset framåt, öre/kWh' },
       step((low ? 'tl-low' : 'tl-mid-lv') + ' tl-now', 'Nu', pNow, null),
       el('li', { class: 'tl-mid' }, el('span', { class: 'tl-mid-t', text: low ? 'lågt pris' : 'bäst nu' })),
-      end ? step('tl-high', `${endIcon} ${hhmm(end)}`, pEnd, d3 > 0 ? `▲ ${d3} %` : null)
+      end ? (() => { const li = step('tl-high', `${endIcon} ${hhmm(end)}`, pEnd, d3 > 0 ? `▲ ${d3} %` : null); li.append(cdEl(end)); return li; })()
         : step('tl-low tl-open', `till minst ${hhmm(t[t.length - 1].t + 15 * 60000)}`, null, 'priser saknas efter'))];
   }
   if (!end) return [el('ol', { class: 'tl3 tl2', 'aria-label': 'Priset framåt, öre/kWh' },   // inga priser efter: bara nu → billig start

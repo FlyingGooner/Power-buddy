@@ -569,3 +569,4 @@ html, body, main, header { touch-action: pan-y; }
 .tl-norm .tl-mid-t { background: var(--mid-bg); color: var(--mid); }
 /* Siffran över stapeln får kortets bakgrund så att den inte krockar med grannstapeln. */
 .sc-p { z-index: 2; padding: 0 3px; border-radius: 4px; background: var(--card); }
+.tl-cd { font-size: .8125rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
