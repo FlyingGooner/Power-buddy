@@ -112,7 +112,6 @@ T.test('Totalpris: påslag, elskatt och moms', async () => {
   T.eq(stored().mode, 'total'); T.ok(q('input[data-act="tax"]'));
   await tab('today');
   T.ok(/skatt och påslag/.test(q('.g-unit').textContent), q('.g-unit').textContent);
-  T.ok(/^Jämfört med dagens snitt \d+ öre\/kWh/.test(q('.g-unit').textContent) || /Jämnt/.test(q('.graph-card').textContent), 'säger vad som jämförs mot');
 });
 T.test('Radera all data: alla pb.-nycklar bort, välkomstrutan visas', async () => {
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="data"]').open = true; await T.wait();
