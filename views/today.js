@@ -58,40 +58,6 @@ function risesAt(t, cur) {
   const x = t.find((y) => y.t > cur.t && y.p >= lim);
   return x ? x.t : null;
 }
-// Under grafen (2026-11-29): billigaste och dyraste 2 timmarna i följd bland kända priser framåt (timpris: hela timmar),
-// utökade till hela den gröna/röda perioden som i staplarna. Undvik bara om den perioden är röd.
-function useCard(now) {
-  const hourly = S.st.billing === 'hour', step = hourly ? 3600000 : 15 * 60000;
-  let N = hourly ? 2 : 8, t = tl();
-  if (hourly) { const by = new Map(); for (const x of t) { const h = Math.floor(x.t / step) * step; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); } t = [...by].sort((a, b) => a[0] - b[0]).map(([h, [s2, n]]) => ({ t: h, p: s2 / n })); }
-  t = t.filter((x) => x.t + step > now);
-  if (t.length < 2) return null;
-  N = Math.min(N, t.length);   // sent på kvällen innan morgondagens priser: kortare fönster
-  const win = []; for (let i = 0; i + N <= t.length; i++) win.push({ t: t[i].t, e: t[i].t + N * step, p: t.slice(i, i + N).reduce((a, x) => a + x.p, 0) / N });
-  let lo = win.reduce((a, b) => (b.p < a.p ? b : a)), hi = win.reduce((a, b) => (b.p > a.p ? b : a));
-  const dsl = daySlots(today()), dm = dsl.length ? dsl.reduce((a, x) => a + x.p, 0) / dsl.length : 0;
-  const grow = (w, lv) => {
-    let a = t.findIndex((x) => x.t === w.t), b = a + Math.round((w.e - w.t) / step) - 1;
-    if (a < 0 || !t.slice(a, b + 1).some((x) => level(x.p, dm) === lv)) return w;
-    while (a > 0 && level(t[a - 1].p, dm) === lv) a--;
-    while (b < t.length - 1 && level(t[b + 1].p, dm) === lv) b++;
-    const part = t.slice(a, b + 1); return { t: t[a].t, e: t[b].t + step, p: part.reduce((x, y) => x + y.p, 0) / part.length };
-  };
-  lo = grow(lo, 'low'); const hiLv = t.some((x) => x.t >= hi.t && x.t < hi.e && level(x.p, dm) === 'high'); hi = grow(hi, 'high');
-  const icon = (ms) => { const h = new Date(ms).getHours(); return h >= 6 && h < 18 ? '☀️' : '🌙'; };
-  const day = (ms) => (new Date(ms).toDateString() !== new Date(now).toDateString() ? 'imorgon ' : '');
-  const span = (w) => (w.t <= now ? `nu–${hhmm(w.e)}` : `${day(w.t)}${hhmm(w.t)}–${hhmm(w.e)}`);
-  const lastEnd = t[t.length - 1].t + step, prel = !daySlots(addDays(today(), 1)).length && lo.e >= lastEnd - 2 * 3600000;
-  const row = (cls, ic, lbl, w) => el('li', { class: 'use-row ' + cls },
-    el('span', { class: 'use-ic', 'aria-hidden': 'true', text: ic }),
-    el('span', { class: 'use-txt' }, el('b', { text: lbl }), el('span', { text: `${icon(w.t)} ${span(w)}` })),
-    el('span', { class: 'use-p' }, el('b', { text: ore(w.p) }), el('span', { class: 'funit', text: ' öre' })));
-  const big = hiLv && hi.p - lo.p >= Math.max(lo.p * 0.1, 200);
-  return el('section', { class: 'card use-card' },
-    el('ul', { class: 'use-list' }, row('use-lo', '✅', 'Använd elen', lo), big ? row('use-hi', '⛔', 'Undvik', hi) : null),
-    prel ? el('p', { class: 'muted small', text: 'Preliminärt – priserna för efter midnatt kommer ca kl. 13.' }) : null,
-    noGain() ? el('p', { class: 'muted small plan-note', text: 'Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris.' }) : null);
-}
 function planCard(now, day = false) {   // day = en annan dag än idag: utgå från dagens dyraste timme före den billiga perioden
   const st = S.st, { results, common } = plan(now);
   const rows = st.programs.map((p, i) => {
@@ -286,7 +252,7 @@ export function viewToday() {
   // Idag (2026-11-29): priset nu, grafen och när du ska använda elen resten av dagen. Ingen tidslinje.
   // Idag: priset nu och grafen i samma kort (2026-11-29).
   const both = () => { const sc = stripCard(now, k), nc = nowLine(now); sc.querySelector('.strip-h')?.remove(); sc.prepend(...nc.childNodes); sc.classList.add('now-strip', 'now-card'); return sc; };
-  const out = other ? [nav, pc, stripCard(now, k)] : [nav, both(), ...(flatDay ? [pc] : []), ...(flatDay ? [] : [useCard(now)])].filter(Boolean);
+  const out = other ? [nav, pc, stripCard(now, k)] : [nav, both(), ...(flatDay ? [pc] : [])].filter(Boolean);   // Använd elen / Undvik borttaget 2026-11-29: grafen räcker
   dayK = null;
   return out;
 }

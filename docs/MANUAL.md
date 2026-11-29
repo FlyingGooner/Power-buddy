@@ -8,7 +8,7 @@ Debitering: inget är förvalt – välj det som står på elräkningen eller i 
 
 ## Dag
 Fliken Dag visar en dag i taget – först idag. Svep åt vänster eller tryck › för imorgon (när priserna finns, ca kl. 13), åt höger eller ‹ för tidigare dagar. Tryck på rubriken (↺) för att komma tillbaka till idag.
-Överst står priset just nu, i samma färg som stapeln nu (▼ lägre, ● normalt, ▲ högre än dygnets snitt). Under grafen står ✅ Använd elen – när det är billigast resten av dagen (de två billigaste timmarna i följd, utökat till hela den gröna perioden) – och ⛔ Undvik – den röda toppen. Tiden gäller för allt du kan vänta med: disk, tvätt, dusch, laddning.
+Överst står priset just nu, i samma färg som stapeln nu (▼ lägre, ● normalt, ▲ högre än dygnets snitt).
 För en annan dag än idag visar den dygnets låga period (grönt) och höga period (rött), i tidsordning.
 prel. betyder preliminär: alla priser för natten är inte publicerade än. Morgondagens priser kommer ca kl. 13.
 Om programmen inte kan starta samtidigt visas en rad per program med egen tid i stället.

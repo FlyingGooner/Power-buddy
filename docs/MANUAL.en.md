@@ -8,7 +8,7 @@ Open the app, read the plan at the top, close. That is all.
 
 ## Day
 The Day tab shows one day at a time – today first. Swipe left or tap › for tomorrow (once the prices are out, about 13:00), right or ‹ for earlier days. Tap the heading (↺) to go back to today.
-At the top is the price right now, in the same colour as the bar now (▼ lower, ● normal, ▲ higher than the day's average). Below the chart, ✅ Use power shows when it is cheapest for the rest of the day (the two cheapest hours in a row, widened to the whole green period) and ⛔ Avoid the red peak. The time applies to everything that can wait: dishwasher, washing, shower, charging.
+At the top is the price right now, in the same colour as the bar now (▼ lower, ● normal, ▲ higher than the day's average).
 For a day other than today it shows the day's low period (green) and high period (red), in time order.
 prel. means preliminary: not all prices for the night are published yet. Tomorrow's prices arrive about 13:00.
 If the programmes can't start at the same time, one line per programme with its own time is shown instead.
