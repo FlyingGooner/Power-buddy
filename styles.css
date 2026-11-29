@@ -611,3 +611,4 @@ html, body, main, header { touch-action: pan-y; }
 .tl-mid-lv .tl-chg { background: var(--mid-bg); color: var(--mid); }
 .tl3.tl-px::before { background: linear-gradient(90deg, var(--c1), var(--c2) 50%, var(--c3)); }
 .tl3.tl2.tl-px::before { background: linear-gradient(90deg, var(--c1), var(--c2)); }
+.zone-legend { margin: 4px 0 8px; } .zone-legend .g-legend { margin: 0; }
