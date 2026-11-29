@@ -73,8 +73,8 @@ T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spa
 });
 T.test('Månad: dagar färgade efter medel, tryck → dagsvy', async () => {
   await tab('month');
-  await T.until(() => qa('.cal-cell.lvl-low, .cal-cell.lvl-mid, .cal-cell.lvl-high').length >= 15, 'månadens priser');
-  T.ok(/Månadens medel/.test(q('.sum').textContent));
+  await T.until(() => qa('.cal-cell.lvl-low, .cal-cell.lvl-high').length >= 15, 'månadens priser');
+  T.ok(/Snitt/.test(q('.sum').textContent) && !q('.cal-cell.lvl-mid') && !q('.legend'), 'två färger, snitt');
   q('.cal-cell.lvl-high').click(); await T.wait(300);
   T.ok(q('.add-title'));
   await back();

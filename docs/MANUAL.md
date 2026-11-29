@@ -1,10 +1,10 @@
 # Power buddy – manual
 
 ## Kom igång
-Power buddy visar elpriset i ditt elområde och säger när det är bäst att starta disk, tvätt och laddning.
+Power buddy visar elpriset i ditt elområde och när det ligger över och under dagens snitt – så att du ser när det är bäst att köra disk, tvätt och laddning.
 Första gången väljer du språk, elområde och hur din el debiteras. Skriv ditt postnummer, eller välj SE1–SE4 själv. Postnumret sparas inte – bara elområdet.
-Debitering: inget är förvalt – välj det som står på elräkningen eller i avtalet (de flesta har Månadssnitt). Står det timpris på elräkningen, välj Per timme – då visar planen hela timmar (Disk fr. 23:00). Med Månadssnitt eller Fast pris visas planen ändå, men du sparar inget på att flytta förbrukningen.
-Öppna appen, läs planen överst, stäng. Mer behövs inte.
+Debitering: inget är förvalt – välj det som står på elräkningen eller i avtalet (de flesta har Månadssnitt). Debiteringen styr vilket pris som står överst på Dag: aktuellt kvartspris, timpris eller månadssnitt. Med Månadssnitt eller Fast pris sparar du inget på att flytta förbrukningen.
+Öppna appen, titta på Dag, stäng. Mer behövs inte.
 
 ## Dag
 Fliken Dag visar en dag i taget – först idag. Svep åt vänster eller tryck › för imorgon (när priserna finns, ca kl. 13), åt höger eller ‹ för tidigare dagar. Tryck på rubriken för att komma tillbaka till idag.
@@ -14,18 +14,13 @@ Under snittet visar nästa period då priset ligger under dagens snitt, också �
 Grafen visar hela dygnet, en stapel per timme: höjden är priset, grönt under dygnets snitt och rött över. Skiljer det mindre än 10 öre/kWh mellan dygnets lägsta och högsta timme är staplarna grå – då spelar det ingen roll när du använder elen. Timmar som passerat är tonade.
 Priserna är utan skatt och avgifter, om du inte valt Med skatt och påslag under Inställningar → Pris.
 
-## Så väljs tiden
-Varje program har ett startfönster – när du kan trycka på start, t.ex. Disk 18:00–23:00. Appen föreslår aldrig en tid utanför fönstret.
-För varje kvart i fönstret räknas snittpriset över hela programmets längd, även in i natten. Den billigaste starten är B.
-Appen visar den tidigaste start som är högst 10 % dyrare än B (minst 2 öre). Då slipper du vänta en timme för att spara några öre. Marginalen ändrar du under Inställningar → Pris.
-
 ## Alla zoner
 Fliken Zoner visar alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat lägre/normalt/högre mot zonens eget snitt (grått vid jämnt pris). Ditt område har en ram.
 Tryck på en ruta för att se den zonens dygn. Där finns Gör till mitt område.
 Under rutorna visar ett linjediagram alla zoner i samma graf, så att skillnaden mellan t.ex. SE1 och SE4 syns.
 
 ## Månad
-Månad: varje dag färgad efter medelpriset, med siffran i liten text. Under står månadens medel, lägsta och högsta dag, och jämförelse med förra månaden och samma månad i fjol.
+Månad: varje dag grön under månadens snitt och röd över, med dagens medelpris i liten text. Under står lägsta dag, snittet och högsta dag, och jämförelse med förra månaden och samma månad i fjol.
 Byt månad med ‹ › eller genom att svepa. Tryck på rubriken för att komma tillbaka till nu. Tryck på en dag för att se den dagen.
 
 ## Program

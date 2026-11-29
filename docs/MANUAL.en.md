@@ -1,10 +1,10 @@
 # Power buddy – manual
 
 ## Get started
-Power buddy shows the electricity price in your bidding zone and tells you when it is best to start the dishwasher, the washing and charging.
+Power buddy shows the electricity price in your bidding zone and when it is above and below today's average – so you can see when it is best to run the dishwasher, the washing and charging.
 The first time you choose a language, your zone and how your electricity is billed. Type your postcode, or pick SE1–SE4 yourself. The postcode is not saved – only the zone.
-Billing: nothing is preselected – choose what your bill or contract says (most people have Monthly average). If your bill says hourly price, choose Per hour – the plan then shows whole hours (Dishwasher from 23:00). With Monthly average or Fixed price the plan is still shown, but you save nothing by moving your usage.
-Open the app, read the plan at the top, close. That is all.
+Billing: nothing is preselected – choose what your bill or contract says (most people have Monthly average). The billing decides which price is shown at the top of Day: the current quarter-hour price, hourly price or month average. With Monthly average or Fixed price you save nothing by moving your usage.
+Open the app, look at Day, close. That is all.
 
 ## Day
 The Day tab shows one day at a time – today first. Swipe left or tap › for tomorrow (once the prices are out, about 13:00), right or ‹ for earlier days. Tap the heading to go back to today.
@@ -14,18 +14,13 @@ Below average shows the next period when the price is below today's average, acr
 The chart shows the whole day, one bar per hour: the height is the price, green below the day's average and red above. If the day's lowest and highest hour differ by less than 10 öre/kWh the bars are grey – then it doesn't matter when you use power. Hours that have passed are faded.
 Prices are excluding tax and fees, unless you chose With tax and mark-up under Settings → Price.
 
-## How the time is chosen
-Every programme has a start window – when you can press start, e.g. Dishwasher 18:00–23:00. The app never suggests a time outside the window.
-For every quarter in the window the average price over the whole programme is calculated, even into the night. The cheapest start is B.
-The app shows the earliest start that is at most 10 % more expensive than B (at least 2 öre). So you do not have to wait an hour to save a few öre. Change the margin under Settings → Price.
-
 ## All zones
 The Zones tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured lower/normal/higher against the zone's own average (grey when the price is even). Your zone has a frame.
 Tap a tile to see that zone's day. There you find Make it my zone.
 Below the tiles a line chart shows all zones in one graph, so the difference between e.g. SE1 and SE4 is visible.
 
 ## Month
-Month: every day coloured by its average price, with the number in small text. Below is the month's average, the lowest and highest day, and a comparison with last month and the same month last year.
+Month: every day green below the month's average and red above, with the day's average price in small text. Below are the lowest day, the average and the highest day, and a comparison with last month and the same month last year.
 Change month with ‹ › or by swiping. Tap the heading to go back to now. Tap a day to see that day.
 
 ## Programmes
