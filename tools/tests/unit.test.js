@@ -219,5 +219,5 @@ T.test('marginal runt snittet: 0 = hård gräns, 10 % = neutralt däremellan (mi
   T.eq([S.bandLevel(12100, 12000, 0), S.bandLevel(12000, 12000, 0), S.bandLevel(11900, 12000, 0)], ['high', 'low', 'low']);
   T.eq([S.bandLevel(13200, 12000, 10), S.bandLevel(13100, 12000, 10), S.bandLevel(10900, 12000, 10), S.bandLevel(10800, 12000, 10)], ['high', 'mid', 'mid', 'low']);
   T.eq([S.bandLevel(500, 300, 10), S.bandLevel(400, 300, 10)], ['high', 'mid']);   // minst 2 öre (200)
-  T.eq(S.validate({ band: 10 }).band, 10); T.eq(S.validate({ band: 7 }).band, 0);
+  T.eq(S.validate({ band: 0 }).band, 0); T.eq(S.validate({ band: 7 }).band, 10, 'förval 10');
 });

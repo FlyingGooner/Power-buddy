@@ -12,7 +12,7 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
   T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
   T.ok(!q('.tl3'), 'ingen tidslinje på Dag');
   T.ok(q('.graph-card .g-strip') && q('.g-head-now') && /Lägst/.test(q('.g-lohi').textContent) && qa('main .card').length === 1, 'bara grafkortet: pris nu, graf, lägst/högst');
-  T.ok(qa('.g-strip .sc').every((x) => /lvl-(low|high|flat)/.test(x.className)), 'två färger');
+  T.ok(qa('.g-strip .sc').every((x) => /lvl-(low|high|norm|flat)/.test(x.className)), 'grönt, rött eller grått (marginal)');
   T.ok(!q('.source'), 'ingen källhänvisning på Dag (den står under Inst.)');
   T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
 });
@@ -27,7 +27,7 @@ T.test('Dag: överst priset nu med % mot snittet, Under snittet, bara tal under 
   T.eq(qa('.g-lohi .g-stat').map((x) => x.querySelector('.g-stat-l').textContent.split(' ')[0]), ['Lägst', 'Dagens', 'Högst'], 'Lägst, Snitt och Högst under grafen');
 });
 T.test('remsa 24 h och raden om imorgon (före kl. 13: kommer ca kl. 13)', () => {
-  T.ok(q('.sc.now') && qa('.sc').length >= 23 && qa('.sc').every((x) => /lvl-(low|mid|high)/.test(x.className)), 'idag, ett dygn');
+  T.ok(q('.sc.now') && qa('.sc').length >= 23 && qa('.sc').every((x) => /lvl-(low|norm|high|flat)/.test(x.className)), 'idag, ett dygn');
   T.ok(q('[data-act="tday"][data-id="1"]').disabled, 'ingen pil till imorgon före kl. 13');
 });
 T.test('Dag: bakåt till igår och tidigare, rubriken tillbaka till idag', async () => {
@@ -73,9 +73,9 @@ T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spa
 });
 T.test('Månad: dagar färgade efter medel, tryck → dagsvy', async () => {
   await tab('month');
-  await T.until(() => qa('.cal-cell.lvl-low, .cal-cell.lvl-high').length >= 15, 'månadens priser');
+  await T.until(() => qa('.cal-cell.lvl-low, .cal-cell.lvl-high, .cal-cell.lvl-norm').length >= 15, 'månadens priser');
   T.ok(/Månadens snitt/.test(q('.sum').textContent) && q('.sum .g-lo .g-vs') && q('.sum .g-hi .g-vs') && !q('.cal-cell.lvl-mid') && !q('.legend'), 'två färger, Lägst · Månadens snitt · Högst med %');
-  q('.cal-cell.lvl-high').click(); await T.wait(300);
+  (q('.cal-cell.lvl-high') || q('.cal-cell.lvl-norm')).click(); await T.wait(300);
   T.ok(q('.add-title'));
   await back();
   T.ok(q('.cal-grid'));
