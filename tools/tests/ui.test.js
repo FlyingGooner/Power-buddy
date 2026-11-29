@@ -10,22 +10,16 @@ const back = async () => { history.back(); await T.real(200); };
 T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async () => {
   await T.until(() => qa('.strip .sc').length >= 2, 'priserna hämtade');
   T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
-  const steps = qa('.plan .tl3 .tl-step');
-  T.ok(steps.length >= 2 && /^Nu/.test(steps[0].textContent), 'tidslinjen börjar med Nu: ' + steps.map((x) => x.textContent).join(' | '));
-  T.ok(steps.slice(1).every((x) => /\d\d:(00|15|30|45)/.test(x.textContent)), 'tider på kvartar');
+  T.ok(!q('.tl3'), 'ingen tidslinje på Dag');
+  const rows = qa('.use-row').map((x) => x.textContent);
+  T.ok(rows.length >= 1 && /^✅Använd elen/.test(rows[0]) && /(nu|\d\d:(00|15|30|45))–\d\d:(00|15|30|45)/.test(rows[0]), 'Använd elen med tid: ' + rows.join(' | '));
   T.ok((q('.now-p') && /öre\/kWh/.test(q('.now-line-txt').textContent)) || (q('.tl3') && /öre\/kWh/.test(q('.tl-top').textContent)), 'priset nu');
   T.ok(!q('.source'), 'ingen källhänvisning på Dag (den står under Inst.)');
   T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
 });
-T.test('planen före kl. 13: nattens priser saknas → prel.', () => {
-  if (q('.plan .tl-open')) T.ok(qa('.plan .prel').length >= 1 || /prel\./.test(q('.plan').textContent), 'prel. när priser saknas efter');
-});
-T.test('tryck på en rad → detaljer, Bakåt stänger', async () => {
-  const row = q('[data-act="prog"][data-id="bil"]');
-  if (row) { row.click(); await T.wait();
-    T.ok(/Snitt/.test(q('#app').textContent) && /Sparar|Mot att starta nu|nu/.test(q('#app').textContent));
-    await back(); }
-  T.ok(q('.plan'), 'tillbaka i planen');
+T.test('Använd elen / Undvik: Undvik bara över dygnets röda staplar, dyrare än Använd elen', () => {
+  const p = qa('.use-row .use-p b').map((x) => Number(x.textContent.replace(',', '.')));
+  if (p.length === 2) T.ok(p[1] > p[0], 'Undvik dyrare: ' + p.join(' / '));
 });
 T.test('remsa 24 h och raden om imorgon (före kl. 13: kommer ca kl. 13)', () => {
   T.ok(q('.sc.now') && qa('.sc').length >= 23 && qa('.sc').every((x) => /lvl-(low|mid|high)/.test(x.className)), 'idag, ett dygn');
@@ -63,12 +57,12 @@ T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spa
   change(q('select[data-act="billing"]'), 'hour'); await T.wait();
   T.eq(stored().billing, 'hour');
   await tab('today');
-  const lbls = qa('.plan .tl3 .tl-lbl').map((x) => x.textContent).filter((x) => /\d\d:\d\d/.test(x));
-  T.ok(lbls.every((x) => /:00/.test(x)), 'hela timmar: ' + lbls.join(' | '));
+  const lbls = qa('.use-row .use-txt span').map((x) => x.textContent);
+  T.ok(lbls.length && lbls.every((x) => !/:(15|30|45)/.test(x)), 'hela timmar: ' + lbls.join(' | '));
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
   change(q('select[data-act="billing"]'), 'fixed'); await T.wait();
   await tab('today');
-  T.ok(/sparar du inte på att flytta/.test(q('.plan').textContent));
+  T.ok(/sparar du inte på att flytta/.test(q('.use-card').textContent));
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
   change(q('select[data-act="billing"]'), 'quarter'); await T.wait();
   await tab('today');
