@@ -21,7 +21,7 @@ T.test('Dag: överst priset nu med % mot snittet, Under snittet, bara tal under 
   T.ok(/^Aktuellt pris \d\d:\d\d–\d\d:\d\d\d+([▲▼] \d+ %)?$/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
   T.ok(/g-(over|under|flat)/.test(q('.g-head-now').className), 'priset nu färgat som stapeln');
   T.ok(!/Över snittet/.test(q('.g-head').textContent), 'idag: ingen rad Över snittet (grafen visar det)');
-  T.ok(!q('.g-lohi .funit') && !q('.g-lohi .g-vs'), 'Lägst/Snitt/Högst: bara tal');
+  T.ok(!q('.g-lohi .funit') && !q('.g-lohi .g-avg .g-vs'), 'Lägst/Snitt/Högst: tal, % bara på lägst och högst');
   const ag = q('.g-again'); if (ag) T.ok(/^Under snittet(\d\d–\d\d|från \d\d:\d\d(, hela natten)?|till (minst )?\d\d:\d\d|hela natten)$/.test(ag.textContent), ag.textContent);
   T.ok(!q('.g-tm'), 'inga Imorgon-rader');
   T.eq(qa('.g-lohi .g-stat').map((x) => x.querySelector('.g-stat-l').textContent.split(' ')[0]), ['Lägst', 'Dagens', 'Högst'], 'Lägst, Snitt och Högst under grafen');
