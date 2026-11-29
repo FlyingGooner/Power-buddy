@@ -655,3 +655,8 @@ html, body, main, header { touch-action: pan-y; }
 .g-lohi.g-3 .g-stat-v .funit { grid-area: u; align-self: start; justify-self: start; font-size: .625rem; line-height: 13px; }
 .g-lohi.g-3 .g-vs-none { visibility: hidden; }
 .g-lohi.g-3 .g-stat-l { margin-bottom: 4px; }
+/* Förenklat (2026-11-29): pris nu = tal + %, Lägst/Dagens snitt/Högst = bara tal. */
+.g-head-now { display: flex; align-items: center; gap: 8px; grid-template-areas: none; }
+.g-head-now .g-head-l { flex: 1; }
+.g-head-now .g-vs { margin: 0; padding: 1px 8px; font-size: .8125rem; line-height: 18px; align-self: center; }
+.g-lohi.g-3 .g-stat b { font-size: 1.625rem; line-height: 1.1; }

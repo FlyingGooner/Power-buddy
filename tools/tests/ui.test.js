@@ -16,12 +16,12 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
   T.ok(!q('.source'), 'ingen källhänvisning på Dag (den står under Inst.)');
   T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
 });
-T.test('Dag: överst priset nu och Över snittet med perioderna (de röda staplarna)', async () => {
+T.test('Dag: överst priset nu med % mot snittet, Under snittet, bara tal under grafen', async () => {
   await tab('today');
-  T.ok(/^Aktuellt pris \d\d:\d\d–\d\d:\d\d\d+ öre\/kWh([▲▼] \d+ %)?$/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
+  T.ok(/^Aktuellt pris \d\d:\d\d–\d\d:\d\d\d+([▲▼] \d+ %)?$/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
   T.ok(/g-(over|under|flat)/.test(q('.g-head-now').className), 'priset nu färgat som stapeln');
-  const pk = q('.g-head-peak'); T.ok(pk, 'Över snittet');
-  T.ok(/^Över snittet\d\d–\d\d((, | och )\d\d–\d\d)*$/.test(pk.textContent) || /Jämnt pris/.test(pk.textContent), pk.textContent);
+  T.ok(!/Över snittet/.test(q('.g-head').textContent), 'idag: ingen rad Över snittet (grafen visar det)');
+  T.ok(!q('.g-lohi .funit') && !q('.g-lohi .g-vs'), 'Lägst/Snitt/Högst: bara tal');
   const ag = q('.g-again'); if (ag) T.ok(/^Under snittet(\d\d–\d\d|från \d\d:\d\d(, hela natten)?|till (minst )?\d\d:\d\d|hela natten)$/.test(ag.textContent), ag.textContent);
   T.ok(!q('.g-tm'), 'inga Imorgon-rader');
   T.eq(qa('.g-lohi .g-stat').map((x) => x.querySelector('.g-stat-l').textContent.split(' ')[0]), ['Lägst', 'Dagens', 'Högst'], 'Lägst, Snitt och Högst under grafen');

@@ -311,11 +311,11 @@ function useHead(hours, mean, flat, pn) {
   const runs = []; let r = null;
   for (const x of hours) { if (x.p > mean) { if (!r) runs.push(r = { a: x.t, b: x.t + H }); else r.b = x.t + H; } else r = null; }
   const join = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} och ${a[a.length - 1]}`);
-  const nowCls = flat ? 'g-flat' : pn && pn[1] > mean ? 'g-over' : 'g-under';   // samma färg som stapeln: rött över snittet, grönt under
+  const nowCls = flat || (pn && Math.round((pn[1] / mean - 1) * 100) === 0) ? 'g-flat' : pn && pn[1] > mean ? 'g-over' : 'g-under';   // ±0 % → vanlig färg   // samma färg som stapeln: rött över snittet, grönt under
   // Hur mycket över/under dygnets snitt priset nu ligger (2026-11-29).
   const dm = pn && mean > 0 ? Math.round((pn[1] / mean - 1) * 100) : 0;
   const vsMean = pn && !flat && dm !== 0 ? el('span', { class: 'g-vs ' + (dm > 0 ? 'g-vs-up' : 'g-vs-down'), text: dm > 0 ? `▲ ${dm} %` : `▼ ${-dm} %` }) : null;
-  const now = pn ? el('p', { class: 'g-head-now ' + nowCls }, el('span', { class: 'g-head-l', text: S.st.mode === 'total' ? `${pn[0]} · med skatt och påslag` : pn[0] }), el('b', { text: ore(pn[1]) }), el('span', { class: 'funit', text: ' öre/kWh' }), vsMean) : null;
+  const now = pn ? el('p', { class: 'g-head-now ' + nowCls }, el('span', { class: 'g-head-l', text: S.st.mode === 'total' ? `${pn[0]} · med skatt och påslag` : pn[0] }), el('b', { text: ore(pn[1]) }), vsMean) : null;
   const peaks = flat ? el('p', { class: 'g-head-peak flat', text: 'Jämnt pris hela dagen' })
     : runs.length ? el('p', { class: 'g-head-peak' }, el('span', { class: 'g-head-l', text: 'Över snittet' }), el('b', { text: join(runs.map((x) => `${hh(x.a)}–${hh(x.b)}`)) })) : null;
   // Billigare igen: bara idag och när timmen nu ligger över snittet – slutet på den perioden (om den slutar idag).
@@ -335,7 +335,8 @@ function useHead(hours, mean, flat, pn) {
     }
     if (txt) again = el('p', { class: 'g-head-peak g-again' }, el('span', { class: 'g-head-l', text: 'Under snittet' }), el('b', { text: txt }));
   }
-  return el('div', { class: 'g-head' }, now, peaks, again);
+  // Idag visas inte Över snittet (grafen visar det) – bara Under snittet, som säger när det blir billigt igen.
+  return el('div', { class: 'g-head' }, now, pn && !flat ? null : peaks, again);
 }
 function graphCard(now, k, isToday) {
   const H = 3600000, sl = daySlots(k), by = new Map();
@@ -354,12 +355,12 @@ function graphCard(now, k, isToday) {
   // Lägst · Snitt · Högst (2026-11-29): snittet i mitten, det allt jämförs mot; lägst och högst med % mot snittet.
   const vs = (p) => { const d = mean > 0 ? Math.round((p / mean - 1) * 100) : 0; return flat || !d ? null : el('span', { class: 'g-vs ' + (d > 0 ? 'g-vs-up' : 'g-vs-down'), text: d > 0 ? `▲ ${d} %` : `▼ ${-d} %` }); };
   // Samma upplägg i alla tre: etikett, och talet med % överst och öre/kWh under till höger (snittet: tom plats för % så att talen står i linje).
-  const stat = (cls, p, lbl, pct) => el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }),
-    el('span', { class: 'g-stat-v' }, el('b', { text: ore(p) }), (pct && vs(p)) || el('span', { class: 'g-vs g-vs-none', 'aria-hidden': 'true', text: '·' }), el('span', { class: 'funit', text: 'öre/kWh' })));
+  // 2026-11-29 förenklat: bara etikett och tal (färgen visar under/över snittet, enheten står en gång längst ner).
+  const stat = (cls, p, lbl) => el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('b', { text: ore(p) }));
   return el('section', { class: 'card graph-card swipe' }, useHead(hours, mean, flat, pn),
     el('div', { class: 'strip g-strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
     el('div', { class: 'g-lohi g-3' + (flat ? ' g-flat' : '') },
-      stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`, true), stat('g-avg', mean, 'Dagens snitt'), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`, true)),
+      stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`), stat('g-avg', mean, 'Dagens snitt'), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`)),
     el('p', { class: 'g-unit muted small', text: unit() }));
 }
 function stripCard(now, k) {
