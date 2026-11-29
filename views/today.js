@@ -311,8 +311,8 @@ function useHead(hours, mean, flat, pn) {
   const runs = []; let r = null;
   for (const x of hours) { if (x.p > mean) { if (!r) runs.push(r = { a: x.t, b: x.t + H }); else r.b = x.t + H; } else r = null; }
   const join = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} och ${a[a.length - 1]}`);
-  // Neutralt band (2026-11-29): inom 5 % (minst 2 öre) från snittet = vanlig färg och grå etikett; rött/grönt först när skillnaden märks.
-  const near = pn && Math.abs(pn[1] - mean) < Math.max(Math.abs(mean) * 0.05, 200);
+  // Neutralt band (2026-11-29): inom 10 % (minst 2 öre) från snittet = vanlig färg och grå etikett; rött/grönt först när skillnaden märks.
+  const near = pn && Math.abs(pn[1] - mean) < Math.max(Math.abs(mean) * 0.1, 200);
   const nowCls = flat || near ? 'g-flat' : pn && pn[1] > mean ? 'g-over' : 'g-under';
   // Hur mycket över/under dygnets snitt priset nu ligger (2026-11-29).
   const dm = pn && mean > 0 ? Math.round((pn[1] / mean - 1) * 100) : 0;
