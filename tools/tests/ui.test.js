@@ -22,8 +22,8 @@ T.test('Dag: överst priset nu och Över snittet med perioderna (de röda stapla
   T.ok(/g-(over|under|flat)/.test(q('.g-head-now').className), 'priset nu färgat som stapeln');
   const pk = q('.g-head-peak'); T.ok(pk, 'Över snittet');
   T.ok(/^Över snittet\d\d–\d\d((, | och )\d\d–\d\d)*$/.test(pk.textContent) || /Jämnt pris/.test(pk.textContent), pk.textContent);
-  const ag = q('.g-again'); if (ag) T.ok(/^Under snittet igen\d\d:\d\d$/.test(ag.textContent), ag.textContent);
-  const tm = q('.g-tm'); if (tm) T.ok(/^Imorgon lägst \d\d:\d\d\d+ öre\/kWh/.test(tm.textContent), tm.textContent);
+  const ag = q('.g-again'); if (ag) T.ok(/^Under snittet(\d\d–\d\d|från \d\d:\d\d(, hela natten)?|till (minst )?\d\d:\d\d|hela natten)$/.test(ag.textContent), ag.textContent);
+  T.ok(!q('.g-tm'), 'inga Imorgon-rader');
   T.eq(qa('.g-lohi .g-stat').length, 2, 'Lägst och Högst under grafen');
 });
 T.test('remsa 24 h och raden om imorgon (före kl. 13: kommer ca kl. 13)', () => {
