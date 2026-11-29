@@ -11,19 +11,17 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
   await T.until(() => qa('.strip .sc').length >= 2, 'priserna hämtade');
   T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
   T.ok(!q('.tl3'), 'ingen tidslinje på Dag');
-  T.ok(q('.graph-card .g-strip') && q('.g-lohi .g-cur') && /Lägst/.test(q('.g-lohi').textContent) && qa('main .card').length === 1, 'bara grafkortet: pris nu, graf, lägst/högst');
-  T.ok(/^Kvartspris nu\d+$/.test(q('.g-cur').textContent), q('.g-cur').textContent);
+  T.ok(q('.graph-card .g-strip') && q('.g-head-now') && /Lägst/.test(q('.g-lohi').textContent) && qa('main .card').length === 1, 'bara grafkortet: pris nu, graf, lägst/högst');
   T.ok(qa('.g-strip .sc').every((x) => /lvl-(low|high|flat)/.test(x.className)), 'två färger');
   T.ok(!q('.source'), 'ingen källhänvisning på Dag (den står under Inst.)');
   T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
 });
-T.test('Dag: rubriken Använd el … och Dyrare än snittet … följer staplarna', async () => {
+T.test('Dag: överst priset nu och Över snittet med perioderna (de röda staplarna)', async () => {
   await tab('today');
-  const h = q('.g-head'); T.ok(h, 'rubrik över grafen');
-  if (!/Jämnt pris/.test(h.textContent)) {
-    T.ok(/^Använd el |^Dyrare än snittet hela dagen/.test(q('.g-head-t').textContent), q('.g-head-t').textContent);
-    T.ok(/^Dyrare än snittet \(\d+ öre\) \d\d–\d\d/.test(q('.g-head-sub').textContent), q('.g-head-sub').textContent);
-  }
+  T.ok(/^Kvartspris nu\d+ öre\/kWh$/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
+  const pk = q('.g-head-peak'); T.ok(pk, 'Över snittet');
+  T.ok(/^Över snittet\d\d–\d\d((, | och )\d\d–\d\d)*$/.test(pk.textContent) || /Jämnt pris/.test(pk.textContent), pk.textContent);
+  T.eq(qa('.g-lohi .g-stat').length, 2, 'Lägst och Högst under grafen');
 });
 T.test('remsa 24 h och raden om imorgon (före kl. 13: kommer ca kl. 13)', () => {
   T.ok(q('.sc.now') && qa('.sc').length >= 23 && qa('.sc').every((x) => /lvl-(low|mid|high)/.test(x.className)), 'idag, ett dygn');
@@ -61,11 +59,11 @@ T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spa
   change(q('select[data-act="billing"]'), 'hour'); await T.wait();
   T.eq(stored().billing, 'hour');
   await tab('today');
-  T.ok(/^Timpris nu/.test(q('.g-cur').textContent), q('.g-cur').textContent);
+  T.ok(/^Timpris nu/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
   change(q('select[data-act="billing"]'), 'fixed'); await T.wait();
   await tab('today');
-  T.ok(/^Spotpris nu/.test(q('.g-cur').textContent), q('.g-cur').textContent);
+  T.ok(/^Spotpris nu/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
   change(q('select[data-act="billing"]'), 'quarter'); await T.wait();
   await tab('today');

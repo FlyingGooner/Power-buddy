@@ -295,23 +295,16 @@ function priceNow(now) {
   if (b === 'month') { const k0 = today(), a = []; for (let d = k0.slice(0, 8) + '01'; d <= k0; d = addDays(d, 1)) a.push(...daySlots(d).filter((x) => x.t <= now)); return a.length ? ['Månadssnitt hittills', a.reduce((s2, x) => s2 + x.p, 0) / a.length] : null; }
   return cur ? [b === 'fixed' ? 'Spotpris nu' : 'Kvartspris nu', cur.p] : null;
 }
-// Rubrik över grafen (2026-11-29, skiss B): när elen är billigare än dygnets snitt, och när den är dyrare.
-// Perioder = timmar i följd över snittet (samma färg som staplarna). Timmar skrivs som "12", "21".
-function useHead(hours, mean, flat) {
+// Rubrik över grafen (2026-11-29): aktuellt pris (bara idag) och Över snittet = timmar i följd över dygnets snitt (de röda staplarna).
+function useHead(hours, mean, flat, pn) {
   const hh = (t) => String(new Date(t).getHours()).padStart(2, '0'), H = 3600000;
-  const sub = (txt) => el('p', { class: 'g-head-sub', text: txt });
-  if (flat) return el('div', { class: 'g-head' }, el('p', { class: 'g-head-t', text: 'Jämnt pris – spelar ingen roll när' }), sub(`Snitt idag ${ore(mean)} öre`));
   const runs = []; let r = null;
   for (const x of hours) { if (x.p > mean) { if (!r) runs.push(r = { a: x.t, b: x.t + H }); else r.b = x.t + H; } else r = null; }
-  if (!runs.length) return null;
-  const first = hours[0].t, last = hours[hours.length - 1].t + H, parts = [];
-  if (runs[0].a > first) parts.push(`före ${hh(runs[0].a)}`);
-  for (let i = 1; i < runs.length; i++) parts.push(`${hh(runs[i - 1].b)}–${hh(runs[i].a)}`);
-  if (runs[runs.length - 1].b < last) parts.push(`efter ${hh(runs[runs.length - 1].b)}`);
   const join = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} och ${a[a.length - 1]}`);
-  const dear = join(runs.map((x) => `${hh(x.a)}–${hh(x.b)}`));
-  return el('div', { class: 'g-head' }, el('p', { class: 'g-head-t', text: parts.length ? `Använd el ${join(parts)}` : 'Dyrare än snittet hela dagen' }),
-    sub(`Dyrare än snittet (${ore(mean)} öre) ${dear}`));
+  const now = pn ? el('p', { class: 'g-head-now' }, el('span', { class: 'g-head-l', text: S.st.mode === 'total' ? `${pn[0]} · med skatt och påslag` : pn[0] }), el('b', { text: ore(pn[1]) }), el('span', { class: 'funit', text: ' öre/kWh' })) : null;
+  const peaks = flat ? el('p', { class: 'g-head-peak flat', text: 'Jämnt pris hela dagen' })
+    : runs.length ? el('p', { class: 'g-head-peak' }, el('span', { class: 'g-head-l', text: 'Över snittet' }), el('b', { text: join(runs.map((x) => `${hh(x.a)}–${hh(x.b)}`)) })) : null;
+  return el('div', { class: 'g-head' }, now, peaks);
 }
 function graphCard(now, k, isToday) {
   const H = 3600000, sl = daySlots(k), by = new Map();
@@ -328,10 +321,10 @@ function graphCard(now, k, isToday) {
   const xLo = hours.find((x) => x.p === lo), xHi = hours.find((x) => x.p === hi);
   // Under grafen: aktuellt pris (enligt debiteringen, bara idag), lägst och högst – etikett över, tal stort.
   const stat = (cls, p, lbl) => el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('b', { text: ore(p) }));
-  return el('section', { class: 'card graph-card swipe' }, useHead(hours, mean, flat),
+  return el('section', { class: 'card graph-card swipe' }, useHead(hours, mean, flat, pn),
     el('div', { class: 'strip g-strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
-    el('div', { class: 'g-lohi' + (pn ? ' g-3' : '') },
-      pn ? stat('g-cur', pn[1], pn[0]) : null, stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`)),
+    el('div', { class: 'g-lohi' },
+      stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`)),
     el('p', { class: 'g-unit muted small', text: unit() }));
 }
 function stripCard(now, k) {
