@@ -350,7 +350,7 @@ function graphCard(now, k, isToday) {
   const stat = (cls, p, lbl) => el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('span', { class: 'g-stat-v' }, el('b', { text: ore(p) }), el('span', { class: 'funit', text: ' öre/kWh' })));
   return el('section', { class: 'card graph-card swipe' }, useHead(hours, mean, flat, pn),
     el('div', { class: 'strip g-strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
-    el('div', { class: 'g-lohi' },
+    el('div', { class: 'g-lohi' + (flat ? ' g-flat' : '') },
       stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`)),
     isToday ? tomorrowRows() : null,
     el('p', { class: 'g-unit muted small', text: unit() }));
