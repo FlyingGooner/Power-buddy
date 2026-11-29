@@ -609,3 +609,6 @@ html, body, main, header { touch-action: pan-y; }
 .g-again b { color: var(--low); }
 .g-tm { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--outline-variant); }
 .g-tm .g-head-peak:first-child { margin-top: 0; } .g-tm-lo b { color: var(--on-surface); }
+.g-head-now.g-over b { color: var(--high); } .g-head-now.g-under b { color: var(--low); }
+.g-again .g-pct { margin-left: auto; padding: 1px 8px; border-radius: var(--r-full); background: var(--low-bg); color: var(--low); font-size: .8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.g-again .g-pct + b { margin-left: 8px; }

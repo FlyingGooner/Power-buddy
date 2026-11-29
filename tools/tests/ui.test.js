@@ -19,9 +19,10 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
 T.test('Dag: överst priset nu och Över snittet med perioderna (de röda staplarna)', async () => {
   await tab('today');
   T.ok(/^Kvartspris \d\d:\d\d–\d\d:\d\d\d+ öre\/kWh$/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
+  T.ok(/g-(over|under|flat)/.test(q('.g-head-now').className), 'priset nu färgat som stapeln');
   const pk = q('.g-head-peak'); T.ok(pk, 'Över snittet');
   T.ok(/^Över snittet\d\d–\d\d((, | och )\d\d–\d\d)*$/.test(pk.textContent) || /Jämnt pris/.test(pk.textContent), pk.textContent);
-  const ag = q('.g-again'); if (ag) T.ok(/^Under snittet igen\d\d:\d\d$/.test(ag.textContent), ag.textContent);
+  const ag = q('.g-again'); if (ag) T.ok(/^Under snittet igen(▼ \d+ %)?\d\d:\d\d$/.test(ag.textContent), ag.textContent);
   const tm = q('.g-tm'); if (tm) T.ok(/^Imorgon lägst \d\d:\d\d\d+ öre/.test(tm.textContent), tm.textContent);
   T.eq(qa('.g-lohi .g-stat').length, 2, 'Lägst och Högst under grafen');
 });
