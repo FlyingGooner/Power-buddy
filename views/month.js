@@ -1,5 +1,5 @@
 // Vy: Månad – kalenderrutnät, varje dag färgad efter medelpriset (med siffran i liten text). ‹ › och svep byter månad.
-import { monthDays, shiftMonth, level, pct, backtest, shown, stats } from '../store.js';
+import { monthDays, shiftMonth, level, pct, shown, stats } from '../store.js';
 import { S, el, today, monthName, shortDate, ore, timeline } from '../ui.js';
 import { unit, daySlots } from './today.js';
 
@@ -35,22 +35,6 @@ export function viewMonth() {
       el('dl', { class: 'read-meta cmp' },
         el('dt', { text: 'Förra månaden' }), el('dd', { text: prev.mean != null ? `${ore(prev.mean)}${m.mean != null ? diff(m.mean, prev.mean) : ''}` : '–' }),
         el('dt', { text: 'Samma månad i fjol' }), el('dd', { text: yr.mean != null ? `${ore(yr.mean)}${m.mean != null ? diff(m.mean, yr.mean) : ''}` : '–' }))),
-    savedCard(days),
   ];
 }
 
-// Om du följt planen: månadens dagar (före idag), planens tid mot att starta när startfönstret öppnar.
-function savedCard(days) {
-  const st = S.st, past = days.filter((k) => k < today());
-  if (!st.programs.length || !past.length) return null;
-  const tlFor = (k) => timeline(st.zone, k).map((x) => ({ ...x, p: shown(x.p, st) }));
-  const r = backtest(st.programs, tlFor, past, { margin: st.margin, hour: st.billing === 'hour' });
-  const head = el('h2', { class: 'card-h', text: 'Om du följt planen' });
-  if (!r.n || r.pct == null) return el('section', { class: 'card sum saved' }, head, el('p', { class: 'muted small', text: 'Inga priser för månadens dagar än.' }));
-  const noGain = st.billing === 'month' || st.billing === 'fixed';
-  return el('section', { class: 'card sum saved' }, head,
-    el('p', { class: 'saved-big' }, el('b', { text: `${r.pct} %` }), el('span', { text: ' billigare' })),
-    el('p', { class: 'muted small', text: `än att starta när startfönstret öppnar, ${r.n} körningar den här månaden (${unit()}).` }),
-    el('dl', { class: 'read-meta cmp' }, st.programs.map((p, i) => { const x = r.per[i]; return x.n ? [el('dt', { text: p.name }), el('dd', { text: `${x.pct} %` })] : null; })),
-    noGain ? el('p', { class: 'muted small', text: 'Med ditt avtal (månadssnitt eller fast pris) får du inte den här besparingen – med kvarts- eller timpris skulle du få den.' }) : null);
-}
