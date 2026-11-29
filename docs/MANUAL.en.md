@@ -16,8 +16,8 @@ Prices are excluding tax and fees, unless you chose With tax and mark-up under S
 
 Green, blue and red are measured against today's average with a fixed margin of 10 % (at least 2 öre): more than 10 % below the average is green, within ±10 % blue (normal) and more than 10 % above red. The colours are explained at the bottom of the card. The limit was chosen from a year of real prices: it gives about 9 red and 10 green hours a day.
 
-## All zones
-The Zones tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured as on Day against the zone's own average: green below, blue normal (±10 %), red above, grey when the price is even. The colours are explained below the tiles. Your zone has a frame.
+## Sweden
+The Sweden tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured as on Day against the zone's own average: green below, blue normal (±10 %), red above, grey when the price is even. The colours are explained below the tiles. Your zone has a frame.
 Tap a tile to see that zone's day. There you find Make it my zone.
 Below the tiles a line chart shows all zones in one graph, so the difference between e.g. SE1 and SE4 is visible.
 

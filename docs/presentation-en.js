@@ -803,7 +803,7 @@ I18N.add({
  "Elpriset": "Electricity price",
  "När är det billigt att starta disken?": "When is it cheap to run the dishwasher?",
  "Elpriset ändras varje kvart, och elbolagens appar vill ha inloggning och visar mest grafer. Du vill bara veta en sak: när ska jag starta disken, tvätten eller laddningen ikväll för att det ska bli billigast?": "The electricity price changes every quarter hour, and the power companies' apps want a login and mostly show graphs. You only want to know one thing: when should I start the dishwasher, the laundry or the charging tonight to make it cheapest?",
- "Dag · Månad · Zoner – påhittad exempeldata": "Day · Month · Zones – made-up sample data",
+ "Dag · Månad · Zoner – påhittad exempeldata": "Day · Month · Zones – made-up sample data", "Dag · Månad · Sverige – påhittad exempeldata": "Day · Month · Sweden – made-up sample data", "Sverige": "Sweden",
  "Dag": "Day", "Månad": "Month", "Zoner": "Zones",
  "Svaret på en sekund": "The answer in a second",
  "Billigast att starta": "Cheapest to start",

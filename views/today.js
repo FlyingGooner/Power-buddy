@@ -393,10 +393,10 @@ function stripCard(now, k) {
     flat ? null : el('p', { class: 'legend strip-legend' }, el('span', { class: 'lg lvl-low', text: LVL.low }), el('span', { class: 'lg lvl-mid', text: LVL.mid }), el('span', { class: 'lg lvl-high', text: LVL.high })));
 }
 
-// Vy: Zoner – alla fyra elområden idag: rutor och linjediagram.
+// Vy: Sverige (tidigare Zoner, 2026-11-29) – alla fyra elområden idag: rutor och linjediagram.
 export function viewZones() {
   const now = Date.now();
-  return [el('h1', { class: 'view-title', text: 'Alla zoner idag' }), zoneTiles(now)];
+  return [el('h1', { class: 'view-title', text: 'Sverige idag' }), zoneTiles(now)];
 }
 
 /* ---------- Lager ---------- */

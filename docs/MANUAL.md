@@ -16,8 +16,8 @@ Priserna är utan skatt och avgifter, om du inte valt Med skatt och påslag unde
 
 Grönt, blått och rött räknas mot dagens snitt med en fast marginal på 10 % (minst 2 öre): mer än 10 % under snittet är grönt, inom ±10 % blått (normalt) och mer än 10 % över rött. Färgerna förklaras längst ner i kortet. Gränsen är vald efter ett års riktiga priser: den ger ungefär 9 röda och 10 gröna timmar per dag.
 
-## Alla zoner
-Fliken Zoner visar alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat som på Dag mot zonens eget snitt: grönt under, blått normalt (±10 %), rött över, grått vid jämnt pris. Färgerna förklaras under rutorna. Ditt område har en ram.
+## Sverige
+Fliken Sverige visar alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat som på Dag mot zonens eget snitt: grönt under, blått normalt (±10 %), rött över, grått vid jämnt pris. Färgerna förklaras under rutorna. Ditt område har en ram.
 Tryck på en ruta för att se den zonens dygn. Där finns Gör till mitt område.
 Under rutorna visar ett linjediagram alla zoner i samma graf, så att skillnaden mellan t.ex. SE1 och SE4 syns.
 
