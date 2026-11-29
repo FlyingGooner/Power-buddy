@@ -11,8 +11,8 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
   await T.until(() => qa('.strip .sc').length >= 2, 'priserna hämtade');
   T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
   T.ok(!q('.tl3'), 'ingen tidslinje på Dag');
-  T.ok(q('.graph-card .g-strip') && q('.g-lohi .g-now') && /Lägst/.test(q('.g-lohi').textContent) && qa('main .card').length === 1, 'bara grafkortet: pris nu, graf, lägst/högst');
-  T.ok(/^\d+Kvartspris nu$/.test(q('.g-now').textContent), q('.g-now').textContent);
+  T.ok(q('.graph-card .g-strip') && q('.g-lohi .g-cur') && /Lägst/.test(q('.g-lohi').textContent) && qa('main .card').length === 1, 'bara grafkortet: pris nu, graf, lägst/högst');
+  T.ok(/^Kvartspris nu\d+$/.test(q('.g-cur').textContent), q('.g-cur').textContent);
   T.ok(qa('.g-strip .sc').every((x) => /lvl-(low|high|flat)/.test(x.className)), 'två färger');
   T.ok(!q('.source'), 'ingen källhänvisning på Dag (den står under Inst.)');
   T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
@@ -53,11 +53,11 @@ T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spa
   change(q('select[data-act="billing"]'), 'hour'); await T.wait();
   T.eq(stored().billing, 'hour');
   await tab('today');
-  T.ok(/Timpris nu$/.test(q('.g-now').textContent), q('.g-now').textContent);
+  T.ok(/^Timpris nu/.test(q('.g-cur').textContent), q('.g-cur').textContent);
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
   change(q('select[data-act="billing"]'), 'fixed'); await T.wait();
   await tab('today');
-  T.ok(/Spotpris nu$/.test(q('.g-now').textContent), q('.g-now').textContent);
+  T.ok(/^Spotpris nu/.test(q('.g-cur').textContent), q('.g-cur').textContent);
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
   change(q('select[data-act="billing"]'), 'quarter'); await T.wait();
   await tab('today');

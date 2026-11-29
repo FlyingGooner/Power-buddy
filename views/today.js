@@ -308,12 +308,12 @@ function graphCard(now, k, isToday) {
     return el('div', { class: `sc ${flat ? 'lvl-flat' : x.p < mean ? 'lvl-low' : 'lvl-high'}${isNow ? ' now' : ''}${isToday && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
       b, el('span', { class: 'sc-h', text: isNow ? 'nu' : h % 6 === 0 ? String(h).padStart(2, '0') : '' })); });
   const xLo = hours.find((x) => x.p === lo), xHi = hours.find((x) => x.p === hi);
-  // Under grafen: aktuellt pris (enligt debiteringen, bara idag), lägst och högst – tal stort, etikett under.
-  const stat = (cls, p, lbl) => el('div', { class: 'g-stat ' + cls }, el('b', { text: ore(p) }), el('span', { class: 'g-stat-l', text: lbl }));
+  // Under grafen: aktuellt pris (enligt debiteringen, bara idag), lägst och högst – etikett över, tal stort.
+  const stat = (cls, p, lbl) => el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('b', { text: ore(p) }));
   return el('section', { class: 'card graph-card swipe' },
     el('div', { class: 'strip g-strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
     el('div', { class: 'g-lohi' + (pn ? ' g-3' : '') },
-      pn ? stat('g-now', pn[1], pn[0]) : null, stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`)),
+      pn ? stat('g-cur', pn[1], pn[0]) : null, stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`)),
     el('p', { class: 'g-unit muted small', text: unit() }));
 }
 function stripCard(now, k) {
