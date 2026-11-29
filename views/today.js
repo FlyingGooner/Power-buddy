@@ -353,8 +353,9 @@ function graphCard(now, k, isToday) {
   // Under grafen: aktuellt pris (enligt debiteringen, bara idag), lägst och högst – etikett över, tal stort.
   // Lägst · Snitt · Högst (2026-11-29): snittet i mitten, det allt jämförs mot; lägst och högst med % mot snittet.
   const vs = (p) => { const d = mean > 0 ? Math.round((p / mean - 1) * 100) : 0; return flat || !d ? null : el('span', { class: 'g-vs ' + (d > 0 ? 'g-vs-up' : 'g-vs-down'), text: d > 0 ? `▲ ${d} %` : `▼ ${-d} %` }); };
+  // Samma upplägg i alla tre: etikett, och talet med % överst och öre/kWh under till höger (snittet: tom plats för % så att talen står i linje).
   const stat = (cls, p, lbl, pct) => el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }),
-    el('span', { class: 'g-stat-v' }, el('b', { text: ore(p) }), el('span', { class: 'funit', text: ' öre/kWh' })), pct ? vs(p) : null);
+    el('span', { class: 'g-stat-v' }, el('b', { text: ore(p) }), (pct && vs(p)) || el('span', { class: 'g-vs g-vs-none', 'aria-hidden': 'true', text: '·' }), el('span', { class: 'funit', text: 'öre/kWh' })));
   return el('section', { class: 'card graph-card swipe' }, useHead(hours, mean, flat, pn),
     el('div', { class: 'strip g-strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
     el('div', { class: 'g-lohi g-3' + (flat ? ' g-flat' : '') },
