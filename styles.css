@@ -636,3 +636,4 @@ html, body, main, header { touch-action: pan-y; }
 .g-head-now b { line-height: 1; }
 .g-head-now .g-vs { justify-self: start; align-self: end; margin: 0 0 2px; }
 .g-head-now .funit { justify-self: start; align-self: start; }
+.g-tm-lo .g-stat-v { margin-left: auto; }

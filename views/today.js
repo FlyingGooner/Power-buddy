@@ -311,7 +311,7 @@ function tomorrowRows() {
   const hrs = hoursOf(addDays(today(), 1)); if (hrs.length < 2) return null;
   const mean = hrs.reduce((a, x) => a + x.p, 0) / hrs.length, lo = lo0(hrs), x = hrs.find((y) => y.p === lo);
   const flat = hi0(hrs) - lo < FLAT, runs = runsOver(hrs, mean);
-  return el('div', { class: 'g-tm' }, peakRow(`Imorgon lägst ${hhmm(x.t)}`, `${ore(lo)} öre`, 'g-tm-lo'),
+  return el('div', { class: 'g-tm' }, el('p', { class: 'g-head-peak g-tm-lo' }, el('span', { class: 'g-head-l', text: `Imorgon lägst ${hhmm(x.t)}` }), el('span', { class: 'g-stat-v' }, el('b', { text: ore(lo) }), el('span', { class: 'funit', text: ' öre/kWh' }))),
     flat ? peakRow('Imorgon', 'jämnt pris', 'flat') : runs.length ? peakRow('Imorgon över snittet', runsText(runs)) : null);
 }
 function useHead(hours, mean, flat, pn) {
