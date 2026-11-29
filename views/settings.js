@@ -3,7 +3,7 @@
 import { addDays, storageUsed, STORAGE_QUOTA, ZONE_NAMES, BILLING, LIM, ownKeys, PRICE_PREFIX, TAX_DEFAULT } from '../store.js';
 import { S, setOpen, el, today, shortDate } from '../ui.js';
 import { hasData, savedPassword, zonePicker } from './data.js';
-import { durText } from './today.js';
+import { durText, source, updated } from './today.js';
 
 const WD = ['mån', 'tis', 'ons', 'tor', 'fre', 'lör', 'sön'];
 const TIMES = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`);
@@ -120,6 +120,7 @@ export function viewSettings() {
       S.installPrompt ? el('section', { class: 'card' }, el('button', { class: 'primary', 'data-act': 'install', text: 'Installera appen' })) : null,
       sec('apps', 'Alla mina appar', 'Öppna, ladda ner, GitHub', appsList()),
       helpCard()),
+    source(), updated(),
     el('p', { class: 'muted small center', text: `Power buddy v${self.APP_VERSION} · hämtar bara från sin egen sida` }),
   ];
 }

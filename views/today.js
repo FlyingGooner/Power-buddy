@@ -215,7 +215,7 @@ export function source() {
   const a = Object.assign(el('a', { class: 'link-inline', target: '_blank', rel: 'noopener', text: 'Elpriset just nu.se' }), { href: 'https://www.elprisetjustnu.se' });
   return el('p', { class: 'source muted small' }, el('span', { text: 'Elpriser tillhandahålls av ' }), a);
 }
-function updated() {
+export function updated() {
   const t = lastUpdated(S.st.zone);
   const txt = t ? `Senast uppdaterad ${new Date(t).toLocaleDateString(self.I18N?.locale?.() || 'sv-SE', { day: 'numeric', month: 'short' })} ${hhmm(t)}` : 'Inte uppdaterad än';
   return el('p', { class: 'muted small center', text: txt + (navigator.onLine ? '' : ' · offline') });
@@ -236,7 +236,7 @@ export function viewToday() {
   const pc = flatDay ? el('section', { class: 'card plan flat-card' }, el('p', { class: 'flat-big', text: '😌 Jämnt pris' }), el('p', { class: 'muted', text: FLAT_TXT }))
     : (other && dayCard(k)) || planCard(vnow, other), tl3 = pc.querySelector('.tl3');
   if (tl3) pc.prepend(el('div', { class: 'tl-top' }, el('span', { class: 'muted small', text: unit(), title: pc.dataset.prel ? 'Preliminär – alla priser för natten är inte publicerade än (ca kl. 13)' : '' }, pc.dataset.prel ? el('span', { class: 'prel', text: ' prel.' }) : null), el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] })));
-  const out = [nav, ...(tl3 || other || flatDay ? (flatDay && !other ? [nowLine(now), pc] : [pc]) : [nowLine(now), pc]), stripCard(now, k), source(), updated()];
+  const out = [nav, ...(tl3 || other || flatDay ? (flatDay && !other ? [nowLine(now), pc] : [pc]) : [nowLine(now), pc]), stripCard(now, k)];
   dayK = null;
   return out;
 }
@@ -296,7 +296,7 @@ function stripCard(now, k) {
 // Vy: Zoner – alla fyra elområden idag: rutor och linjediagram.
 export function viewZones() {
   const now = Date.now();
-  return [el('h1', { class: 'view-title', text: 'Alla zoner idag' }), zoneTiles(now), source(), updated()];
+  return [el('h1', { class: 'view-title', text: 'Alla zoner idag' }), zoneTiles(now)];
 }
 
 /* ---------- Lager ---------- */
@@ -308,11 +308,11 @@ export function viewZone() {
     el('div', { class: 'save-row' },
       z === S.st.zone ? el('span', { class: 'muted small', text: 'Det här är ditt område' }) : el('button', { class: 'btn-text', 'data-act': 'zonemine', 'data-id': z, text: 'Gör till mitt område' }),
       el('button', { class: 'btn-filled pill', 'data-act': 'zoneclose', text: 'Stäng' })),
-    source()];
+  ];
 }
 // Dagsvy (från Vecka och Månad).
 export function viewDay(k) {
-  return [head(longDate(k), 'dayclose'), dayBlock(k, Date.now()), source()];
+  return [head(longDate(k), 'dayclose'), dayBlock(k, Date.now())];
 }
 // En stapel: tid och pris.
 export function viewBar() {

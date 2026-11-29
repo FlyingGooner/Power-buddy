@@ -14,7 +14,7 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
   if (common) T.ok(/^\d\d:(00|15|30|45)$/.test(common.dataset.common) && /Billigast|Nu/.test(common.textContent) && !rows.length, 'gemensam tid: bara perioden, inga programrader');
   else T.ok(rows.length === 2 && rows.every((r) => /^(Hushållsel|Ladda bil) (nu|(imorgon )?fr\. \d\d:(00|15|30|45))$/.test(r)), rows.join(' | '));
   T.ok((q('.now-p') && /öre\/kWh/.test(q('.now-line-txt').textContent)) || (q('.tl3') && /öre\/kWh/.test(q('.tl-top').textContent)), 'priset nu');
-  T.ok(q('.source a') && q('.source a').href.startsWith('https://www.elprisetjustnu.se'), 'källhänvisning med länk');
+  T.ok(!q('.source'), 'ingen källhänvisning på Dag (den står under Inst.)');
   T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
 });
 T.test('planen före kl. 13: nattens priser saknas → prel.', () => {
@@ -145,4 +145,11 @@ T.test('fliken Dag går tillbaka till idag, Månad till denna månad', async () 
   T.ok(document.querySelector('main').textContent !== t0, 'förra månaden');
   q('.tabbar [data-view="month"]').click(); await T.wait(200);
   T.eq(document.querySelector('main').textContent, t0, 'tillbaka till denna månad');
+});
+
+T.test('källhänvisning med länk under Inst.', async () => {
+  document.querySelector('.tabbar [data-view="settings"]').click(); await T.wait(200);
+  const a = document.querySelector('.source a');
+  T.ok(a && a.href.startsWith('https://www.elprisetjustnu.se'), 'länk till Elpriset just nu');
+  document.querySelector('.tabbar [data-view="today"]').click(); await T.wait(200);
 });
