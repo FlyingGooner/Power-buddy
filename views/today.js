@@ -347,7 +347,7 @@ function graphCard(now, k, isToday) {
       b, el('span', { class: 'sc-h', text: isNow ? 'nu' : h % 6 === 0 ? String(h).padStart(2, '0') : '' })); });
   const xLo = hours.find((x) => x.p === lo), xHi = hours.find((x) => x.p === hi);
   // Under grafen: aktuellt pris (enligt debiteringen, bara idag), lägst och högst – etikett över, tal stort.
-  const stat = (cls, p, lbl) => el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('b', { text: ore(p) }));
+  const stat = (cls, p, lbl) => el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('span', { class: 'g-stat-v' }, el('b', { text: ore(p) }), el('span', { class: 'funit', text: ' öre/kWh' })));
   return el('section', { class: 'card graph-card swipe' }, useHead(hours, mean, flat, pn),
     el('div', { class: 'strip g-strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
     el('div', { class: 'g-lohi' },
