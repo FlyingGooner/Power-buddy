@@ -24,7 +24,7 @@ T.test('Dag: överst priset nu och Över snittet med perioderna (de röda stapla
   T.ok(/^Över snittet\d\d–\d\d((, | och )\d\d–\d\d)*$/.test(pk.textContent) || /Jämnt pris/.test(pk.textContent), pk.textContent);
   const ag = q('.g-again'); if (ag) T.ok(/^Under snittet(\d\d–\d\d|från \d\d:\d\d(, hela natten)?|till (minst )?\d\d:\d\d|hela natten)$/.test(ag.textContent), ag.textContent);
   T.ok(!q('.g-tm'), 'inga Imorgon-rader');
-  T.eq(qa('.g-lohi .g-stat').map((x) => x.querySelector('.g-stat-l').textContent.split(' ')[0]), ['Lägst', 'Snitt', 'Högst'], 'Lägst, Snitt och Högst under grafen');
+  T.eq(qa('.g-lohi .g-stat').map((x) => x.querySelector('.g-stat-l').textContent.split(' ')[0]), ['Lägst', 'Dagens', 'Högst'], 'Lägst, Snitt och Högst under grafen');
 });
 T.test('remsa 24 h och raden om imorgon (före kl. 13: kommer ca kl. 13)', () => {
   T.ok(q('.sc.now') && qa('.sc').length >= 23 && qa('.sc').every((x) => /lvl-(low|mid|high)/.test(x.className)), 'idag, ett dygn');
@@ -112,6 +112,7 @@ T.test('Totalpris: påslag, elskatt och moms', async () => {
   T.eq(stored().mode, 'total'); T.ok(q('input[data-act="tax"]'));
   await tab('today');
   T.ok(/skatt och påslag/.test(q('.g-unit').textContent), q('.g-unit').textContent);
+  T.ok(/^Jämfört med dagens snitt \d+ öre\/kWh/.test(q('.g-unit').textContent) || /Jämnt/.test(q('.graph-card').textContent), 'säger vad som jämförs mot');
 });
 T.test('Radera all data: alla pb.-nycklar bort, välkomstrutan visas', async () => {
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="data"]').open = true; await T.wait();
