@@ -48,6 +48,12 @@ function planEl(p, r, common) {
     right ? el('span', { class: 'pt pt-end', text: right }) : null);
 }
 export const plan = (now = Date.now()) => planAll(S.st.programs, tl(), now, planOpt());
+// Billigast nu: första kvarten efter nu som är tydligt dyrare än nu (10 %, minst 2 öre). null = inte inom kända priser.
+function risesAt(t, cur) {
+  const lim = cur.p + Math.max(Math.abs(cur.p) * 0.1, 200);
+  const x = t.find((y) => y.t > cur.t && y.p >= lim);
+  return x ? x.t : null;
+}
 function planCard(now, day = false) {   // day = en annan dag än idag: utgå från dagens dyraste timme före den billiga perioden
   const st = S.st, { results, common } = plan(now);
   const rows = st.programs.map((p, i) => {
@@ -60,7 +66,7 @@ function planCard(now, day = false) {   // day = en annan dag än idag: utgå fr
   // Överst: perioden (start – när priset stiger) och hur mycket billigare elen är då än nu.
   let head = el('h2', { class: 'card-h', text: 'Bästa start' });
   if (common != null && r0) {
-    const t = tl(), e = cheapUntil(t, common), end = e || null;   // när priset stiger igen (inom ett dygn); null = billigt så långt priserna räcker
+    const t = tl(), cNow = t.find((x) => now >= x.t && now < x.t + 15 * 60000), e = r0.now && !day && cNow ? risesAt(t, cNow) : cheapUntil(t, common), end = e || null;   // när priset stiger igen (inom ett dygn); null = billigt så långt priserna räcker
     const inP = t.filter((x) => x.t >= common && x.t < (end || common + 8 * 3600000)), cur0 = t.find((x) => now >= x.t && now < x.t + 15 * 60000);
     const cur = day ? peakBefore(t, now, common) : cur0;
     const avg = inP.length ? inP.reduce((a, x) => a + x.p, 0) / inP.length : null;
@@ -72,7 +78,7 @@ function planCard(now, day = false) {   // day = en annan dag än idag: utgå fr
     head = el('div', { class: 'plan-head' },
       r0.now && !day ? timeline3(cur0 ? cur0.p : avg, common, avg, end, t, icon, false, 'Nu', true)
       : !day && up < 1 && cur0 ? (() => {   // priset nu är redan lika lågt som den bästa starten → lågt pris nu, till när det stiger
-        const e2 = cheapUntil(t, cur0.t) || null, in2 = t.filter((x) => x.t >= cur0.t && x.t < (e2 || cur0.t + 8 * 3600000));
+        const e2 = risesAt(t, cur0) || null, in2 = t.filter((x) => x.t >= cur0.t && x.t < (e2 || cur0.t + 8 * 3600000));
         const a2 = in2.length ? in2.reduce((a, x) => a + x.p, 0) / in2.length : cur0.p;
         return timeline3(cur0.p, cur0.t, a2, e2, t, icon, false, 'Nu', true); })()
       : r0.now || up < 1
