@@ -606,3 +606,6 @@ html, body, main, header { touch-action: pan-y; }
 .g-head-peak { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
 .g-head-peak b { margin-left: auto; font-size: 1.125rem; font-weight: 600; color: var(--high); text-align: right; }
 .g-head-peak.flat { color: var(--on-surface-variant); }
+.g-again b { color: var(--low); }
+.g-tm { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--outline-variant); }
+.g-tm .g-head-peak:first-child { margin-top: 0; } .g-tm-lo b { color: var(--on-surface); }

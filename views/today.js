@@ -300,6 +300,20 @@ function priceNow(now) {   // [etikett med vilken period priset gäller, pris]
   return cur ? [`${b === 'fixed' ? 'Spotpris' : 'Kvartspris'} ${hhmm(cur.t)}–${hhmm(cur.t + cur.min * 60000)}`, cur.p] : null;
 }
 // Rubrik över grafen (2026-11-29): aktuellt pris (bara idag) och Över snittet = timmar i följd över dygnets snitt (de röda staplarna).
+const hoursOf = (k) => { const H = 3600000, by = new Map(); for (const x of daySlots(k)) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); } return [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n })); };
+const runsOver = (hours, mean) => { const H = 3600000, runs = []; let r = null; for (const x of hours) { if (x.p > mean) { if (!r) runs.push(r = { a: x.t, b: x.t + H }); else r.b = x.t + H; } else r = null; } return runs; };
+const hh2 = (t) => String(new Date(t).getHours()).padStart(2, '0');
+const joinOch = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} och ${a[a.length - 1]}`);
+const runsText = (runs) => joinOch(runs.map((x) => `${hh2(x.a)}–${hh2(x.b)}`));
+const peakRow = (lbl, val, cls = '') => el('p', { class: 'g-head-peak ' + cls }, el('span', { class: 'g-head-l', text: lbl }), el('b', { text: val }));
+// Imorgon i korthet (2026-11-29): lägsta timmen och perioderna över morgondagens snitt. Bara när priserna finns (ca kl. 13).
+function tomorrowRows() {
+  const hrs = hoursOf(addDays(today(), 1)); if (hrs.length < 2) return null;
+  const mean = hrs.reduce((a, x) => a + x.p, 0) / hrs.length, lo = lo0(hrs), x = hrs.find((y) => y.p === lo);
+  const flat = hi0(hrs) - lo < FLAT, runs = runsOver(hrs, mean);
+  return el('div', { class: 'g-tm' }, peakRow(`Imorgon lägst ${hhmm(x.t)}`, `${ore(lo)} öre`, 'g-tm-lo'),
+    flat ? peakRow('Imorgon', 'jämnt pris', 'flat') : runs.length ? peakRow('Imorgon över snittet', runsText(runs)) : null);
+}
 function useHead(hours, mean, flat, pn) {
   const hh = (t) => String(new Date(t).getHours()).padStart(2, '0'), H = 3600000;
   const runs = []; let r = null;
@@ -308,7 +322,11 @@ function useHead(hours, mean, flat, pn) {
   const now = pn ? el('p', { class: 'g-head-now' }, el('span', { class: 'g-head-l', text: S.st.mode === 'total' ? `${pn[0]} · med skatt och påslag` : pn[0] }), el('b', { text: ore(pn[1]) }), el('span', { class: 'funit', text: ' öre/kWh' })) : null;
   const peaks = flat ? el('p', { class: 'g-head-peak flat', text: 'Jämnt pris hela dagen' })
     : runs.length ? el('p', { class: 'g-head-peak' }, el('span', { class: 'g-head-l', text: 'Över snittet' }), el('b', { text: join(runs.map((x) => `${hh(x.a)}–${hh(x.b)}`)) })) : null;
-  return el('div', { class: 'g-head' }, now, peaks);
+  // Billigare igen: bara idag och när timmen nu ligger över snittet – slutet på den perioden (om den slutar idag).
+  let again = null;
+  if (pn && !flat) { const H = 3600000, nowH = Math.floor(Date.now() / H) * H, run = runs.find((x) => nowH >= x.a && nowH < x.b);
+    if (run && run.b <= hours[hours.length - 1].t) again = peakRow('Billigare igen', hhmm(run.b), 'g-again'); }
+  return el('div', { class: 'g-head' }, now, peaks, again);
 }
 function graphCard(now, k, isToday) {
   const H = 3600000, sl = daySlots(k), by = new Map();
@@ -329,6 +347,7 @@ function graphCard(now, k, isToday) {
     el('div', { class: 'strip g-strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
     el('div', { class: 'g-lohi' },
       stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`)),
+    isToday ? tomorrowRows() : null,
     el('p', { class: 'g-unit muted small', text: unit() }));
 }
 function stripCard(now, k) {
