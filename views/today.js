@@ -325,7 +325,7 @@ function useHead(hours, mean, flat, pn) {
   // Billigare igen: bara idag och när timmen nu ligger över snittet – slutet på den perioden (om den slutar idag).
   let again = null;
   if (pn && !flat) { const H = 3600000, nowH = Math.floor(Date.now() / H) * H, run = runs.find((x) => nowH >= x.a && nowH < x.b);
-    if (run && run.b <= hours[hours.length - 1].t) again = peakRow('Billigare igen', hhmm(run.b), 'g-again'); }
+    if (run && run.b <= hours[hours.length - 1].t) again = peakRow('Under snittet igen', hhmm(run.b), 'g-again'); }
   return el('div', { class: 'g-head' }, now, peaks, again);
 }
 function graphCard(now, k, isToday) {
