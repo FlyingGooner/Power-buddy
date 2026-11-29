@@ -292,12 +292,12 @@ const hi0 = (h) => Math.max(...h.map((x) => x.p)), lo0 = (h) => Math.min(...h.ma
 const MON = ['jan', 'feb', 'mars', 'apr', 'maj', 'juni', 'juli', 'aug', 'sep', 'okt', 'nov', 'dec'];
 function priceNow(now) {   // [etikett med vilken period priset gäller, pris]
   const b = S.st.billing, sl = daySlots(today()), cur = sl.find((x) => now >= x.t && now < x.t + x.min * 60000);
-  if (b === 'hour') { const H = 3600000, h = Math.floor(now / H) * H, a = sl.filter((x) => x.t >= h && x.t < h + H); return a.length ? [`Timpris ${hhmm(h)}–${hhmm(h + H)}`, a.reduce((s2, x) => s2 + x.p, 0) / a.length] : null; }
+  if (b === 'hour') { const H = 3600000, h = Math.floor(now / H) * H, a = sl.filter((x) => x.t >= h && x.t < h + H); return a.length ? [`Nuvarande pris ${hhmm(h)}–${hhmm(h + H)}`, a.reduce((s2, x) => s2 + x.p, 0) / a.length] : null; }
   if (b === 'month') {
     const k0 = today(), a = []; for (let d = k0.slice(0, 8) + '01'; d <= k0; d = addDays(d, 1)) a.push(...daySlots(d).filter((x) => x.t <= now));
     return a.length ? [`Månadssnitt 1–${Number(k0.slice(8))} ${MON[Number(k0.slice(5, 7)) - 1]}`, a.reduce((s2, x) => s2 + x.p, 0) / a.length] : null;
   }
-  return cur ? [`${b === 'fixed' ? 'Spotpris' : 'Kvartspris'} ${hhmm(cur.t)}–${hhmm(cur.t + cur.min * 60000)}`, cur.p] : null;
+  return cur ? [`Nuvarande pris ${hhmm(cur.t)}–${hhmm(cur.t + cur.min * 60000)}`, cur.p] : null;
 }
 // Rubrik över grafen (2026-11-29): aktuellt pris (bara idag) och Över snittet = timmar i följd över dygnets snitt (de röda staplarna).
 const hoursOf = (k) => { const H = 3600000, by = new Map(); for (const x of daySlots(k)) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); } return [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n })); };

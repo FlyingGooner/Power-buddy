@@ -8,7 +8,7 @@ Debitering: inget är förvalt – välj det som står på elräkningen eller i 
 
 ## Dag
 Fliken Dag visar en dag i taget – först idag. Svep åt vänster eller tryck › för imorgon (när priserna finns, ca kl. 13), åt höger eller ‹ för tidigare dagar. Tryck på rubriken för att komma tillbaka till idag.
-Överst står aktuellt pris enligt hur du debiteras med perioden det gäller (t.ex. Kvartspris 14:00–14:15, Timpris 14:00–15:00, Månadssnitt 1–29 nov eller, vid fast pris, Spotpris 14:00–14:15) och Över snittet: när priset idag ligger över dygnets snitt, t.ex. 12–21 – samma som de röda staplarna.
+Överst står aktuellt pris enligt hur du debiteras med perioden det gäller (Nuvarande pris 14:45–15:00 med kvartspris, 14:00–15:00 med timpris, eller Månadssnitt 1–29 nov) och Över snittet: när priset idag ligger över dygnets snitt, t.ex. 12–21 – samma som de röda staplarna.
 Under grafen står dygnets lägsta timme, snittet (det allt jämförs mot) och den högsta timmen, med hur mycket lägsta och högsta ligger under och över snittet (▼/▲ %).
 Under snittet visar nästa period då priset ligger under dagens snitt, också över midnatt när morgondagens priser finns (ca kl. 13): t.ex. 21–05 när det är dyrt nu, eller till 05:00 när det redan är billigt. Priset nu är rött över snittet och grönt under, med hur mycket över eller under snittet det ligger (▲/▼ %).
 Grafen visar hela dygnet, en stapel per timme: höjden är priset, grönt under dygnets snitt och rött över. Skiljer det mindre än 10 öre/kWh mellan dygnets lägsta och högsta timme är staplarna grå – då spelar det ingen roll när du använder elen. Timmar som passerat är tonade.
