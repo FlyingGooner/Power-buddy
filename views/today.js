@@ -1,6 +1,6 @@
 // Vy: Idag (dashboard) – Planen överst (en rad per program), priset nu och dygnets diagram i mitt område, alla zoner (2×2-rutor + linjediagram).
 // Lager: dagsvy (från Vecka/Månad), en stapel, ett program i planen och en zons dygn (S.zone). Rendering: el()/svg(), aldrig HTML.
-import { bandLevel, addDays, wallTime, FIRST_DAY, planAll, cheapUntil, savingKr, kwOf, backtest, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
+import { BAND, bandLevel, addDays, wallTime, FIRST_DAY, planAll, cheapUntil, savingKr, kwOf, backtest, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
 import { S, el, today, longDate, ore, timeline } from '../ui.js';
 import { dayChart, zonesChart } from './chart.js';
 
@@ -111,7 +111,7 @@ function zoneTiles(now) {
   return el('section', { class: 'zones' },
     el('div', { class: 'zone-grid' }, ZONES.map((z) => {
       // Samma marginal och färger som Dag (2026-11-29).
-      const sl = daySlots(k, z), s = stats(sl.map((x) => x.p)), c = curOf(sl, now), lv = c && s ? (isFlat(sl) ? 'flat' : ({ low: 'low', mid: 'norm', high: 'high' })[bandLevel(c.p, s.mean, S.st.band)]) : null, me = z === S.st.zone;
+      const sl = daySlots(k, z), s = stats(sl.map((x) => x.p)), c = curOf(sl, now), lv = c && s ? (isFlat(sl) ? 'flat' : ({ low: 'low', mid: 'norm', high: 'high' })[bandLevel(c.p, s.mean)]) : null, me = z === S.st.zone;
       return el('button', { class: `zone-tile${lv ? ' lvl-' + lv : ''}${me ? ' me' : ''}`, 'data-act': 'zone', 'data-id': z, 'aria-label': `${z} ${ZONE_NAMES[z]}${me ? ', mitt område' : ''}` },
         el('span', { class: 'zt-head' }, el('b', { text: z }), me ? el('span', { text: 'mitt' }) : null),
         el('span', { class: 'zt-now', text: c ? ore(c.p) : '–' }),
@@ -302,7 +302,7 @@ function priceNow(now) {   // [etikett med vilken period priset gäller, pris]
 }
 // Rubrik över grafen (2026-11-29): aktuellt pris (bara idag) och Över snittet = timmar i följd över dygnets snitt (de röda staplarna).
 const hoursOf = (k) => { const H = 3600000, by = new Map(); for (const x of daySlots(k)) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); } return [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n })); };
-const runsOver = (hours, mean) => { const H = 3600000, runs = []; let r = null; for (const x of hours) { if (bandLevel(x.p, mean, S.st.band) === 'high') { if (!r) runs.push(r = { a: x.t, b: x.t + H }); else r.b = x.t + H; } else r = null; } return runs; };
+const runsOver = (hours, mean) => { const H = 3600000, runs = []; let r = null; for (const x of hours) { if (bandLevel(x.p, mean) === 'high') { if (!r) runs.push(r = { a: x.t, b: x.t + H }); else r.b = x.t + H; } else r = null; } return runs; };
 const hh2 = (t) => String(new Date(t).getHours()).padStart(2, '0');
 const joinOch = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} och ${a[a.length - 1]}`);
 const runsText = (runs) => joinOch(runs.map((x) => `${hh2(x.a)}–${hh2(x.b)}`));
@@ -313,7 +313,7 @@ function useHead(hours, mean, flat, pn) {
   for (const x of hours) { if (x.p > mean) { if (!r) runs.push(r = { a: x.t, b: x.t + H }); else r.b = x.t + H; } else r = null; }
   const join = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} och ${a[a.length - 1]}`);
   // Neutralt: inom marginalen runt snittet (förval 0 = bara exakt snittet) = vanlig färg och grå etikett.
-  const near = pn && (S.st.band ? bandLevel(pn[1], mean, S.st.band) === 'mid' : Math.round((pn[1] / mean - 1) * 100) === 0);   // inom marginalen (Inställningar → Pris)
+  const near = pn && bandLevel(pn[1], mean) === 'mid';   // inom ±10 % av snittet
   const nowCls = flat ? 'g-flat' : near ? 'g-near' : pn && pn[1] > mean ? 'g-over' : 'g-under';   // normalt = blått
   // Hur mycket över/under dygnets snitt priset nu ligger (2026-11-29).
   const dm = pn && mean > 0 ? Math.round((pn[1] / mean - 1) * 100) : 0;
@@ -328,7 +328,7 @@ function useHead(hours, mean, flat, pn) {
   if (pn && !flat) {
     const H = 3600000, nowH = Math.floor(Date.now() / H) * H;
     const all = [...hours, ...hoursOf(addDays(today(), 1))].filter((x) => x.t >= nowH), endAll = all.length ? all[all.length - 1].t + H : nowH;
-    const lv = (x) => bandLevel(x.p, mean, S.st.band), over = (x) => lv(x) !== 'low', cur = all[0], hasTm = hoursOf(addDays(today(), 1)).length > 0;   // Under snittet = 'low'
+    const lv = (x) => bandLevel(x.p, mean), over = (x) => lv(x) !== 'low', cur = all[0], hasTm = hoursOf(addDays(today(), 1)).length > 0;   // Under snittet = 'low'
     let txt = null;
     if (cur && over(cur)) {
       const a = all.find((x) => !over(x));
@@ -355,7 +355,7 @@ function graphCard(now, k, isToday) {
   const mean = hours.reduce((s2, x) => s2 + x.p, 0) / hours.length, lo = lo0(hours), hi = hi0(hours), flat = hi - lo < FLAT, nowH = Math.floor(now / H) * H;
   const cells = hours.map((x) => { const h = new Date(x.t).getHours(), isNow = isToday && x.t === nowH, pc = hi > lo ? 15 + 85 * (x.p - lo) / (hi - lo) : 60;
     const b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`;
-    return el('div', { class: `sc ${flat ? 'lvl-flat' : 'lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(x.p, mean, S.st.band)]}${isNow ? ' now' : ''}${isToday && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
+    return el('div', { class: `sc ${flat ? 'lvl-flat' : 'lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(x.p, mean)]}${isNow ? ' now' : ''}${isToday && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
       b, el('span', { class: 'sc-h', text: isNow ? 'nu' : h % 6 === 0 ? String(h).padStart(2, '0') : '' })); });
   const xLo = hours.find((x) => x.p === lo), xHi = hours.find((x) => x.p === hi);
   // Under grafen: aktuellt pris (enligt debiteringen, bara idag), lägst och högst – etikett över, tal stort.
@@ -368,7 +368,7 @@ function graphCard(now, k, isToday) {
     el('div', { class: 'strip g-strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
     el('div', { class: 'g-lohi g-3' + (flat ? ' g-flat' : '') },
       stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`, true), stat('g-avg', mean, 'Dagens snitt'), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`, true)),
-    flat ? null : legend(S.st.band),
+    flat ? null : legend(BAND),
     el('p', { class: 'g-unit muted small', text: unit() }));
 }
 function stripCard(now, k) {

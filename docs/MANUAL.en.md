@@ -14,7 +14,7 @@ Below average shows the next period when the price is below today's average, acr
 The chart shows the whole day, one bar per hour: the height is the price, green below the day's average and red above. If the day's lowest and highest hour differ by less than 10 öre/kWh the bars are grey – then it doesn't matter when you use power. Hours that have passed are faded.
 Prices are excluding tax and fees, unless you chose With tax and mark-up under Settings → Price.
 
-Under Settings → Price → Margin around the average you can choose how far from the average the price must be to count as above or below (0 %, 5 %, 10 %, 15 % or 20 %). Default 10 % – only the clear peaks and dips are marked. 0 % = exactly the average. With a margin, hours in between are blue (normal). The colours are explained at the bottom of the card.
+Green, blue and red are measured against today's average with a fixed margin of 10 % (at least 2 öre): more than 10 % below the average is green, within ±10 % blue (normal) and more than 10 % above red. The colours are explained at the bottom of the card. The limit was chosen from a year of real prices: it gives about 9 red and 10 green hours a day.
 
 ## All zones
 The Zones tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured as on Day against the zone's own average: green below, blue normal (within the margin), red above, grey when the price is even. Your zone has a frame.

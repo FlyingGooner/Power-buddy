@@ -241,7 +241,6 @@ app.addEventListener('change', (ev) => {
     case 'tax': { const v = numVal(t.value); if (v != null && v >= 0 && v <= 200) st.tax = Math.round(v * 10) / 10; break; }
     case 'vat': st.vat = t.checked; break;
     case 'margin': { const v = Number(t.value); if (v >= 0 && v <= 50) st.margin = v; break; }
-    case 'band': { const v = Number(t.value); if ([0, 5, 10, 15, 20].includes(v)) st.band = v; break; }
     case 'billing': if (BILLING.includes(t.value)) st.billing = t.value; break;
     case 'res': st.res = t.value === 'h' ? 'h' : 'q'; break;
     case 'theme': st.theme = ['light', 'dark'].includes(t.value) ? t.value : 'system'; applyTheme(); break;

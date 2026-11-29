@@ -35,7 +35,7 @@ export function viewMonth() {
     el('section', { class: 'card swipe' },
       el('div', { class: 'cal-grid' }, WD.map((w) => el('span', { class: 'cal-wd', text: w })),
         Array.from({ length: lead }, () => el('span', { class: 'cal-cell empty' })),
-        m.per.map((d) => el('button', { class: `cal-cell${d.s ? ' lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(d.s.mean, m.mean, S.st.band)] : ' none'}${d.k === today() ? ' today' : ''}`, 'data-act': 'day', 'data-k': d.k, 'aria-label': `${shortDate(d.k)}${d.s ? ', medel ' + ore(d.s.mean) : ''}` },
+        m.per.map((d) => el('button', { class: `cal-cell${d.s ? ' lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(d.s.mean, m.mean)] : ' none'}${d.k === today() ? ' today' : ''}`, 'data-act': 'day', 'data-k': d.k, 'aria-label': `${shortDate(d.k)}${d.s ? ', medel ' + ore(d.s.mean) : ''}` },
           el('span', { class: 'cal-n', text: String(Number(d.k.slice(8))) }), el('span', { class: 'cal-p', text: d.s ? ore(d.s.mean) : '' }))))),
     el('section', { class: 'card sum' },
       // Som Dag (2026-11-29): Lägst · Månadens snitt · Högst, färgade, med % mot snittet under lägst och högst.

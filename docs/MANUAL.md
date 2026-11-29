@@ -14,7 +14,7 @@ Under snittet visar nästa period då priset ligger under dagens snitt, också �
 Grafen visar hela dygnet, en stapel per timme: höjden är priset, grönt under dygnets snitt och rött över. Skiljer det mindre än 10 öre/kWh mellan dygnets lägsta och högsta timme är staplarna grå – då spelar det ingen roll när du använder elen. Timmar som passerat är tonade.
 Priserna är utan skatt och avgifter, om du inte valt Med skatt och påslag under Inställningar → Pris.
 
-Under Inställningar → Pris → Marginal runt snittet kan du välja hur långt från snittet priset ska ligga för att räknas som över eller under (0 %, 5 %, 10 %, 15 % eller 20 %). Förval 10 % – då markeras bara de tydliga topparna och dalarna. 0 % = exakt snittet. Med en marginal blir timmar däremellan blå (normalt). Färgerna förklaras längst ner i kortet.
+Grönt, blått och rött räknas mot dagens snitt med en fast marginal på 10 % (minst 2 öre): mer än 10 % under snittet är grönt, inom ±10 % blått (normalt) och mer än 10 % över rött. Färgerna förklaras längst ner i kortet. Gränsen är vald efter ett års riktiga priser: den ger ungefär 9 röda och 10 gröna timmar per dag.
 
 ## Alla zoner
 Fliken Zoner visar alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat som på Dag mot zonens eget snitt: grönt under, blått normalt (inom marginalen), rött över, grått vid jämnt pris. Ditt område har en ram.

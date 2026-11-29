@@ -109,7 +109,10 @@ export function stats(vals) {
 // Billig/medel/dyr jämfört med ett medel (±10 %, minst 2 öre).
 // Över/under snittet med marginal (2026-11-29): band 0 = hård gräns exakt vid snittet (lika räknas som under);
 // band > 0 = inom band % (minst 2 öre) är 'mid' (normalt, neutral färg).
-export function bandLevel(p, mean, band = 0) {
+// Fast 10 % (2026-11-29): utrett mot ett års riktiga priser i SE1, SE3 och SE4 – 10 % ger ca 9 röda och 10 gröna timmar per dag,
+// 4 h grönt i följd 97 % av dagarna och tydligare besparing än 0 %; valet 5–15 % gjorde nästan ingen skillnad, så inställningen togs bort.
+export const BAND = 10;
+export function bandLevel(p, mean, band = BAND) {
   if (!band) return p > mean ? 'high' : 'low';
   const thr = Math.max(Math.abs(mean) * band / 100, 200);
   return p >= mean + thr ? 'high' : p <= mean - thr ? 'low' : 'mid';
@@ -240,7 +243,7 @@ export function mergeOldDefaults(progs) {
   return out;
 }
 export function defaults() {
-  return { version: VERSION, zone: 'SE3', billing: 'quarter', res: 'q', mode: 'spot', markup: 0, tax: TAX_DEFAULT, vat: true, margin: 10, band: 10, theme: 'system', run: 3,
+  return { version: VERSION, zone: 'SE3', billing: 'quarter', res: 'q', mode: 'spot', markup: 0, tax: TAX_DEFAULT, vat: true, margin: 10, theme: 'system', run: 3,
     programs: defaultPrograms(), backup: { remind: 'off' } };
 }
 const num = (v, lo, hi, dec = 1) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v * 10 ** dec) / 10 ** dec : null);
@@ -266,7 +269,6 @@ export function validate(raw) {
   const tx = num(raw.tax, 0, 200); if (tx != null) s.tax = tx;
   if (typeof raw.vat === 'boolean') s.vat = raw.vat;
   const mg = num(raw.margin, 0, 50, 0); if (mg != null) s.margin = mg;
-  if ([0, 5, 10, 15, 20].includes(raw.band)) s.band = raw.band;   // marginal runt snittet, procent (2026-11-29)
   if (['system', 'light', 'dark'].includes(raw.theme)) s.theme = raw.theme;
   if (Number.isInteger(raw.run) && raw.run >= 1 && raw.run <= 6) s.run = raw.run;
   if (Array.isArray(raw.programs)) {
@@ -417,7 +419,7 @@ export const EXPORT_SCHEMA = {
   version: `tal, ${VERSION}`,
   zone: `elområde: ${ZONES.join(' | ')}`, billing: `hur elen debiteras: ${BILLING.map((b) => `"${b}"`).join(' | ')} (förval "quarter")`,
   res: '"q" (kvart) | "h" (timme)', mode: '"spot" | "total"', markup: 'påslag öre/kWh utan moms', tax: 'elskatt öre/kWh utan moms', vat: 'moms 25 % på totalpris: true | false',
-  margin: 'marginal för "tidigast bra tid", procent 0–50', band: 'marginal runt dagens snitt för över/under, procent 0 | 5 | 10 | 15 | 20 (förval 10)', theme: '"system" | "light" | "dark"', run: 'billigaste timmar i följd, 1–6',
+  margin: 'marginal för "tidigast bra tid", procent 0–50', theme: '"system" | "light" | "dark"', run: 'billigaste timmar i följd, 1–6',
   programs: `lista { id, name ≤ ${LIM.name}, minutes (15–1440, kvartar), from: "HH:MM", to: "HH:MM", days: [0 = mån … 6 = sön], kw?: 0,1–50, note?: text ≤ ${LIM.note} (exempel) }, ≤ ${LIM.programs}`,
   backup: '{ remind: "week" | "month" | "off", last?: datum, asked?: datum }',
 };
