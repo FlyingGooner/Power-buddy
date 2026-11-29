@@ -197,12 +197,15 @@ function timeline3(pNow, start, avg, end, t, icon, tomorrow, nowLbl = 'Nu', chea
     chg ? el('span', { class: 'tl-chg', text: chg }) : null);
   const d1 = pct(pNow, avg), d2 = pEnd != null ? pct(avg, pEnd) : null;
   if (cheapNow) {
-    const d3 = pEnd != null ? pct(avg, pEnd) : null, mins = end ? Math.round((end - Date.now()) / 60000) : 0;
+    const d3 = pEnd != null ? pct(pNow, pEnd) : null, mins = end ? Math.round((end - Date.now()) / 60000) : 0;
     const dur = mins >= 60 ? `${Math.floor(mins / 60)} h${mins % 60 >= 15 ? ` ${mins % 60} min` : ''}` : `${mins} min`;
     const endIcon = end && new Date(end).getHours() >= 6 && new Date(end).getHours() < 18 ? '☀️' : '🌙';
-    return [el('ol', { class: 'tl3 tl-cheap' + (end ? '' : ' tl3-open'), 'aria-label': 'Priset framåt, öre/kWh' },
-      step('tl-low tl-now', 'Nu', pNow, null),
-      el('li', { class: 'tl-mid' }, el('span', { class: 'tl-mid-t', text: 'lågt pris' })),
+    // Samma färg som stapeln nu: grönt bara när priset är lägre än dygnets snitt, annars gult och "bäst nu".
+    const dsl = daySlots(today()), dm = dsl.length ? dsl.reduce((a, x) => a + x.p, 0) / dsl.length : pNow;
+    const low = isFlat(dsl) || level(pNow, dm) === 'low';
+    return [el('ol', { class: 'tl3 tl-cheap' + (low ? '' : ' tl-norm') + (end ? '' : ' tl3-open'), 'aria-label': 'Priset framåt, öre/kWh' },
+      step((low ? 'tl-low' : 'tl-mid-lv') + ' tl-now', 'Nu', pNow, null),
+      el('li', { class: 'tl-mid' }, el('span', { class: 'tl-mid-t', text: low ? 'lågt pris' : 'bäst nu' })),
       end ? step('tl-high', `${endIcon} ${hhmm(end)}`, pEnd, d3 > 0 ? `▲ ${d3} %` : null)
         : step('tl-low tl-open', `till minst ${hhmm(t[t.length - 1].t + 15 * 60000)}`, null, 'priser saknas efter'))];
   }

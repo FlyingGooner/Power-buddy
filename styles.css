@@ -562,3 +562,10 @@ html, body, main, header { touch-action: pan-y; }
 .zone-tile.lvl-flat { background: var(--outline-variant); }
 .lvl-badge.lvl-flat { background: var(--outline-variant); color: var(--on-surface-variant); }
 .flat-card { padding: 14px 16px; } .flat-big { font-size: 1.5rem; font-weight: 600; margin: 0 0 4px; }
+/* Bäst nu men normalt pris (2026-11-29): gult som stapeln, inte grönt. */
+.tl-mid-lv .tl-dot { background: var(--bar-mid); }
+.tl-now.tl-mid-lv .tl-dot { box-shadow: 0 0 0 4px color-mix(in srgb, var(--bar-mid) 30%, transparent); }
+.tl-norm::before { background: linear-gradient(90deg, var(--bar-mid), var(--bar-mid) 70%, var(--high)); }
+.tl-norm .tl-mid-t { background: var(--mid-bg); color: var(--mid); }
+/* Siffran över stapeln får kortets bakgrund så att den inte krockar med grannstapeln. */
+.sc-p { z-index: 2; padding: 0 3px; border-radius: 4px; background: var(--card); }
