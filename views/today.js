@@ -320,16 +320,17 @@ function useHead(hours, mean, flat, pn) {
   for (const x of hours) { if (x.p > mean) { if (!r) runs.push(r = { a: x.t, b: x.t + H }); else r.b = x.t + H; } else r = null; }
   const join = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} och ${a[a.length - 1]}`);
   const nowCls = flat ? 'g-flat' : pn && pn[1] > mean ? 'g-over' : 'g-under';   // samma färg som stapeln: rött över snittet, grönt under
-  const now = pn ? el('p', { class: 'g-head-now ' + nowCls }, el('span', { class: 'g-head-l', text: S.st.mode === 'total' ? `${pn[0]} · med skatt och påslag` : pn[0] }), el('b', { text: ore(pn[1]) }), el('span', { class: 'funit', text: ' öre/kWh' })) : null;
+  // Hur mycket över/under dygnets snitt priset nu ligger (2026-11-29).
+  const dm = pn && mean > 0 ? Math.round((pn[1] / mean - 1) * 100) : 0;
+  const vsMean = pn && !flat && dm !== 0 ? el('span', { class: 'g-vs ' + (dm > 0 ? 'g-vs-up' : 'g-vs-down'), text: dm > 0 ? `▲ ${dm} %` : `▼ ${-dm} %` }) : null;
+  const now = pn ? el('p', { class: 'g-head-now ' + nowCls }, el('span', { class: 'g-head-l', text: S.st.mode === 'total' ? `${pn[0]} · med skatt och påslag` : pn[0] }), el('b', { text: ore(pn[1]) }), el('span', { class: 'funit', text: ' öre/kWh' }), vsMean) : null;
   const peaks = flat ? el('p', { class: 'g-head-peak flat', text: 'Jämnt pris hela dagen' })
     : runs.length ? el('p', { class: 'g-head-peak' }, el('span', { class: 'g-head-l', text: 'Över snittet' }), el('b', { text: join(runs.map((x) => `${hh(x.a)}–${hh(x.b)}`)) })) : null;
   // Billigare igen: bara idag och när timmen nu ligger över snittet – slutet på den perioden (om den slutar idag).
   let again = null;
   if (pn && !flat) { const H = 3600000, nowH = Math.floor(Date.now() / H) * H, run = runs.find((x) => nowH >= x.a && nowH < x.b);
     if (run && run.b <= hours[hours.length - 1].t) {
-      const pAt = hours.find((x) => x.t === run.b)?.p, d = pAt != null && pn[1] > 0 ? Math.round((1 - pAt / pn[1]) * 100) : 0;   // så mycket billigare än priset nu
-      again = el('p', { class: 'g-head-peak g-again' }, el('span', { class: 'g-head-l', text: 'Under snittet igen' }),
-        el('span', { class: 'g-bubble' }, d > 0 ? el('span', { class: 'g-pct', text: `▼ ${d} %` }) : null, el('b', { text: hhmm(run.b) })));
+      again = el('p', { class: 'g-head-peak g-again' }, el('span', { class: 'g-head-l', text: 'Under snittet igen' }), el('b', { text: hhmm(run.b) }));
     } }
   return el('div', { class: 'g-head' }, now, peaks, again);
 }
