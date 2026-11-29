@@ -615,3 +615,7 @@ html, body, main, header { touch-action: pan-y; }
 .g-stat-v { white-space: nowrap; } .g-stat-v .funit { font-size: .8125rem; color: var(--on-surface-variant); }
 .g-lohi .g-lo b { color: var(--low); } .g-lohi .g-hi b { color: var(--high); } .g-lohi.g-flat b { color: var(--on-surface); }
 .g-tm .g-tm-lo b { color: var(--low); }
+/* Procent och tid i en bubbla (2026-11-29). */
+.g-again .g-bubble { margin-left: auto; display: inline-flex; align-items: baseline; gap: 8px; padding: 2px 12px; border-radius: var(--r-full); background: var(--low-bg); color: var(--low); font-variant-numeric: tabular-nums; }
+.g-again .g-bubble .g-pct { margin: 0; padding: 0; background: none; font-size: .875rem; font-weight: 700; }
+.g-again .g-bubble b { margin: 0; font-size: 1.125rem; color: var(--low); }

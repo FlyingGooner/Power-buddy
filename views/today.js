@@ -329,7 +329,7 @@ function useHead(hours, mean, flat, pn) {
     if (run && run.b <= hours[hours.length - 1].t) {
       const pAt = hours.find((x) => x.t === run.b)?.p, d = pAt != null && pn[1] > 0 ? Math.round((1 - pAt / pn[1]) * 100) : 0;   // så mycket billigare än priset nu
       again = el('p', { class: 'g-head-peak g-again' }, el('span', { class: 'g-head-l', text: 'Under snittet igen' }),
-        d > 0 ? el('span', { class: 'g-pct', text: `▼ ${d} %` }) : null, el('b', { text: hhmm(run.b) }));
+        el('span', { class: 'g-bubble' }, d > 0 ? el('span', { class: 'g-pct', text: `▼ ${d} %` }) : null, el('b', { text: hhmm(run.b) })));
     } }
   return el('div', { class: 'g-head' }, now, peaks, again);
 }
