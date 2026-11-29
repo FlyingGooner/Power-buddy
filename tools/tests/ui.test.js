@@ -142,3 +142,12 @@ T.test('källhänvisning med länk under Inst.', async () => {
   T.ok(a && a.href.startsWith('https://www.elprisetjustnu.se'), 'länk till Elpriset just nu');
   document.querySelector('.tabbar [data-view="today"]').click(); await T.wait(200);
 });
+
+T.test('Dag: rubriken Använd el … och Dyrare än snittet … följer staplarna', async () => {
+  await tab('today');
+  const h = q('.g-head'); T.ok(h, 'rubrik över grafen');
+  if (!/Jämnt pris/.test(h.textContent)) {
+    T.ok(/^Använd el |^Dyrare än snittet hela dagen/.test(q('.g-head-t').textContent), q('.g-head-t').textContent);
+    T.ok(/^Dyrare än snittet \(\d+ öre\) \d\d–\d\d/.test(q('.g-head-sub').textContent), q('.g-head-sub').textContent);
+  }
+});
