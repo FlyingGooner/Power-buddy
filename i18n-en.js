@@ -296,6 +296,7 @@ I18N.add({
   [/^Imorgon lägst (\d\d:\d\d)$/, 'Tomorrow lowest $1'], [/^(\d+) öre$/, '$1 öre'],
   [/^från (\d\d:\d\d)(, hela natten)?$/, (g) => `from ${g[1]}${g[2] ? ', all night' : ''}`], [/^till minst (\d\d:\d\d)$/, 'until at least $1'],
   [/^Jämfört med dagens snitt (\d+) (öre\/kWh, .+)$/, (g, tr) => `Compared with today's average ${g[1]} ${tr(g[2])}`],
+  [/^Mot ([A-Za-zåäöÅÄÖ]+)( \d{4})?$/, 'vs $1$2'],
   [/^Lägst (\d\d:\d\d)$/, 'Lowest $1'], [/^Högst (\d\d:\d\d)$/, 'Highest $1'],
   [/^Billigaste timmen: (.+)$/, 'Cheapest hour: $1'], [/^Billigaste (\d) timmarna i följd: (.+)$/, 'Cheapest $1 hours in a row: $2'],
   [/^(SE\d) \((.+)\): medel (.+), lägst (.+), högst (.+)$/, (g, tr) => `${g[1]} (${tr(g[2])}): average ${g[3]}, lowest ${g[4]}, highest ${g[5]}`],

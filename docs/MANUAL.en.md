@@ -20,7 +20,7 @@ Tap a tile to see that zone's day. There you find Make it my zone.
 Below the tiles a line chart shows all zones in one graph, so the difference between e.g. SE1 and SE4 is visible.
 
 ## Month
-Month: every day green below the month's average and red above, with the day's average price in small text. Below are the lowest day, the month's average and the highest day (with ▼/▲ % against the average), and a comparison with last month and the same month last year.
+Month: every day green below the month's average and red above, with the day's average price in small text. Below are the lowest day, the month's average and the highest day (with ▼/▲ % against the average), and a comparison with last month and the same month last year (e.g. vs October, vs November 2025).
 Change month with ‹ › or by swiping. Tap the heading to go back to now. Tap a day to see that day.
 
 ## Programmes

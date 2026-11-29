@@ -20,7 +20,7 @@ Tryck på en ruta för att se den zonens dygn. Där finns Gör till mitt område
 Under rutorna visar ett linjediagram alla zoner i samma graf, så att skillnaden mellan t.ex. SE1 och SE4 syns.
 
 ## Månad
-Månad: varje dag grön under månadens snitt och röd över, med dagens medelpris i liten text. Under står lägsta dag, månadens snitt och högsta dag (med ▼/▲ % mot snittet), och jämförelse med förra månaden och samma månad i fjol.
+Månad: varje dag grön under månadens snitt och röd över, med dagens medelpris i liten text. Under står lägsta dag, månadens snitt och högsta dag (med ▼/▲ % mot snittet), och jämförelse med förra månaden och samma månad i fjol (t.ex. Mot oktober, Mot november 2025).
 Byt månad med ‹ › eller genom att svepa. Tryck på rubriken för att komma tillbaka till nu. Tryck på en dag för att se den dagen.
 
 ## Program

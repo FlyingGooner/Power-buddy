@@ -1,5 +1,5 @@
 // Vy: Månad – kalenderrutnät, varje dag grön under månadens snitt och röd över (2026-11-29, som Dag) (med siffran i liten text). ‹ › och svep byter månad.
-import { monthDays, shiftMonth, level, pct, shown, stats } from '../store.js';
+import { monthDays, shiftMonth, level, pct, shown, stats, parseKey } from '../store.js';
 import { S, el, today, monthName, shortDate, ore, timeline } from '../ui.js';
 import { unit, daySlots } from './today.js';
 
@@ -10,7 +10,14 @@ function periodStats(keys, zone = S.st.zone) {
   return { per, mean: have.length ? Math.round(have.reduce((a, d) => a + d.s.mean, 0) / have.length) : null, n: have.length };
 }
 const WD = ['mån', 'tis', 'ons', 'tor', 'fre', 'lör', 'sön'];
-const diff = (a, b) => { const d = pct(a, b); return d == null ? '' : ` (${d > 0 ? '+' : ''}${d} %)`; };
+// Jämförelse (2026-11-29): "Mot oktober" / "Mot november 2025", värdet och ▲/▼ % som etikett (som Lägst/Högst).
+const monName = (ym, year = false) => parseKey(ym + '-01').toLocaleDateString(self.I18N?.locale?.() || 'sv-SE', year ? { month: 'long', year: 'numeric' } : { month: 'long' });
+const cmpDd = (other, cur) => {
+  if (other == null) return el('dd', { text: '–' });
+  const d = cur != null ? pct(cur, other) : null;
+  return el('dd', { class: 'cmp-dd' }, el('span', { text: ore(other) }),
+    d ? el('span', { class: 'g-vs ' + (d > 0 ? 'g-vs-up' : 'g-vs-down'), text: d > 0 ? `▲ ${d} %` : `▼ ${-d} %` }) : null);
+};
 const mStat = (cls, d, lbl, mean = null) => {
   const p = d ? d.s.mean : null, pc = p != null && mean ? Math.round((p / mean - 1) * 100) : 0;
   return el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('b', { text: p != null ? ore(p) : '–' }),
@@ -35,8 +42,8 @@ export function viewMonth() {
       el('div', { class: 'g-lohi g-3' }, mStat('g-lo', lo, lo ? `Lägst ${shortDate(lo.k)}` : 'Lägst', m.mean), mStat('g-avg', m.mean != null ? { s: { mean: m.mean } } : null, 'Månadens snitt'), mStat('g-hi', hi, hi ? `Högst ${shortDate(hi.k)}` : 'Högst', m.mean)),
       el('p', { class: 'muted small center', text: unit() }),
       el('dl', { class: 'read-meta cmp' },
-        el('dt', { text: 'Förra månaden' }), el('dd', { text: prev.mean != null ? `${ore(prev.mean)}${m.mean != null ? diff(m.mean, prev.mean) : ''}` : '–' }),
-        el('dt', { text: 'Samma månad i fjol' }), el('dd', { text: yr.mean != null ? `${ore(yr.mean)}${m.mean != null ? diff(m.mean, yr.mean) : ''}` : '–' }))),
+        el('dt', { text: `Mot ${monName(shiftMonth(ym, -1))}` }), cmpDd(prev.mean, m.mean),
+        el('dt', { text: `Mot ${monName(shiftMonth(ym, -12), true)}` }), cmpDd(yr.mean, m.mean))),
   ];
 }
 
