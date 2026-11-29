@@ -661,3 +661,4 @@ html, body, main, header { touch-action: pan-y; }
 .g-head-now .g-vs { margin: 0; padding: 1px 8px; font-size: .8125rem; line-height: 18px; align-self: center; }
 .g-lohi.g-3 .g-stat b { font-size: 1.625rem; line-height: 1.1; }
 .g-lohi.g-3 > .g-stat > .g-vs { justify-self: center; margin: 2px 0 0; padding: 0 7px; font-size: .75rem; line-height: 17px; }
+.card.sum .g-lohi.g-3 { margin: 4px 0 8px; }

@@ -11,6 +11,11 @@ function periodStats(keys, zone = S.st.zone) {
 }
 const WD = ['mån', 'tis', 'ons', 'tor', 'fre', 'lör', 'sön'];
 const diff = (a, b) => { const d = pct(a, b); return d == null ? '' : ` (${d > 0 ? '+' : ''}${d} %)`; };
+const mStat = (cls, d, lbl, mean = null) => {
+  const p = d ? d.s.mean : null, pc = p != null && mean ? Math.round((p / mean - 1) * 100) : 0;
+  return el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('b', { text: p != null ? ore(p) : '–' }),
+    mean && pc ? el('span', { class: 'g-vs ' + (pc > 0 ? 'g-vs-up' : 'g-vs-down'), text: pc > 0 ? `▲ ${pc} %` : `▼ ${-pc} %` }) : null);
+};
 export function viewMonth() {
   const ym = S.month || today().slice(0, 7), cur = today().slice(0, 7), { lead, days } = monthDays(ym);
   const m = periodStats(days), prev = periodStats(monthDays(shiftMonth(ym, -1)).days), yr = periodStats(monthDays(shiftMonth(ym, -12)).days);
@@ -26,10 +31,8 @@ export function viewMonth() {
         m.per.map((d) => el('button', { class: `cal-cell${d.s ? (d.s.mean < m.mean ? ' lvl-low' : ' lvl-high') : ' none'}${d.k === today() ? ' today' : ''}`, 'data-act': 'day', 'data-k': d.k, 'aria-label': `${shortDate(d.k)}${d.s ? ', medel ' + ore(d.s.mean) : ''}` },
           el('span', { class: 'cal-n', text: String(Number(d.k.slice(8))) }), el('span', { class: 'cal-p', text: d.s ? ore(d.s.mean) : '' }))))),
     el('section', { class: 'card sum' },
-      el('div', { class: 'stats' },
-        el('div', { class: 'stat' }, el('span', { class: 'stat-n', text: lo ? ore(lo.s.mean) : '–' }), el('span', { text: lo ? `Lägst ${shortDate(lo.k)}` : 'Lägst' })),
-        el('div', { class: 'stat' }, el('span', { class: 'stat-n', text: m.mean != null ? ore(m.mean) : '–' }), el('span', { text: 'Snitt' })),
-        el('div', { class: 'stat' }, el('span', { class: 'stat-n', text: hi ? ore(hi.s.mean) : '–' }), el('span', { text: hi ? `Högst ${shortDate(hi.k)}` : 'Högst' }))),
+      // Som Dag (2026-11-29): Lägst · Månadens snitt · Högst, färgade, med % mot snittet under lägst och högst.
+      el('div', { class: 'g-lohi g-3' }, mStat('g-lo', lo, lo ? `Lägst ${shortDate(lo.k)}` : 'Lägst', m.mean), mStat('g-avg', m.mean != null ? { s: { mean: m.mean } } : null, 'Månadens snitt'), mStat('g-hi', hi, hi ? `Högst ${shortDate(hi.k)}` : 'Högst', m.mean)),
       el('p', { class: 'muted small center', text: unit() }),
       el('dl', { class: 'read-meta cmp' },
         el('dt', { text: 'Förra månaden' }), el('dd', { text: prev.mean != null ? `${ore(prev.mean)}${m.mean != null ? diff(m.mean, prev.mean) : ''}` : '–' }),
