@@ -17,7 +17,7 @@ Priserna är utan skatt och avgifter, om du inte valt Med skatt och påslag unde
 Under Inställningar → Pris → Marginal runt snittet kan du välja hur långt från snittet priset ska ligga för att räknas som över eller under (0 %, 5 %, 10 %, 15 % eller 20 %). Förval 10 % – då markeras bara de tydliga topparna och dalarna. 0 % = exakt snittet. Med en marginal blir timmar däremellan blå (normalt). Färgerna förklaras längst ner i kortet.
 
 ## Alla zoner
-Fliken Zoner visar alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat lägre/normalt/högre mot zonens eget snitt (grått vid jämnt pris). Ditt område har en ram.
+Fliken Zoner visar alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat som på Dag mot zonens eget snitt: grönt under, blått normalt (inom marginalen), rött över, grått vid jämnt pris. Ditt område har en ram.
 Tryck på en ruta för att se den zonens dygn. Där finns Gör till mitt område.
 Under rutorna visar ett linjediagram alla zoner i samma graf, så att skillnaden mellan t.ex. SE1 och SE4 syns.
 

@@ -17,7 +17,7 @@ Prices are excluding tax and fees, unless you chose With tax and mark-up under S
 Under Settings → Price → Margin around the average you can choose how far from the average the price must be to count as above or below (0 %, 5 %, 10 %, 15 % or 20 %). Default 10 % – only the clear peaks and dips are marked. 0 % = exactly the average. With a margin, hours in between are blue (normal). The colours are explained at the bottom of the card.
 
 ## All zones
-The Zones tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured lower/normal/higher against the zone's own average (grey when the price is even). Your zone has a frame.
+The Zones tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured as on Day against the zone's own average: green below, blue normal (within the margin), red above, grey when the price is even. Your zone has a frame.
 Tap a tile to see that zone's day. There you find Make it my zone.
 Below the tiles a line chart shows all zones in one graph, so the difference between e.g. SE1 and SE4 is visible.
 

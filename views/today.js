@@ -4,7 +4,7 @@ import { bandLevel, addDays, wallTime, FIRST_DAY, planAll, cheapUntil, savingKr,
 import { S, el, today, longDate, ore, timeline } from '../ui.js';
 import { dayChart, zonesChart } from './chart.js';
 
-const LVL = { low: '▼ lägre', mid: '● normalt', high: '▲ högre', flat: '● jämnt' };   // jämfört med dygnets snitt (2026-11-28: inte billigt/dyrt)
+const LVL = { low: '▼ lägre', mid: '● normalt', norm: '● normalt', high: '▲ högre', flat: '● jämnt' };   // jämfört med dygnets snitt (2026-11-28: inte billigt/dyrt)
 // Jämnt pris: skillnaden mellan dygnets lägsta och högsta timme under 10 öre/kWh – då spelar det ingen roll när man startar.
 const FLAT = 1000, FLAT_TXT = 'Jämnt pris hela dagen – det spelar ingen roll när du startar.';
 const hourly = (sl) => { const H = 3600000, by = new Map(); for (const x of sl) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); } return [...by].map(([, [s2, n]]) => s2 / n); };
@@ -110,7 +110,8 @@ function zoneTiles(now) {
   const k = today();
   return el('section', { class: 'zones' },
     el('div', { class: 'zone-grid' }, ZONES.map((z) => {
-      const sl = daySlots(k, z), s = stats(sl.map((x) => x.p)), c = curOf(sl, now), lv = c && s ? (isFlat(sl) ? 'flat' : level(c.p, s.mean)) : null, me = z === S.st.zone;
+      // Samma marginal och färger som Dag (2026-11-29).
+      const sl = daySlots(k, z), s = stats(sl.map((x) => x.p)), c = curOf(sl, now), lv = c && s ? (isFlat(sl) ? 'flat' : ({ low: 'low', mid: 'norm', high: 'high' })[bandLevel(c.p, s.mean, S.st.band)]) : null, me = z === S.st.zone;
       return el('button', { class: `zone-tile${lv ? ' lvl-' + lv : ''}${me ? ' me' : ''}`, 'data-act': 'zone', 'data-id': z, 'aria-label': `${z} ${ZONE_NAMES[z]}${me ? ', mitt område' : ''}` },
         el('span', { class: 'zt-head' }, el('b', { text: z }), me ? el('span', { text: 'mitt' }) : null),
         el('span', { class: 'zt-now', text: c ? ore(c.p) : '–' }),
