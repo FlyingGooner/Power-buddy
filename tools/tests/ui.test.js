@@ -10,15 +10,15 @@ const back = async () => { history.back(); await T.real(200); };
 T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async () => {
   await T.until(() => qa('.strip .sc').length >= 2, 'priserna hämtade');
   T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
-  const common = q('.plan[data-common]'), rows = qa('[data-plan]').map((x) => x.dataset.plan);
-  if (common) T.ok(/^\d\d:(00|15|30|45)$/.test(common.dataset.common) && /Billigast|Nu/.test(common.textContent) && !rows.length, 'gemensam tid: bara perioden, inga programrader');
-  else T.ok(rows.length === 2 && rows.every((r) => /^(Hushållsel|Ladda bil) (nu|(imorgon )?fr\. \d\d:(00|15|30|45))$/.test(r)), rows.join(' | '));
+  const steps = qa('.plan .tl3 .tl-step');
+  T.ok(steps.length >= 2 && /^Nu/.test(steps[0].textContent), 'tidslinjen börjar med Nu: ' + steps.map((x) => x.textContent).join(' | '));
+  T.ok(steps.slice(1).every((x) => /\d\d:(00|15|30|45)/.test(x.textContent)), 'tider på kvartar');
   T.ok((q('.now-p') && /öre\/kWh/.test(q('.now-line-txt').textContent)) || (q('.tl3') && /öre\/kWh/.test(q('.tl-top').textContent)), 'priset nu');
   T.ok(!q('.source'), 'ingen källhänvisning på Dag (den står under Inst.)');
   T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
 });
 T.test('planen före kl. 13: nattens priser saknas → prel.', () => {
-  T.ok(qa('.plan .prel').length >= 1 || /prel\./.test(q('.plan').textContent));
+  if (q('.plan .tl-open')) T.ok(qa('.plan .prel').length >= 1 || /prel\./.test(q('.plan').textContent), 'prel. när priser saknas efter');
 });
 T.test('tryck på en rad → detaljer, Bakåt stänger', async () => {
   const row = q('[data-act="prog"][data-id="bil"]');
@@ -63,8 +63,8 @@ T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spa
   change(q('select[data-act="billing"]'), 'hour'); await T.wait();
   T.eq(stored().billing, 'hour');
   await tab('today');
-  const c = q('.plan[data-common]');
-  T.ok(c ? /:00$/.test(c.dataset.common) : qa('[data-plan]').every((x) => /(nu|:00)$/.test(x.dataset.plan)), c ? c.dataset.common : qa('[data-plan]').map((x) => x.dataset.plan).join(' | '));
+  const lbls = qa('.plan .tl3 .tl-lbl').map((x) => x.textContent).filter((x) => /\d\d:\d\d/.test(x));
+  T.ok(lbls.every((x) => /:00/.test(x)), 'hela timmar: ' + lbls.join(' | '));
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
   change(q('select[data-act="billing"]'), 'fixed'); await T.wait();
   await tab('today');

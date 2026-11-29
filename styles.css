@@ -570,3 +570,7 @@ html, body, main, header { touch-action: pan-y; }
 /* Siffran över stapeln får kortets bakgrund så att den inte krockar med grannstapeln. */
 .sc-p { z-index: 2; padding: 0 3px; border-radius: 4px; background: var(--card); }
 .tl-cd { font-size: .8125rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.tl-mid-lv .tl-dot { background: var(--bar-mid); }
+.tl-mid-lv .tl-chg { background: var(--mid-bg); color: var(--mid); }
+.tl3.tl-px::before { background: linear-gradient(90deg, var(--c1), var(--c2) 50%, var(--c3)); }
+.tl3.tl2.tl-px::before { background: linear-gradient(90deg, var(--c1), var(--c2)); }

@@ -8,9 +8,9 @@ Open the app, read the plan at the top, close. That is all.
 
 ## Day
 The Day tab shows one day at a time – today first. Swipe left or tap › for tomorrow (once the prices are out, about 13:00), right or ‹ for earlier days. Tap the heading (↺) to go back to today.
-At the top is a timeline: Now (the price right now) → 🌙 when it gets cheap (the average price then, ▼ how much lower) → when the price rises again (▲ how much). Green = lower, red = higher than the day's average. The time applies to everything that can wait: dishwasher, washing, shower, charging.
+At the top is a timeline: Now (the price right now) → when the two cheapest hours in a row start, among all known prices (the average price then, ▼ how much lower) → when the price rises again (▲ how much). The dots have the same colours as the bars: green = lower, yellow = normal, red = higher than the day's average. The time applies to everything that can wait: dishwasher, washing, shower, charging.
 For a day other than today it shows the day's low period (green) and high period (red), in time order.
-✅ Cheapest now means now is already a good time.
+If the price now is at most 5 % (at least 2 öre) above the lowest, it says best now (yellow) or low price (green), and how long until the price rises (in 42 min).
 prel. means preliminary: not all prices for the night are published yet. Tomorrow's prices arrive about 13:00.
 If the programmes can't start at the same time, one line per programme with its own time is shown instead.
 Below the timeline, Price per hour shows the whole day: the height is the price, the colour lower (▼ green), normal (● yellow) or higher (▲ red) compared with the day's average. If the day's lowest and highest hour differ by less than 10 öre/kWh the bars are grey and the app says Even price – then it doesn't matter when you start. The price is shown at now, the cheapest and the most expensive hour. Hours that have passed are faded.

@@ -8,9 +8,9 @@ Debitering: inget är förvalt – välj det som står på elräkningen eller i 
 
 ## Dag
 Fliken Dag visar en dag i taget – först idag. Svep åt vänster eller tryck › för imorgon (när priserna finns, ca kl. 13), åt höger eller ‹ för tidigare dagar. Tryck på rubriken (↺) för att komma tillbaka till idag.
-Överst är en tidslinje: Nu (priset just nu) → 🌙 när det blir billigt (snittpriset då, ▼ hur mycket lägre) → när priset stiger igen (▲ hur mycket). Grönt = lägre, rött = högre än dygnets snitt. Tiden gäller för allt du kan vänta med: disk, tvätt, dusch, laddning.
+Överst är en tidslinje: Nu (priset just nu) → när de två billigaste timmarna i följd börjar, bland alla priser som finns (snittpriset då, ▼ hur mycket lägre) → när priset stiger igen (▲ hur mycket). Punkterna har samma färg som staplarna: grönt = lägre, gult = normalt, rött = högre än dygnets snitt. Tiden gäller för allt du kan vänta med: disk, tvätt, dusch, laddning.
 För en annan dag än idag visar den dygnets låga period (grönt) och höga period (rött), i tidsordning.
-Står det ✅ Billigast nu är det bra redan nu.
+Är priset nu högst 5 % (minst 2 öre) över det lägsta står det bäst nu (gult) eller lågt pris (grönt), och hur länge det dröjer tills priset stiger (om 42 min).
 prel. betyder preliminär: alla priser för natten är inte publicerade än. Morgondagens priser kommer ca kl. 13.
 Om programmen inte kan starta samtidigt visas en rad per program med egen tid i stället.
 Under tidslinjen visar Pris per timme hela dygnet: höjden är priset, färgen lägre (▼ grönt), normalt (● gult) eller högre (▲ rött) jämfört med dygnets snitt. Skiljer det mindre än 10 öre/kWh mellan dygnets lägsta och högsta timme är staplarna grå och appen säger Jämnt pris – då spelar det ingen roll när du startar. Priset står vid nu, billigaste och dyraste timmen. Timmar som passerat är tonade.

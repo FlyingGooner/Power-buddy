@@ -58,6 +58,44 @@ function risesAt(t, cur) {
   const x = t.find((y) => y.t > cur.t && y.p >= lim);
   return x ? x.t : null;
 }
+// Idag (2026-11-29): ren prisvägledning, oberoende av programmens startfönster.
+// Lägsta 2 timmarna i följd bland kända priser framåt. Är priset nu högst 5 % (minst 2 öre) över dem: bäst nu → när det stiger.
+// Annars: Nu → lägsta perioden (▼ %) → när priset stiger efter den (▲ %). Punkterna färgas som staplarna (mot dygnets snitt).
+function priceCard(now) {
+  const hourly = S.st.billing === 'hour';   // timpris: jämför hela timmar, tider på :00
+  let t = tl();
+  if (hourly) { const H = 3600000, by = new Map(); for (const x of t) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); } t = [...by].sort((a, b) => a[0] - b[0]).map(([h, [s2, n]]) => ({ t: h, p: s2 / n, min: 60 })); }
+  const step = hourly ? 3600000 : 15 * 60000;
+  t = t.filter((x) => x.t + step > now); const cur = t[0];
+  if (!cur || !(now >= cur.t)) return null;
+  const N = hourly ? 2 : 8, avgAt = (i) => { const a = t.slice(i, i + N); return a.length < N ? null : a.reduce((s, x) => s + x.p, 0) / N; };
+  let best = null; for (let i = 0; i + N <= t.length; i++) { const p = avgAt(i); if (p != null && (!best || p < best.p)) best = { i, t: t[i].t, p }; }
+  if (!best) return null;
+  const nowAvg = avgAt(0) ?? cur.p, margin = (p) => Math.max(Math.abs(p) * 0.05, 200);
+  const dsl = daySlots(today()), dm = dsl.length ? dsl.reduce((a, x) => a + x.p, 0) / dsl.length : cur.p;
+  const lvOf = (p) => (isFlat(dsl) ? 'low' : level(p, dm));
+  const icon = (ms) => { const h = new Date(ms).getHours(); return h >= 6 && h < 18 ? '☀️' : '🌙'; };
+  const lastEnd = t[t.length - 1].t + step;
+  let ol;
+  if (cur.p <= best.p + margin(best.p)) {
+    ol = timeline3(cur.p, cur.t, nowAvg, risesAt(t, cur), t, icon(cur.t), false, 'Nu', true)[0];
+  } else {
+    const after = t.slice(best.i + N), lim = best.p + margin(best.p), up = after.find((x) => x.p >= lim);
+    const tomorrow = new Date(best.t).toDateString() !== new Date(now).toDateString();
+    ol = timeline3(cur.p, best.t, best.p, up ? up.t : null, t, icon(best.t), tomorrow, 'Nu')[0];
+    const steps = ol.querySelectorAll('.tl-step');   // färg efter nivå, som staplarna
+    const recolor = (li, lv) => { li.classList.remove('tl-low', 'tl-high', 'tl-mid-lv'); li.classList.add(lv === 'low' ? 'tl-low' : lv === 'high' ? 'tl-high' : 'tl-mid-lv'); };
+    if (steps[0]) recolor(steps[0], lvOf(cur.p));
+    if (steps[1]) recolor(steps[1], lvOf(best.p));
+    if (steps[2] && up) recolor(steps[2], lvOf(up.p));
+    const cv = (lv) => (lv === 'low' ? 'var(--low)' : lv === 'high' ? 'var(--high)' : 'var(--bar-mid)');
+    ol.classList.add('tl-px');
+    ol.style.setProperty('--c1', cv(lvOf(cur.p))); ol.style.setProperty('--c2', cv(lvOf(best.p))); ol.style.setProperty('--c3', up ? cv(lvOf(up.p)) : cv(lvOf(best.p)));
+  }
+  const prel = !!ol.querySelector('.tl-open') || (!daySlots(addDays(today(), 1)).length && best.t + N * step >= lastEnd - 2 * 3600000);   // perioden når slutet på kända priser
+  return el('section', { class: 'card plan', ...(prel ? { 'data-prel': '1' } : {}) }, el('div', { class: 'day-tl' }, ol),
+    noGain() ? el('p', { class: 'muted small plan-note', text: 'Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris.' }) : null);
+}
 function planCard(now, day = false) {   // day = en annan dag än idag: utgå från dagens dyraste timme före den billiga perioden
   const st = S.st, { results, common } = plan(now);
   const rows = st.programs.map((p, i) => {
@@ -247,7 +285,7 @@ export function viewToday() {
     el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Dagen efter', text: '›', disabled: off >= (has1 ? 1 : 0) }));
   const flatDay = isFlat(daySlots(k));
   const pc = flatDay ? el('section', { class: 'card plan flat-card' }, el('p', { class: 'flat-big', text: '😌 Jämnt pris' }), el('p', { class: 'muted', text: FLAT_TXT }))
-    : (other && dayCard(k)) || planCard(vnow, other), tl3 = pc.querySelector('.tl3');
+    : other ? (dayCard(k) || planCard(vnow, other)) : (priceCard(now) || planCard(vnow, other)), tl3 = pc.querySelector('.tl3');
   if (tl3) pc.prepend(el('div', { class: 'tl-top' }, el('span', { class: 'muted small', text: unit(), title: pc.dataset.prel ? 'Preliminär – alla priser för natten är inte publicerade än (ca kl. 13)' : '' }, pc.dataset.prel ? el('span', { class: 'prel', text: ' prel.' }) : null), el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] })));
   const out = [nav, ...(tl3 || other || flatDay ? (flatDay && !other ? [nowLine(now), pc] : [pc]) : [nowLine(now), pc]), stripCard(now, k)];
   dayK = null;
