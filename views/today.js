@@ -284,7 +284,9 @@ export function viewToday() {
     : other ? (dayCard(k) || planCard(vnow, other)) : null, tl3 = pc && pc.querySelector('.tl3');
   if (tl3) pc.prepend(el('div', { class: 'tl-top' }, el('span', { class: 'muted small', text: unit(), title: pc.dataset.prel ? 'Preliminär – alla priser för natten är inte publicerade än (ca kl. 13)' : '' }, pc.dataset.prel ? el('span', { class: 'prel', text: ' prel.' }) : null), el('span', { class: 'zone-chip', text: S.st.zone, title: ZONE_NAMES[S.st.zone] })));
   // Idag (2026-11-29): priset nu, grafen och när du ska använda elen resten av dagen. Ingen tidslinje.
-  const out = other ? [nav, pc, stripCard(now, k)] : [nav, nowLine(now), ...(flatDay ? [pc] : []), stripCard(now, k), ...(flatDay ? [] : [useCard(now)])].filter(Boolean);
+  // Idag: priset nu och grafen i samma kort (2026-11-29).
+  const both = () => { const sc = stripCard(now, k), nc = nowLine(now); sc.querySelector('.strip-h')?.remove(); sc.prepend(...nc.childNodes); sc.classList.add('now-strip', 'now-card'); return sc; };
+  const out = other ? [nav, pc, stripCard(now, k)] : [nav, both(), ...(flatDay ? [pc] : []), ...(flatDay ? [] : [useCard(now)])].filter(Boolean);
   dayK = null;
   return out;
 }
