@@ -313,7 +313,7 @@ function useHead(hours, mean, flat, pn) {
   const join = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} och ${a[a.length - 1]}`);
   // Neutralt: inom marginalen runt snittet (förval 0 = bara exakt snittet) = vanlig färg och grå etikett.
   const near = pn && (S.st.band ? bandLevel(pn[1], mean, S.st.band) === 'mid' : Math.round((pn[1] / mean - 1) * 100) === 0);   // inom marginalen (Inställningar → Pris)
-  const nowCls = flat || near ? 'g-flat' : pn && pn[1] > mean ? 'g-over' : 'g-under';
+  const nowCls = flat ? 'g-flat' : near ? 'g-near' : pn && pn[1] > mean ? 'g-over' : 'g-under';   // normalt = blått
   // Hur mycket över/under dygnets snitt priset nu ligger (2026-11-29).
   const dm = pn && mean > 0 ? Math.round((pn[1] / mean - 1) * 100) : 0;
   const vsMean = pn && !flat && dm !== 0 ? el('span', { class: 'g-vs ' + (near ? 'g-vs-mid' : dm > 0 ? 'g-vs-up' : 'g-vs-down'), text: dm > 0 ? `▲ ${dm} %` : `▼ ${-dm} %` }) : null;
@@ -340,6 +340,10 @@ function useHead(hours, mean, flat, pn) {
   // Idag visas inte Över snittet (grafen visar det) – bara Under snittet, som säger när det blir billigt igen.
   return el('div', { class: 'g-head' }, now, pn && !flat ? null : peaks, again);
 }
+// Förklaring av färgerna (2026-11-29): grönt under, blått normalt (inom marginalen), rött över dagens snitt.
+const legend = (band) => el('p', { class: 'g-legend' }, band
+  ? [el('span', { class: 'lg-lo', text: `▼ under −${band} %` }), el('span', { class: 'lg-norm', text: `● ±${band} %` }), el('span', { class: 'lg-hi', text: `▲ över +${band} %` })]
+  : [el('span', { class: 'lg-lo', text: '▼ under snittet' }), el('span', { class: 'lg-hi', text: '▲ över snittet' })]);
 function graphCard(now, k, isToday) {
   const H = 3600000, sl = daySlots(k), by = new Map();
   for (const x of sl) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); }
@@ -363,7 +367,8 @@ function graphCard(now, k, isToday) {
     el('div', { class: 'strip g-strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
     el('div', { class: 'g-lohi g-3' + (flat ? ' g-flat' : '') },
       stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`, true), stat('g-avg', mean, 'Dagens snitt'), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`, true)),
-    el('p', { class: 'g-unit muted small', text: S.st.band && !flat ? `±${S.st.band} % = normalt · ${unit()}` : unit() }));
+    flat ? null : legend(S.st.band),
+    el('p', { class: 'g-unit muted small', text: unit() }));
 }
 function stripCard(now, k) {
   // Ett dygn i taget (idag eller imorgon, ‹ › och svep). En stapel per timme, höjd efter pris, färg mot dygnets snitt.

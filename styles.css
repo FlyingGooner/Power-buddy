@@ -7,7 +7,7 @@
   --surface: #f1f1f4; --surface-container: #ffffff; --surface-container-high: #e8e8ed;
   --secondary-container: #ffe680; --on-secondary-container: #221b00;
   --on-surface: #1c1b1f; --on-surface-variant: #47464f; --outline: #78767f; --outline-variant: #c9c7cf; --error: #ba1a1a;
-  --low: #2e7d32; --low-bg: #c8e6c9; --mid: #8a6d00; --mid-bg: #fff0b3; --high: #c62828; --high-bg: #ffcdd2; --bar-mid: #f2b705;
+  --low: #2e7d32; --low-bg: #c8e6c9; --mid: #8a6d00; --mid-bg: #fff0b3; --high: #c62828; --high-bg: #ffcdd2; --bar-mid: #f2b705; --norm: #2b5ea7; --norm-bg: #d6e3ff;
   --bg: var(--surface); --card: var(--surface-container); --fg: var(--on-surface); --muted: var(--on-surface-variant);
   --line: var(--outline-variant); --accent: var(--primary); --accent-soft: var(--primary-container);
   --ok: var(--low); --dev: #8a5a00; --cheat: var(--error); --skip: #707973;
@@ -21,7 +21,7 @@
     --surface: #0e0e10; --surface-container: #1a1a1d; --surface-container-high: #26262a;
     --secondary-container: #4a3f00; --on-secondary-container: #ffe680;
     --on-surface: #ececee; --on-surface-variant: #babac1; --outline: #7c7c84; --outline-variant: #34343a; --error: #ffb4ab;
-    --low: #81c784; --low-bg: #1b3a1e; --mid: #ffd84d; --mid-bg: #3a3200; --high: #ef9a9a; --high-bg: #4a1c1c; --bar-mid: #d9a800;
+    --low: #81c784; --low-bg: #1b3a1e; --mid: #ffd84d; --mid-bg: #3a3200; --high: #ef9a9a; --high-bg: #4a1c1c; --bar-mid: #d9a800; --norm: #9cc0f5; --norm-bg: #1d3a5f;
   --dev: #ffb95c; color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -31,7 +31,7 @@
     --surface: #0e0e10; --surface-container: #1a1a1d; --surface-container-high: #26262a;
     --secondary-container: #4a3f00; --on-secondary-container: #ffe680;
     --on-surface: #ececee; --on-surface-variant: #babac1; --outline: #7c7c84; --outline-variant: #34343a; --error: #ffb4ab;
-    --low: #81c784; --low-bg: #1b3a1e; --mid: #ffd84d; --mid-bg: #3a3200; --high: #ef9a9a; --high-bg: #4a1c1c; --bar-mid: #d9a800;
+    --low: #81c784; --low-bg: #1b3a1e; --mid: #ffd84d; --mid-bg: #3a3200; --high: #ef9a9a; --high-bg: #4a1c1c; --bar-mid: #d9a800; --norm: #9cc0f5; --norm-bg: #1d3a5f;
     --dev: #ffb95c; color-scheme: dark;
   }
 }
@@ -231,10 +231,14 @@ html, body { overflow-x: clip; }
 .g-head-peak b { font-size: 22px; line-height: 28px; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--high); }
 .g-head-peak.flat { color: var(--on-surface-variant); }
 .g-again b { color: var(--low); }
-.g-head-now.g-over b { color: var(--high); } .g-head-now.g-under b { color: var(--low); }
+.g-head-now.g-over b { color: var(--high); } .g-head-now.g-under b { color: var(--low); } .g-head-now.g-near b { color: var(--norm); }
+.g-lohi .g-avg b { color: var(--norm); }   /* snittet = normalt = blått */
+.g-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 12px 0 0; font-size: 12px; line-height: 16px; letter-spacing: .4px; }
+.g-legend .lg-lo { color: var(--low); } .g-legend .lg-norm { color: var(--norm); } .g-legend .lg-hi { color: var(--high); }
+.g-legend + .g-unit { margin-top: 4px; }
 .g-vs { display: inline-block; padding: 0 8px; border-radius: var(--r-sm); font-size: 12px; line-height: 24px; font-weight: 500; letter-spacing: .5px; font-variant-numeric: tabular-nums; }
 .g-vs-up { background: var(--high-bg); color: var(--high); } .g-vs-down { background: var(--low-bg); color: var(--low); }
-.g-vs-mid { background: var(--surface-container-high); color: var(--on-surface-variant); }
+.g-vs-mid { background: var(--norm-bg); color: var(--norm); }
 .strip.g-strip { height: 56px; padding-top: 4px; margin-bottom: 24px; }
 .g-lohi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; align-items: start; text-align: center; }
 .g-stat { display: grid; gap: 4px; justify-items: center; align-content: start; }
@@ -243,7 +247,7 @@ html, body { overflow-x: clip; }
 .g-unit { margin: 12px 0 0; text-align: center; font-size: 12px; line-height: 16px; letter-spacing: .4px; }
 .card.sum .g-lohi { margin: 4px 0 8px; }
 /* Inom marginalen runt snittet (Inställningar → Pris): neutral stapel och dag. */
-.sc.lvl-norm .sc-bar { background: var(--outline); } .cal-cell.lvl-norm { background: var(--surface-container-high); }
+.sc.lvl-norm .sc-bar { background: var(--norm); } .cal-cell.lvl-norm { background: var(--norm-bg); }
 .cmp-dd { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-variant-numeric: tabular-nums; }
 
 /* ==========================================================================
