@@ -641,3 +641,10 @@ html, body, main, header { touch-action: pan-y; }
 .g-head-now b { font-size: 2rem; line-height: 1; }
 .g-head-now .g-vs { justify-self: center; align-self: end; margin: 0 0 1px; padding: 0 6px; font-size: .6875rem; line-height: 15px; }
 .g-head-now .funit { justify-self: center; align-self: start; font-size: .6875rem; line-height: 15px; }
+/* Lägst · Snitt · Högst (2026-11-29) */
+.g-lohi.g-3 { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.g-lohi.g-3 .g-stat b { font-size: 1.5rem; }
+.g-lohi.g-3 .funit { font-size: .6875rem; }
+.g-lohi .g-avg b { color: var(--on-surface); }
+.g-lohi .g-vs { margin: 2px 0 0; justify-self: center; }
+.g-lohi.g-3 { align-items: start; } .g-lohi.g-3 .g-stat { align-content: start; }
