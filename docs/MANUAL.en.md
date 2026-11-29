@@ -8,9 +8,8 @@ Open the app, read the plan at the top, close. That is all.
 
 ## Day
 The Day tab shows one day at a time – today first. Swipe left or tap › for tomorrow (once the prices are out, about 13:00), right or ‹ for earlier days. Tap the heading to go back to today.
-At the top is the current price for how you are billed: quarter-hour price, hourly price, month average so far or (with a fixed price) the spot price now.
+Below the chart are three numbers: the current price for how you are billed (quarter-hour price, hourly price, month average so far or (with a fixed price) the spot price now) and the day's lowest and highest hour.
 The chart shows the whole day, one bar per hour: the height is the price, green below the day's average and red above. If the day's lowest and highest hour differ by less than 10 öre/kWh the bars are grey – then it doesn't matter when you use power. Hours that have passed are faded.
-Below the chart are the day's lowest and highest hour.
 Prices are excluding tax and fees, unless you chose With tax and mark-up under Settings → Price.
 
 ## How the time is chosen

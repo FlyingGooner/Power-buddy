@@ -300,7 +300,7 @@ function graphCard(now, k, isToday) {
   for (const x of sl) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); }
   const hours = [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n }));
   const pn = isToday ? priceNow(now) : null;
-  const top = pn ? el('p', { class: 'g-now' }, el('span', { class: 'g-now-l', text: S.st.mode === 'total' ? `${pn[0]} · med skatt och påslag` : pn[0] }), el('b', { text: ore(pn[1]) }), el('span', { class: 'funit', text: ' öre/kWh' })) : null;
+  const top = null;
   if (hours.length < 2) return el('section', { class: 'card graph-card swipe' }, top, el('p', { class: 'muted', text: 'Inga priser för den här dagen' }));
   const mean = hours.reduce((s2, x) => s2 + x.p, 0) / hours.length, lo = lo0(hours), hi = hi0(hours), flat = hi - lo < FLAT, nowH = Math.floor(now / H) * H;
   const cells = hours.map((x) => { const h = new Date(x.t).getHours(), isNow = isToday && x.t === nowH, pc = hi > lo ? 15 + 85 * (x.p - lo) / (hi - lo) : 60;
@@ -308,10 +308,13 @@ function graphCard(now, k, isToday) {
     return el('div', { class: `sc ${flat ? 'lvl-flat' : x.p < mean ? 'lvl-low' : 'lvl-high'}${isNow ? ' now' : ''}${isToday && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
       b, el('span', { class: 'sc-h', text: isNow ? 'nu' : h % 6 === 0 ? String(h).padStart(2, '0') : '' })); });
   const xLo = hours.find((x) => x.p === lo), xHi = hours.find((x) => x.p === hi);
-  const stat = (lbl, x) => el('span', { class: 'g-stat' }, el('span', { class: 'g-stat-l', text: `${lbl} ${hhmm(x.t)}` }), el('b', { text: ore(x.p) }), el('span', { class: 'funit', text: ' öre' }));
-  return el('section', { class: 'card graph-card swipe' }, top,
+  // Under grafen: aktuellt pris (enligt debiteringen, bara idag), lägst och högst – tal stort, etikett under.
+  const stat = (cls, p, lbl) => el('div', { class: 'g-stat ' + cls }, el('b', { text: ore(p) }), el('span', { class: 'g-stat-l', text: lbl }));
+  return el('section', { class: 'card graph-card swipe' },
     el('div', { class: 'strip g-strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
-    el('p', { class: 'g-lohi' }, stat('Lägst', xLo), stat('Högst', xHi)));
+    el('div', { class: 'g-lohi' + (pn ? ' g-3' : '') },
+      pn ? stat('g-now', pn[1], pn[0]) : null, stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`)),
+    el('p', { class: 'g-unit muted small', text: unit() }));
 }
 function stripCard(now, k) {
   // Ett dygn i taget (idag eller imorgon, ‹ › och svep). En stapel per timme, höjd efter pris, färg mot dygnets snitt.
