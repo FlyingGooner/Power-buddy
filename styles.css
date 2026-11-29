@@ -242,6 +242,8 @@ html, body { overflow-x: clip; }
 .g-lohi .g-lo b { color: var(--low); } .g-lohi .g-hi b { color: var(--high); } .g-lohi.g-flat b { color: var(--on-surface); }
 .g-unit { margin: 12px 0 0; text-align: center; font-size: 12px; line-height: 16px; letter-spacing: .4px; }
 .card.sum .g-lohi { margin: 4px 0 8px; }
+/* Inom marginalen runt snittet (Inställningar → Pris): neutral stapel och dag. */
+.sc.lvl-norm .sc-bar { background: var(--outline); } .cal-cell.lvl-norm { background: var(--surface-container-high); }
 .cmp-dd { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-variant-numeric: tabular-nums; }
 
 /* ==========================================================================

@@ -3,7 +3,7 @@
 ## I telefonen (localStorage, prefix `pb.`)
 | Nyckel | Innehåll | Backup |
 |---|---|---|
-| `pb.settings` | `{ version, zone, billing, res, mode, markup, tax, vat, margin, theme, run, programs: [{ id, name, minutes, from, to, days, kw?, note? }], backup }` – se `validate()` och `EXPORT_SCHEMA` i `store.js` | Ja (krypterad, U5) |
+| `pb.settings` | `{ version, zone, billing, res, mode, markup, tax, vat, margin, band, theme, run, programs: [{ id, name, minutes, from, to, days, kw?, note? }], backup }` – se `validate()` och `EXPORT_SCHEMA` i `store.js` | Ja (krypterad, U5) |
 | `pb.prices.<SEx>.<ÅÅÅÅ-MM>` | `{ "DD": [p0, p1, …] }`, heltal i hundradels öre/kWh utan moms, 24/96 värden (23/25 resp. 92/100 vid sommartidsbyte) | Nej – cache, hämtas igen |
 | `pb.meta` | när varje månad senast hämtades (för "Senast uppdaterad") | Nej |
 | `pb.lang`, `pb.pwd`, `pb.install` | språk, backup-koden, installera-raden | Nej |

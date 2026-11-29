@@ -214,3 +214,10 @@ T.test('needMonth: kompletta gamla månader hämtas aldrig igen; imorgon först 
   T.eq([needMonth('SE3', '2026-12', '2026-11-20', 14), needMonth('SE3', '2022-10', '2026-11-20', 14)], [false, false]);
   T.eq(needMonth('SE3', '2026-12', '2026-11-30', 14), true, 'imorgon i nästa månad');
 });
+
+T.test('marginal runt snittet: 0 = hård gräns, 10 % = neutralt däremellan (minst 2 öre)', () => {
+  T.eq([S.bandLevel(12100, 12000, 0), S.bandLevel(12000, 12000, 0), S.bandLevel(11900, 12000, 0)], ['high', 'low', 'low']);
+  T.eq([S.bandLevel(13200, 12000, 10), S.bandLevel(13100, 12000, 10), S.bandLevel(10900, 12000, 10), S.bandLevel(10800, 12000, 10)], ['high', 'mid', 'mid', 'low']);
+  T.eq([S.bandLevel(500, 300, 10), S.bandLevel(400, 300, 10)], ['high', 'mid']);   // minst 2 öre (200)
+  T.eq(S.validate({ band: 10 }).band, 10); T.eq(S.validate({ band: 7 }).band, 0);
+});

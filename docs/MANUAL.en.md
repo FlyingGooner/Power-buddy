@@ -10,9 +10,11 @@ Open the app, look at Day, close. That is all.
 The Day tab shows one day at a time – today first. Swipe left or tap › for tomorrow (once the prices are out, about 13:00), right or ‹ for earlier days. Tap the heading to go back to today.
 At the top is the current price for how you are billed with the period it applies to (Current price 14:45–15:00 with quarter-hour billing, 14:00–15:00 with hourly billing, or Month average 1–29 Nov) and how far above or below today's average it is (▲/▼ %). For other days, Above average is shown, e.g. 12–21 – the same as the red bars.
 Below the chart are the day's lowest hour, today's average (what everything is compared with) and the highest hour, with how far the lowest and highest are below and above the average (▼/▲ %).
-Below average shows the next period when the price is below today's average, across midnight once tomorrow's prices are out (about 13:00): e.g. 21–05 when it is expensive now, or until 05:00 when it is already cheap. The price now is red above the average and green below (within 10 % of the average in the normal colour), with how far above or below the average it is (▲/▼ %).
+Below average shows the next period when the price is below today's average, across midnight once tomorrow's prices are out (about 13:00): e.g. 21–05 when it is expensive now, or until 05:00 when it is already cheap. The price now is red above the average and green below, with how far above or below the average it is (▲/▼ %).
 The chart shows the whole day, one bar per hour: the height is the price, green below the day's average and red above. If the day's lowest and highest hour differ by less than 10 öre/kWh the bars are grey – then it doesn't matter when you use power. Hours that have passed are faded.
 Prices are excluding tax and fees, unless you chose With tax and mark-up under Settings → Price.
+
+Under Settings → Price → Margin around the average you can choose how far from the average the price must be to count as above or below (0 %, 5 %, 10 %, 15 % or 20 %). Default 0 % = exactly the average. With a margin, hours in between are grey, and this is stated at the bottom of the card.
 
 ## All zones
 The Zones tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured lower/normal/higher against the zone's own average (grey when the price is even). Your zone has a frame.
