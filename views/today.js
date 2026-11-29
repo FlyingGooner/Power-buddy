@@ -252,7 +252,7 @@ export function viewToday() {
   // Idag (2026-11-29): priset nu, grafen och när du ska använda elen resten av dagen. Ingen tidslinje.
   // Idag: priset nu och grafen i samma kort (2026-11-29).
   const both = () => { const sc = stripCard(now, k), nc = nowLine(now); sc.querySelector('.strip-h')?.remove(); sc.prepend(...nc.childNodes); sc.classList.add('now-strip', 'now-card'); return sc; };
-  const out = other ? [nav, pc, stripCard(now, k)] : [nav, both(), ...(flatDay ? [pc] : [])].filter(Boolean);   // Använd elen / Undvik borttaget 2026-11-29: grafen räcker
+  const out = [nav, graphCard(now, k, !other)];   // 2026-11-29: bara grafen (pris nu ovanför idag, lägst och högst under)
   dayK = null;
   return out;
 }
@@ -288,6 +288,31 @@ function dayCard(k) {
 }
 
 const hi0 = (h) => Math.max(...h.map((x) => x.p)), lo0 = (h) => Math.min(...h.map((x) => x.p));
+// Dag (2026-11-29): aktuellt pris enligt debiteringen, låg graf (grönt under dygnets snitt, rött över), lägst och högst under.
+function priceNow(now) {
+  const b = S.st.billing, sl = daySlots(today()), cur = sl.find((x) => now >= x.t && now < x.t + x.min * 60000);
+  if (b === 'hour') { const H = 3600000, h = Math.floor(now / H) * H, a = sl.filter((x) => x.t >= h && x.t < h + H); return a.length ? ['Timpris nu', a.reduce((s2, x) => s2 + x.p, 0) / a.length] : null; }
+  if (b === 'month') { const k0 = today(), a = []; for (let d = k0.slice(0, 8) + '01'; d <= k0; d = addDays(d, 1)) a.push(...daySlots(d).filter((x) => x.t <= now)); return a.length ? ['Månadssnitt hittills', a.reduce((s2, x) => s2 + x.p, 0) / a.length] : null; }
+  return cur ? [b === 'fixed' ? 'Spotpris nu' : 'Kvartspris nu', cur.p] : null;
+}
+function graphCard(now, k, isToday) {
+  const H = 3600000, sl = daySlots(k), by = new Map();
+  for (const x of sl) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); }
+  const hours = [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n }));
+  const pn = isToday ? priceNow(now) : null;
+  const top = pn ? el('p', { class: 'g-now' }, el('span', { class: 'g-now-l', text: S.st.mode === 'total' ? `${pn[0]} · med skatt och påslag` : pn[0] }), el('b', { text: ore(pn[1]) }), el('span', { class: 'funit', text: ' öre/kWh' })) : null;
+  if (hours.length < 2) return el('section', { class: 'card graph-card swipe' }, top, el('p', { class: 'muted', text: 'Inga priser för den här dagen' }));
+  const mean = hours.reduce((s2, x) => s2 + x.p, 0) / hours.length, lo = lo0(hours), hi = hi0(hours), flat = hi - lo < FLAT, nowH = Math.floor(now / H) * H;
+  const cells = hours.map((x) => { const h = new Date(x.t).getHours(), isNow = isToday && x.t === nowH, pc = hi > lo ? 15 + 85 * (x.p - lo) / (hi - lo) : 60;
+    const b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`;
+    return el('div', { class: `sc ${flat ? 'lvl-flat' : x.p < mean ? 'lvl-low' : 'lvl-high'}${isNow ? ' now' : ''}${isToday && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
+      b, el('span', { class: 'sc-h', text: isNow ? 'nu' : h % 6 === 0 ? String(h).padStart(2, '0') : '' })); });
+  const xLo = hours.find((x) => x.p === lo), xHi = hours.find((x) => x.p === hi);
+  const stat = (lbl, x) => el('span', { class: 'g-stat' }, el('span', { class: 'g-stat-l', text: `${lbl} ${hhmm(x.t)}` }), el('b', { text: ore(x.p) }), el('span', { class: 'funit', text: ' öre' }));
+  return el('section', { class: 'card graph-card swipe' }, top,
+    el('div', { class: 'strip g-strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
+    el('p', { class: 'g-lohi' }, stat('Lägst', xLo), stat('Högst', xHi)));
+}
 function stripCard(now, k) {
   // Ett dygn i taget (idag eller imorgon, ‹ › och svep). En stapel per timme, höjd efter pris, färg mot dygnets snitt.
   const H = 3600000, k0 = today(), sl = daySlots(k);

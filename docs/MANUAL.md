@@ -7,12 +7,10 @@ Debitering: inget är förvalt – välj det som står på elräkningen eller i 
 Öppna appen, läs planen överst, stäng. Mer behövs inte.
 
 ## Dag
-Fliken Dag visar en dag i taget – först idag. Svep åt vänster eller tryck › för imorgon (när priserna finns, ca kl. 13), åt höger eller ‹ för tidigare dagar. Tryck på rubriken (↺) för att komma tillbaka till idag.
-Överst står priset just nu, i samma färg som stapeln nu (▼ lägre, ● normalt, ▲ högre än dygnets snitt).
-För en annan dag än idag visar den dygnets låga period (grönt) och höga period (rött), i tidsordning.
-prel. betyder preliminär: alla priser för natten är inte publicerade än. Morgondagens priser kommer ca kl. 13.
-Om programmen inte kan starta samtidigt visas en rad per program med egen tid i stället.
-Under tidslinjen visar Pris per timme hela dygnet: höjden är priset, färgen lägre (▼ grönt), normalt (● gult) eller högre (▲ rött) jämfört med dygnets snitt. Skiljer det mindre än 10 öre/kWh mellan dygnets lägsta och högsta timme är staplarna grå och appen säger Jämnt pris – då spelar det ingen roll när du startar. Priset står vid nu, billigaste och dyraste timmen. Timmar som passerat är tonade.
+Fliken Dag visar en dag i taget – först idag. Svep åt vänster eller tryck › för imorgon (när priserna finns, ca kl. 13), åt höger eller ‹ för tidigare dagar. Tryck på rubriken för att komma tillbaka till idag.
+Överst står aktuellt pris enligt hur du debiteras: kvartspris, timpris, månadssnitt hittills eller (vid fast pris) spotpriset nu.
+Grafen visar hela dygnet, en stapel per timme: höjden är priset, grönt under dygnets snitt och rött över. Skiljer det mindre än 10 öre/kWh mellan dygnets lägsta och högsta timme är staplarna grå – då spelar det ingen roll när du använder elen. Timmar som passerat är tonade.
+Under grafen står dygnets lägsta och högsta timme.
 Priserna är utan skatt och avgifter, om du inte valt Med skatt och påslag under Inställningar → Pris.
 
 ## Så väljs tiden

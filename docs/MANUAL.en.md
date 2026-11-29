@@ -7,12 +7,10 @@ Billing: nothing is preselected – choose what your bill or contract says (most
 Open the app, read the plan at the top, close. That is all.
 
 ## Day
-The Day tab shows one day at a time – today first. Swipe left or tap › for tomorrow (once the prices are out, about 13:00), right or ‹ for earlier days. Tap the heading (↺) to go back to today.
-At the top is the price right now, in the same colour as the bar now (▼ lower, ● normal, ▲ higher than the day's average).
-For a day other than today it shows the day's low period (green) and high period (red), in time order.
-prel. means preliminary: not all prices for the night are published yet. Tomorrow's prices arrive about 13:00.
-If the programmes can't start at the same time, one line per programme with its own time is shown instead.
-Below the timeline, Price per hour shows the whole day: the height is the price, the colour lower (▼ green), normal (● yellow) or higher (▲ red) compared with the day's average. If the day's lowest and highest hour differ by less than 10 öre/kWh the bars are grey and the app says Even price – then it doesn't matter when you start. The price is shown at now, the cheapest and the most expensive hour. Hours that have passed are faded.
+The Day tab shows one day at a time – today first. Swipe left or tap › for tomorrow (once the prices are out, about 13:00), right or ‹ for earlier days. Tap the heading to go back to today.
+At the top is the current price for how you are billed: quarter-hour price, hourly price, month average so far or (with a fixed price) the spot price now.
+The chart shows the whole day, one bar per hour: the height is the price, green below the day's average and red above. If the day's lowest and highest hour differ by less than 10 öre/kWh the bars are grey – then it doesn't matter when you use power. Hours that have passed are faded.
+Below the chart are the day's lowest and highest hour.
 Prices are excluding tax and fees, unless you chose With tax and mark-up under Settings → Price.
 
 ## How the time is chosen

@@ -587,3 +587,11 @@ html, body, main, header { touch-action: pan-y; }
 .use-p b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .now-strip { padding: 12px 12px 12px; }
 .now-strip .now-top { margin: 0 4px; } .now-strip .now-line-txt { margin: 2px 4px 10px; }
+/* Dag (2026-11-29): pris nu, låg graf, lägst och högst. */
+.graph-card { padding: 12px 14px; }
+.g-now { display: flex; white-space: nowrap; align-items: baseline; gap: 8px; margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.g-now-l { font-size: .875rem; color: var(--on-surface-variant); }
+.g-now b { font-size: 1.75rem; font-weight: 600; margin-left: auto; }
+.strip.g-strip { height: 55px; padding-top: 4px; margin-bottom: 18px; }
+.g-lohi { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-variant-numeric: tabular-nums; }
+.g-stat { display: flex; align-items: baseline; gap: 6px; } .g-stat-l { font-size: .875rem; color: var(--on-surface-variant); } .g-stat b { font-size: 1.125rem; }
