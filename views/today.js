@@ -118,7 +118,7 @@ function zoneTiles(now) {
         lv ? null : el('span', { class: 'zt-lvl', text: 'Priser saknas' }),   // färgen visar nivån; förklaringen står under rutorna (2026-11-29)
         s ? el('span', { class: 'zt-sub', text: `Snitt ${ore(s.mean)} · ${ore(s.min)}–${ore(s.max)}` }) : null);
     })),
-    el('div', { class: 'zone-legend' }, legend(BAND)),   // färgförklaringen direkt under rutorna
+    el('div', { class: 'zone-legend' }, el('p', { class: 'zl-what', text: 'Färg = priset nu mot zonens snitt' }), legend(BAND)),   // färgförklaringen direkt under rutorna
     zoneLines(k, now));
 }
 function zoneLines(k, now) {
