@@ -390,13 +390,14 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
   const tmHead = tmo ? el('p', { class: 'tm-head' }, el('span', { text: tmo.tm }), vsPrev) : null;   // 2026-11-30: alltid den mindre formen, inte utfällbar
   if (tmo && !tmo.open) {
     const sm = (cls, lbl, p) => el('span', { class: 'tm-s ' + cls }, `${lbl} `, el('b', { text: ore(p) }));
-    return el('section', { class: 'card graph-card tm-card' }, tmHead, strip,
-      el('p', { class: 'tm-sum' + (flat ? ' g-flat' : '') }, sm('g-lo', `Lägst ${hhmm(xLo.t)}`, xLo.p), sm('g-avg', 'Snitt', mean), sm('g-hi', `Högst ${hhmm(xHi.t)}`, xHi.p)),
+    return el('section', { class: 'card graph-card tm-card' }, tmHead,
+      el('p', { class: 'tm-sum' + (flat ? ' g-flat' : '') }, sm('g-lo', `Lägst ${hhmm(xLo.t)}`, xLo.p), sm('g-avg', 'Snitt', mean), sm('g-hi', `Högst ${hhmm(xHi.t)}`, xHi.p)), strip,
       null);
   }
-  return el('section', { class: 'card graph-card swipe' + (tmo ? ' tm-card' : '') }, tmHead || useHead(hours, mean, flat, pn), strip,
+  return el('section', { class: 'card graph-card swipe' + (tmo ? ' tm-card' : '') }, tmHead || useHead(hours, mean, flat, pn),   // 2026-11-30: siffrorna ovanför grafen
     el('div', { class: 'g-lohi g-3' + (flat ? ' g-flat' : '') },
       stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`, true), stat('g-avg', mean, 'Dagens snitt'), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`, true)),
+    strip,
     null);
 }
 function stripCard(now, k) {
