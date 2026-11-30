@@ -9,18 +9,18 @@ Open the app, look at Day, close. That is all.
 ## Day
 The Day tab shows one day at a time – today first. Below every day the next day is shown in its own card headed Tomorrow's average (below Yesterday: Today's average). Before tomorrow's prices are out it says Prices arrive around 14:00. The card is smaller: a low chart and Lowest · Average · Highest, with how far the lowest and highest are below and above that day's average. After the heading it says how much dearer or cheaper the next day is than the day above (average vs average), e.g. Tomorrow's average ▼ 29 % (red dearer, green cheaper, blue about the same). Swipe right or tap ‹ for earlier days and › to go forward again; Day in the menu always takes you back to today.
 At the top is the current price for how you are billed, with the period it applies to (the average for the hour you are in, e.g. Current price 14:00–15:00 – the same as the now bar in the chart; with a monthly average, Month average 1–29 Nov instead), and how far above or below today's average it is (▲/▼ %).
-The chart shows the whole day, one bar per hour. The height is the price and the colour shows how it compares with today's average: green more than 5 % below, blue within ±5 % (normal) and red more than 5 % above. Hours that have passed are faded. If the day's lowest and highest hour differ by less than 10 öre/kWh everything is grey and it says Even price – then it doesn't matter when you use power.
+The chart shows the whole day, one bar per hour. The height is the price and the colour shows how it compares with today's average: green more than 10 % below, blue within ±10 % (normal) and red more than 10 % above. Hours that have passed are faded. If the day's lowest and highest hour differ by less than 10 öre/kWh everything is grey and it says Even price – then it doesn't matter when you use power.
 Below the chart are the day's lowest hour, today's average (what everything is compared with) and the highest hour, with how far the lowest and highest are below and above the average. The colours are explained at the bottom of the card.
-The 5 % limit (at least 2 öre) around the average means only hours close to the average are blue, so cheap and expensive hours stand out.
+The 10 % limit (at least 2 öre) was chosen from a year of real prices: it gives about 9 red and 10 green hours a day, so the peaks stand out clearly.
 Prices are excluding tax and fees, unless you chose With tax and mark-up under Settings → Price.
 
 ## Sweden
-The Sweden tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured as on Day against the zone's own average: green below, blue normal (±5 %), red above, grey when the price is even. The colours are explained below the tiles. Your zone has a frame.
+The Sweden tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured as on Day against the zone's own average: green below, blue normal (±10 %), red above, grey when the price is even. The colours are explained below the tiles. Your zone has a frame.
 Tap a tile to see that zone's day. There you find Make it my zone.
 Below the tiles a line chart shows all zones in one graph, so the difference between e.g. SE1 and SE4 is visible.
 
 ## Month
-Month: every day green more than 5 % below the month's average, blue within ±5 % and red more than 5 % above (explained below the calendar), with the day's average price in small text. Below are the lowest day, the month's average and the highest day (with ▼/▲ % against the average), and a comparison with last month and the same month last year (e.g. vs October, vs November 2025).
+Month: every day green more than 10 % below the month's average, blue within ±10 % and red more than 10 % above (explained below the calendar), with the day's average price in small text. Below are the lowest day, the month's average and the highest day (with ▼/▲ % against the average), and a comparison with last month and the same month last year (e.g. vs October, vs November 2025).
 Change month with ‹ › or by swiping. Tap the heading to go back to now. Tap a day to see that day.
 
 ## Programmes
