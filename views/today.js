@@ -359,7 +359,7 @@ function useHead(hours, mean, flat, pn) {
 }
 // Förklaring av färgerna (2026-11-29): grönt under, blått normalt (inom marginalen), rött över dagens snitt.
 export const legend = (band) => el('p', { class: 'g-legend' }, band
-  ? [el('span', { class: 'lg-lo', text: `▼ under −${band} %` }), el('span', { class: 'lg-norm', text: `● ±${band} %` }), el('span', { class: 'lg-hi', text: `▲ över +${band} %` })]
+  ? [el('span', { class: 'lg-lo', text: `▼ −${band} %` }), el('span', { class: 'lg-norm', text: `● ±${band} %` }), el('span', { class: 'lg-hi', text: `▲ +${band} %` }), el('span', { class: 'lg-vs', text: 'mot snittet' })]   // 2026-11-30: kortare, "mot snittet" på egen rad under
   : [el('span', { class: 'lg-lo', text: '▼ under snittet' }), el('span', { class: 'lg-hi', text: '▲ över snittet' })]);
 function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = { tm: rubrik, open } för Imorgon som dragspel (2026-11-30)
   const H = 3600000, sl = daySlots(k), by = new Map();

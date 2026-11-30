@@ -235,6 +235,7 @@ html, body { overflow-x: clip; }
 .g-lohi .g-avg b { color: var(--norm); }   /* snittet = normalt = blått */
 .g-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 12px 0 0; font-size: 12px; line-height: 16px; letter-spacing: .4px; }
 .g-legend .lg-lo { color: var(--low); } .g-legend .lg-norm { color: var(--norm); } .g-legend .lg-hi { color: var(--high); }
+.g-legend .lg-vs { flex-basis: 100%; text-align: center; color: var(--on-surface-variant); }
 .g-legend + .g-unit { margin-top: 4px; }
 .g-vs { display: inline-block; padding: 0 8px; border-radius: var(--r-sm); font-size: 12px; line-height: 24px; font-weight: 500; letter-spacing: .5px; font-variant-numeric: tabular-nums; }
 .g-vs-up { background: var(--high-bg); color: var(--high); } .g-vs-down { background: var(--low-bg); color: var(--low); }
