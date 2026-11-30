@@ -40,6 +40,7 @@ Postnummersökningen är ungefärlig. Gränserna följer elnätet, inte postnumm
 ## Varifrån priserna kommer
 Elpriser tillhandahålls av Elpriset just nu.se.
 En GitHub Action hämtar priserna några gånger om dagen (ca 13:30, 15:00 och 18:00), kontrollerar dem och sparar dem som filer på appens egen sida. Appen hämtar bara därifrån – din telefon pratar aldrig med någon annan.
+Har priserna inte uppdaterats (det saknas priser för idag, eller för imorgon efter kl. 18) visar Dag en röd ruta överst med vilken dag de senaste priserna gäller.
 Priserna sparas i telefonen, så appen fungerar utan nät med det som redan hämtats. Rensa dem under Inställningar → Data.
 
 ## Bakåt

@@ -67,3 +67,14 @@ jobs:
         run: |
           echo "Backfill stoppade – se loggen ovan. Månaderna före felet är sparade; kör igen för att fortsätta."
           exit 1
+  # Håll vid liv (2026-11-30): GitHub stänger av schemalagda körningar i repon utan aktivitet på 60 dagar. Att slå på
+  # arbetsflödet via API:t nollställer den räkningen – inga commits behövs. Körs varje gång, tar några sekunder.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write   # bara det här jobbet
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/prices.yml/enable"

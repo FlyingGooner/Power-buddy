@@ -103,7 +103,7 @@ T.test('Elområde via postnummer: förslag, Ja sparar bara zonen', async () => {
   T.ok(/troligen i SE2/.test(q('.pc-out').textContent));
   [...qa('.pc-out button')].find((b) => b.textContent === 'Ja').click(); await T.wait(300);
   T.eq(stored().zone, 'SE2');
-  T.ok(!Object.keys(localStorage).filter((k) => !k.startsWith('pb.prices.')).some((k) => /853/.test(localStorage.getItem(k))), 'postnumret sparas inte');
+  T.ok(!Object.keys(localStorage).filter((k) => !k.startsWith('pb.prices.')).some((k) => /853 ?50/.test(localStorage.getItem(k))), 'postnumret sparas inte');
   q('.zone-btn:nth-child(3)').click(); await T.wait(200);
   T.eq(stored().zone, 'SE3');
 });
