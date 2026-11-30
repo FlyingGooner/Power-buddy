@@ -255,8 +255,10 @@ export function viewToday() {
   // Idag: priset nu och grafen i samma kort (2026-11-29).
   const both = () => { const sc = stripCard(now, k), nc = nowLine(now); sc.querySelector('.strip-h')?.remove(); sc.prepend(...nc.childNodes); sc.classList.add('now-strip', 'now-card'); return sc; };
   // Idag: dagens kort och, när morgondagens priser finns (ca kl. 13), Imorgon under. Färgförklaringen bara en gång, längst ner (2026-11-30).
-  const tm = !other && has1;
-  const out = [nav, graphCard(now, k, !other, !tm), tm ? graphCard(now, k1, false, true, { tm: `Imorgon · ${longDate(k1)}`, open: !!S.tmOpen }) : null];
+  // Dagen efter som dragspel under varje dag (2026-11-30): under Igår står Idag, under Idag Imorgon (när priserna finns).
+  const kn = addDays(k, 1), nOff = off + 1, nName = nOff === 0 ? 'Idag' : nOff === 1 ? 'Imorgon' : nOff === -1 ? 'Igår' : null;
+  const tm = daySlots(kn).length > 0;
+  const out = [nav, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nName ? `${nName} · ${longDate(kn)}` : longDate(kn), open: !!S.tmOpen }) : null];
   dayK = null;
   return out;
 }
