@@ -357,7 +357,7 @@ function graphCard(now, k, isToday) {
   const cells = hours.map((x) => { const h = new Date(x.t).getHours(), isNow = isToday && x.t === nowH, pc = hi > lo ? 15 + 85 * (x.p - lo) / (hi - lo) : 60;
     const b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`;
     return el('div', { class: `sc ${flat ? 'lvl-flat' : 'lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(x.p, mean)]}${isNow ? ' now' : ''}${isToday && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
-      b, el('span', { class: 'sc-h', text: isNow ? 'nu' : h % 6 === 0 ? String(h).padStart(2, '0') : '' })); });
+      b, el('span', { class: 'sc-h', text: isNow ? 'nu' : h % 6 === 0 && !(isToday && Math.abs(x.t - nowH) <= 3600000) ? String(h).padStart(2, '0') : ''   /* timmen intill "nu" visas inte (krockade, 2026-11-30) */ })); });
   const xLo = hours.find((x) => x.p === lo), xHi = hours.find((x) => x.p === hi);
   // Under grafen: aktuellt pris (enligt debiteringen, bara idag), lägst och högst – etikett över, tal stort.
   // Lägst · Snitt · Högst (2026-11-29): snittet i mitten, det allt jämförs mot; lägst och högst med % mot snittet.
