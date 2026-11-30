@@ -256,7 +256,7 @@ export function viewToday() {
   const both = () => { const sc = stripCard(now, k), nc = nowLine(now); sc.querySelector('.strip-h')?.remove(); sc.prepend(...nc.childNodes); sc.classList.add('now-strip', 'now-card'); return sc; };
   // Idag: dagens kort och, när morgondagens priser finns (ca kl. 13), Imorgon under. Färgförklaringen bara en gång, längst ner (2026-11-30).
   const tm = !other && has1;
-  const out = [nav, graphCard(now, k, !other, !tm), tm ? [el('h2', { class: 'tm-h', text: `Imorgon · ${longDate(k1)}` }), graphCard(now, k1, false)] : null];
+  const out = [nav, graphCard(now, k, !other, !tm), tm ? graphCard(now, k1, false, true, { tm: `Imorgon · ${longDate(k1)}`, open: !!S.tmOpen }) : null];
   dayK = null;
   return out;
 }
@@ -349,7 +349,7 @@ function useHead(hours, mean, flat, pn) {
 const legend = (band) => el('p', { class: 'g-legend' }, band
   ? [el('span', { class: 'lg-lo', text: `▼ under −${band} %` }), el('span', { class: 'lg-norm', text: `● ±${band} %` }), el('span', { class: 'lg-hi', text: `▲ över +${band} %` })]
   : [el('span', { class: 'lg-lo', text: '▼ under snittet' }), el('span', { class: 'lg-hi', text: '▲ över snittet' })]);
-function graphCard(now, k, isToday, withLegend = true) {
+function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = { tm: rubrik, open } för Imorgon som dragspel (2026-11-30)
   const H = 3600000, sl = daySlots(k), by = new Map();
   for (const x of sl) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); }
   const hours = [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n }));
@@ -368,8 +368,16 @@ function graphCard(now, k, isToday, withLegend = true) {
   // Samma upplägg i alla tre: etikett, och talet med % överst och öre/kWh under till höger (snittet: tom plats för % så att talen står i linje).
   // 2026-11-29 förenklat: bara etikett och tal (färgen visar under/över snittet, enheten står en gång längst ner).
   const stat = (cls, p, lbl, pct) => el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('b', { text: ore(p) }), pct ? vs(p) : null);   // % mot snittet under talet
-  return el('section', { class: 'card graph-card swipe' }, useHead(hours, mean, flat, pn),
-    el('div', { class: 'strip g-strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
+  const strip = el('div', { class: 'strip g-strip' + (tmo && !tmo.open ? ' g-strip-sm' : ''), role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells);
+  // Imorgon ihopfälld: rubrikrad med pil, halv graf och en rad Lägst · Snitt · Högst. Tryck fäller ut till samma kort som idag.
+  const tmHead = tmo ? el('button', { class: 'tm-head', 'data-act': 'tmtoggle', 'aria-expanded': String(!!tmo.open) }, el('span', { text: tmo.tm }), el('span', { class: 'tm-chev', 'aria-hidden': 'true', text: tmo.open ? '▾' : '▸' })) : null;
+  if (tmo && !tmo.open) {
+    const sm = (cls, lbl, p) => el('span', { class: 'tm-s ' + cls }, `${lbl} `, el('b', { text: ore(p) }));
+    return el('section', { class: 'card graph-card tm-card', 'data-act': 'tmtoggle' }, tmHead, strip,
+      el('p', { class: 'tm-sum' + (flat ? ' g-flat' : '') }, sm('g-lo', `Lägst ${hhmm(xLo.t)}`, xLo.p), sm('g-avg', 'Snitt', mean), sm('g-hi', `Högst ${hhmm(xHi.t)}`, xHi.p)),
+      flat || !withLegend ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() }));
+  }
+  return el('section', { class: 'card graph-card swipe' + (tmo ? ' tm-card' : '') }, tmHead || useHead(hours, mean, flat, pn), strip,
     el('div', { class: 'g-lohi g-3' + (flat ? ' g-flat' : '') },
       stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`, true), stat('g-avg', mean, 'Dagens snitt'), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`, true)),
     flat || !withLegend ? null : legend(BAND),

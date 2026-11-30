@@ -7,7 +7,7 @@ Debitering: inget är förvalt – välj det som står på elräkningen eller i 
 Öppna appen, titta på Dag, stäng. Mer behövs inte.
 
 ## Dag
-Fliken Dag visar en dag i taget – först idag. När morgondagens priser finns (ca kl. 13) står Imorgon i ett eget kort under idag. Svep åt höger eller tryck ‹ för tidigare dagar och › för att gå framåt igen; Dag i menyn tar dig alltid tillbaka till idag.
+Fliken Dag visar en dag i taget – först idag. När morgondagens priser finns (ca kl. 13) står Imorgon i ett eget kort under idag – ihopfällt med en låg graf och Lägst · Snitt · Högst på en rad. Tryck på kortet för att fälla ut det. Svep åt höger eller tryck ‹ för tidigare dagar och › för att gå framåt igen; Dag i menyn tar dig alltid tillbaka till idag.
 Överst står aktuellt pris enligt hur du debiteras, med perioden det gäller (Aktuellt pris 14:45–15:00 med kvartspris, 14:00–15:00 med timpris, eller Månadssnitt 1–29 nov), och hur mycket över eller under dagens snitt det ligger (▲/▼ %).
 Grafen visar hela dygnet, en stapel per timme. Höjden är priset och färgen visar hur det ligger mot dagens snitt: grönt mer än 10 % under, blått inom ±10 % (normalt) och rött mer än 10 % över. Timmar som passerat är tonade. Skiljer det mindre än 10 öre/kWh mellan dygnets lägsta och högsta timme är allt grått och det står Jämnt pris – då spelar det ingen roll när du använder elen.
 Under grafen står dygnets lägsta timme, dagens snitt (det allt jämförs mot) och den högsta timmen, med hur mycket lägsta och högsta ligger under och över snittet. Färgerna förklaras längst ner i kortet.
