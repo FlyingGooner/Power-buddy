@@ -119,7 +119,7 @@ export function viewSettings() {
       sec('apps', 'Alla mina appar', 'Öppna, ladda ner, GitHub', appsList()),
       helpCard()),
     source(), updated(),
-    el('p', { class: 'muted small center', text: `Power buddy v${self.APP_VERSION} · hämtar bara från sin egen sida` }),
+    el('p', { class: 'muted small center', text: `Power buddy v${self.APP_VERSION} · inget konto, skickar inget om dig` }),
   ];
 }
 

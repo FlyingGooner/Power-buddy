@@ -321,7 +321,7 @@ I18N.add({
   [/^Snitt (.+)$/, 'Average $1'], [/^(SE\d) (.+) · mitt$/, (g, tr) => `${g[1]} ${tr(g[2])} · mine`], [/^(.+) · mitt$/, (g, tr) => `${tr(g[1])} · mine`], [/^(SE\d) (.+), mitt område$/, (g, tr) => `${g[1]} ${tr(g[2])}, my zone`],
   [/^Senaste backup: (.+)$/, 'Last backup: $1'], [/^Senaste backup: (.+)\. Spara en ny så att du inte tappar din data\.$/, 'Last backup: $1. Save a new one so you do not lose your data.'],
   [/^Förval (\d+) öre\/kWh \(2026, utan moms\)\. Vissa kommuner i norr har lägre skatt\.$/, 'Preset $1 öre/kWh (2026, without VAT). Some municipalities in the north have a lower tax.'],
-  [/^Power buddy v(.+) · hämtar bara från sin egen sida$/, 'Power buddy v$1 · only fetches from its own site'],
+  [/^Power buddy v(.+) · inget konto, skickar inget om dig$/, 'Power buddy v$1 · no account, sends nothing about you'],
   [/^(\d+) h (\d+) min$/, '$1 h $2 min'],
   [/^(.+) · (.+)$/, (g, tr) => `${tr(g[1])} · ${tr(g[2])}`],
   [/^(.+) nu$/, (g, tr) => `${tr(g[1])} now`],
