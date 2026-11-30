@@ -389,7 +389,9 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
   }
   const tmHead = tmo ? el('p', { class: 'tm-head' }, el('span', { text: tmo.tm })) : null;   // 2026-11-30: alltid den mindre formen, inte utfällbar
   if (tmo && !tmo.open) {
-    const sm = (cls, lbl, p) => el('span', { class: 'tm-s ' + cls }, `${lbl} `, el('b', { text: ore(p) }));
+    // Lägst/Högst med % mot den dagens snitt, som på dagens kort (2026-11-30).
+    const pctEl = (p) => { const d = mean > 0 ? Math.round((p / mean - 1) * 100) : 0; return flat || !d ? null : el('span', { class: 'g-vs tm-vs g-vs-' + (d > 0 ? 'up' : 'down'), text: d > 0 ? `▲ ${d} %` : `▼ ${-d} %` }); };
+    const sm = (cls, lbl, p) => el('span', { class: 'tm-s ' + cls }, `${lbl} `, el('b', { text: ore(p) }), pctEl(p));
     return el('section', { class: 'card graph-card tm-card' }, tmHead,
       el('p', { class: 'tm-sum' + (flat ? ' g-flat' : '') }, sm('g-lo', `Lägst ${hhmm(xLo.t)}`, xLo.p), el('span', { class: 'tm-s g-avg' }, 'Snitt ', el('b', { text: ore(mean) }), vsPrev ? el('span', { class: 'g-vs g-vs-' + vsPrev.cls + ' tm-vs', text: vsPrev.text }) : null), sm('g-hi', `Högst ${hhmm(xHi.t)}`, xHi.p)), strip,
       null);
