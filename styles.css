@@ -388,6 +388,7 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .zone-btn span { font-size: .8125rem; color: var(--on-surface-variant); }
 .zone-btn.on { background: var(--secondary-container); border-color: transparent; color: var(--on-secondary-container); }
 .zone-btn.on b::after { content: ' ✓'; }
+.zone-btn.hint { border: 2px solid var(--primary-text); }   /* förslag från postnumret */
 .welcome { width: min(420px, calc(100vw - 32px)); }
 .welcome .segs { margin: 12px 0; }
 .welcome-actions { display: flex; margin-top: 8px; }

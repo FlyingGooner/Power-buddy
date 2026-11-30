@@ -166,25 +166,25 @@ export async function openImport(text) {
 let welcomeDlg = null;
 function autoPassword() { if (!savedPassword() && rememberOn()) try { localStorage.setItem(PWD_KEY, Backup.generatePassword()); } catch { /* blocked */ } }
 // Postnummerrutan (välkomstrutan och Inställningar → Elområde). onPick(zone) när användaren bekräftar.
+// 2026-11-30 förenklat: uppslag medan man skriver (ingen Sök/Ja), förslaget markeras bland områdesknapparna – tryck på det.
 export function zonePicker(onPick, current = null) {
   const out = el('div', { class: 'pc-out', role: 'status' });
-  const inp = el('input', { type: 'text', inputmode: 'numeric', autocomplete: 'postal-code', maxlength: 6, placeholder: 't.ex. 853 50', 'aria-label': 'Postnummer', class: 'pc-in' });
+  const inp = el('input', { type: 'text', inputmode: 'numeric', autocomplete: 'postal-code', maxlength: 6, placeholder: 'Postnummer, t.ex. 853 50', 'aria-label': 'Postnummer', class: 'pc-in' });
+  let hit = null;
+  const btns = ZONES.map((z) => Object.assign(el('button', { type: 'button', class: 'zone-btn' + (z === current ? ' on' : ''), 'aria-pressed': String(z === current), 'data-z': z }, el('b', { text: z }), el('span', { text: ZONE_NAMES[z] })), { onclick: () => onPick(z) }));
   const look = () => {
-    const r = lookupZone(inp.value, self.PB_ZONES);
-    if (!r) { out.replaceChildren(el('p', { class: 'import-error small', text: 'Skriv fem siffror, t.ex. 853 50.' })); return; }
-    const pc = inp.value.replace(/\s+/g, '').slice(0, 3);
-    out.replaceChildren(...[el('p', { text: `Postnummer ${pc} xx ligger troligen i ${r.zone} (${ZONE_NAMES[r.zone]}). Stämmer det?` }),
-      r.near ? el('p', { class: 'muted small', text: `Ligger nära gränsen mellan ${[r.zone, r.near].sort().join(' och ')} – kolla elområdet på din elräkning.` }) : null,
-      el('div', { class: 'pc-actions' },
-        Object.assign(el('button', { type: 'button', class: 'btn-text', text: 'Välj själv' }), { onclick: () => { out.replaceChildren(); zones.querySelector('button')?.focus(); } }),
-        Object.assign(el('button', { type: 'button', class: 'btn-filled pill', text: 'Ja' }), { onclick: () => { inp.value = ''; onPick(r.zone); } }))].filter(Boolean));
+    const digits = inp.value.replace(/\D/g, '');
+    hit = digits.length === 5 ? lookupZone(digits, self.PB_ZONES) : null;
+    for (const b of btns) b.classList.toggle('hint', !!hit && b.dataset.z === hit.zone);
+    out.replaceChildren(...(hit ? [el('p', { text: `Troligen ${hit.zone} – tryck på det.` }),
+      hit.near ? el('p', { class: 'muted small', text: `Ligger nära gränsen mellan ${[hit.zone, hit.near].sort().join(' och ')} – kolla elområdet på din elräkning.` }) : null].filter(Boolean)
+      : digits.length >= 5 ? [el('p', { class: 'import-error small', text: 'Skriv fem siffror, t.ex. 853 50.' })] : []));
   };
-  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); look(); } });
-  const zones = el('div', { class: 'zone-btns', role: 'group', 'aria-label': 'Elområde' }, ZONES.map((z) =>
-    Object.assign(el('button', { type: 'button', class: 'zone-btn' + (z === current ? ' on' : ''), 'aria-pressed': String(z === current) }, el('b', { text: z }), el('span', { text: ZONE_NAMES[z] })), { onclick: () => onPick(z) })));
+  inp.addEventListener('input', look);
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (hit) { inp.value = ''; onPick(hit.zone); } } });
   return el('div', { class: 'zone-pick' },
-    el('div', { class: 'pick-row' }, inp, Object.assign(el('button', { type: 'button', class: 'weigh-save', text: 'Sök' }), { onclick: look })),
-    out, el('p', { class: 'muted small', text: 'Eller välj själv:' }), zones,
+    el('div', { class: 'pick-row' }, inp), out,
+    el('div', { class: 'zone-btns', role: 'group', 'aria-label': 'Elområde' }, btns),
     el('p', { class: 'muted small', text: 'Postnumret sparas inte och skickas ingenstans – uppslaget görs i appen.' }));
 }
 function fillWelcome() {
@@ -207,7 +207,7 @@ function fillWelcome() {
     el('h2', { id: 'wl-title', text: 'Välkommen!' }),
     el('p', { class: 'muted small', text: `Steg ${step} av 3` }),
     step === 1 ? [el('p', { text: 'Välj språk.' }), segs] : step === 3 ? billingStep() : [
-      el('p', { text: 'Vilket elområde bor du i? Skriv ditt postnummer, eller välj själv.' }),
+      el('p', { text: 'Vilket elområde bor du i? Välj, eller skriv postnumret så visar appen vilket.' }),
       zonePicker((z) => { S.st.zone = z; S.wstep = 3; fillWelcome(); }, null),
       el('p', { class: 'muted small', text: 'Har du använt appen förut? Läs in din backup-fil för att få tillbaka inställningar och program.' }),
       el('div', { class: 'welcome-actions' }, el('label', { class: 'btn-file' }, 'Jag har en backup-fil', file))],
