@@ -677,3 +677,6 @@ html, body, main, header { touch-action: pan-y; }
 .tm-sum .tm-s, .graph-card .g-lohi.g-3 .g-stat { align-content: start; }
 .tm-sum .tm-s:not(:has(.g-vs))::after, .graph-card .g-lohi.g-3 .g-stat:not(:has(.g-vs))::after { content: '\00a0'; display: block; font-size: 12px; line-height: 16px; }
 .tm-sum .tm-vs { font-size: 12px; line-height: 16px; }
+/* Procenten i en neutral pill inne i de tonade rutorna (2026-11-30): kortets bakgrund, pil och färg i texten. */
+.tm-sum .tm-vs, .graph-card .g-lohi.g-3 .g-vs { justify-self: center; margin-top: 2px; padding: 0 8px; border-radius: var(--r-full); background: var(--surface-container); font-size: 12px; line-height: 18px; font-weight: 600; }
+.tm-sum .tm-s:not(:has(.g-vs))::after, .graph-card .g-lohi.g-3 .g-stat:not(:has(.g-vs))::after { line-height: 20px; }
