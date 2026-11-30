@@ -111,7 +111,7 @@ export function stats(vals) {
 // band > 0 = inom band % (minst 2 öre) är 'mid' (normalt, neutral färg).
 // Fast 10 % (2026-11-29): utrett mot ett års riktiga priser i SE1, SE3 och SE4 – 10 % ger ca 9 röda och 10 gröna timmar per dag,
 // 4 h grönt i följd 97 % av dagarna och tydligare besparing än 0 %; valet 5–15 % gjorde nästan ingen skillnad, så inställningen togs bort.
-export const BAND = 10;
+export const BAND = 5;   // 2026-11-30: snävare, ±5 % (användarens val)
 export function bandLevel(p, mean, band = BAND) {
   if (!band) return p > mean ? 'high' : 'low';
   const thr = Math.max(Math.abs(mean) * band / 100, 200);

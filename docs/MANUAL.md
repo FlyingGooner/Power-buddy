@@ -9,18 +9,18 @@ Debitering: inget är förvalt – välj det som står på elräkningen eller i 
 ## Dag
 Fliken Dag visar en dag i taget – först idag. Under varje dag står dagen efter i ett eget kort med rubriken Morgondagens snitt (under Igår: Dagens snitt). Innan morgondagens priser har kommit står det Priserna kommer ca kl. 14. Kortet är mindre: en låg graf och Lägst · Snitt · Högst, med hur mycket lägst och högst ligger under och över den dagens snitt. Efter rubriken står hur mycket dyrare eller billigare dagen efter är än dagen ovanför (snitt mot snitt), t.ex. Morgondagens snitt ▼ 29 % (rött dyrare, grönt billigare, blått ungefär samma). Svep åt höger eller tryck ‹ för tidigare dagar och › för att gå framåt igen; Dag i menyn tar dig alltid tillbaka till idag.
 Överst står aktuellt pris enligt hur du debiteras, med perioden det gäller (snittet för timmen du är i, t.ex. Aktuellt pris 14:00–15:00 – samma som stapeln nu i grafen; med månadssnitt i stället Månadssnitt 1–29 nov), och hur mycket över eller under dagens snitt det ligger (▲/▼ %).
-Grafen visar hela dygnet, en stapel per timme. Höjden är priset och färgen visar hur det ligger mot dagens snitt: grönt mer än 10 % under, blått inom ±10 % (normalt) och rött mer än 10 % över. Timmar som passerat är tonade. Skiljer det mindre än 10 öre/kWh mellan dygnets lägsta och högsta timme är allt grått och det står Jämnt pris – då spelar det ingen roll när du använder elen.
+Grafen visar hela dygnet, en stapel per timme. Höjden är priset och färgen visar hur det ligger mot dagens snitt: grönt mer än 5 % under, blått inom ±5 % (normalt) och rött mer än 5 % över. Timmar som passerat är tonade. Skiljer det mindre än 10 öre/kWh mellan dygnets lägsta och högsta timme är allt grått och det står Jämnt pris – då spelar det ingen roll när du använder elen.
 Under grafen står dygnets lägsta timme, dagens snitt (det allt jämförs mot) och den högsta timmen, med hur mycket lägsta och högsta ligger under och över snittet. Färgerna förklaras längst ner i kortet.
-Gränsen 10 % (minst 2 öre) är vald efter ett års riktiga priser: den ger ungefär 9 röda och 10 gröna timmar per dag, så att topparna syns tydligt.
+Gränsen 5 % (minst 2 öre) runt snittet gör att bara timmar nära snittet blir blå, så att billiga och dyra timmar syns tydligt.
 Priserna är utan skatt och avgifter, om du inte valt Med skatt och påslag under Inställningar → Pris.
 
 ## Sverige
-Fliken Sverige visar alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat som på Dag mot zonens eget snitt: grönt under, blått normalt (±10 %), rött över, grått vid jämnt pris. Färgerna förklaras under rutorna. Ditt område har en ram.
+Fliken Sverige visar alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat som på Dag mot zonens eget snitt: grönt under, blått normalt (±5 %), rött över, grått vid jämnt pris. Färgerna förklaras under rutorna. Ditt område har en ram.
 Tryck på en ruta för att se den zonens dygn. Där finns Gör till mitt område.
 Under rutorna visar ett linjediagram alla zoner i samma graf, så att skillnaden mellan t.ex. SE1 och SE4 syns.
 
 ## Månad
-Månad: varje dag grön mer än 10 % under månadens snitt, blå inom ±10 % och röd mer än 10 % över (förklaras under kalendern), med dagens medelpris i liten text. Under står lägsta dag, månadens snitt och högsta dag (med ▼/▲ % mot snittet), och jämförelse med förra månaden och samma månad i fjol (t.ex. Mot oktober, Mot november 2025).
+Månad: varje dag grön mer än 5 % under månadens snitt, blå inom ±5 % och röd mer än 5 % över (förklaras under kalendern), med dagens medelpris i liten text. Under står lägsta dag, månadens snitt och högsta dag (med ▼/▲ % mot snittet), och jämförelse med förra månaden och samma månad i fjol (t.ex. Mot oktober, Mot november 2025).
 Byt månad med ‹ › eller genom att svepa. Tryck på rubriken för att komma tillbaka till nu. Tryck på en dag för att se den dagen.
 
 ## Program
