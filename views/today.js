@@ -340,7 +340,8 @@ function useHead(hours, mean, flat, pn) {
     if (txt) again = el('p', { class: 'g-head-peak g-again' }, el('span', { class: 'g-head-l', text: 'Under snittet' }), el('b', { text: txt }));
   }
   // Idag visas inte Över snittet (grafen visar det) – bara Under snittet, som säger när det blir billigt igen.
-  return el('div', { class: 'g-head' }, now, pn && !flat ? null : peaks, again);
+  // 2026-11-30: raderna Över/Under snittet borttagna – grafen visar samma sak. Kvar: aktuellt pris (idag) och Jämnt pris (jämn dag).
+  return now || flat ? el('div', { class: 'g-head' }, now, flat ? peaks : null) : null;
 }
 // Förklaring av färgerna (2026-11-29): grönt under, blått normalt (inom marginalen), rött över dagens snitt.
 const legend = (band) => el('p', { class: 'g-legend' }, band

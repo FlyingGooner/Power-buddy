@@ -7,14 +7,12 @@ Debitering: inget är förvalt – välj det som står på elräkningen eller i 
 Öppna appen, titta på Dag, stäng. Mer behövs inte.
 
 ## Dag
-Fliken Dag visar en dag i taget – först idag. Svep åt vänster eller tryck › för imorgon (när priserna finns, ca kl. 13), åt höger eller ‹ för tidigare dagar. Tryck på rubriken för att komma tillbaka till idag.
-Överst står aktuellt pris enligt hur du debiteras med perioden det gäller (Aktuellt pris 14:45–15:00 med kvartspris, 14:00–15:00 med timpris, eller Månadssnitt 1–29 nov) och hur mycket över eller under dagens snitt det ligger (▲/▼ %). För andra dagar står Över snittet, t.ex. 12–21 – samma som de röda staplarna.
-Under grafen står dygnets lägsta timme, dagens snitt (det allt jämförs mot) och den högsta timmen, med hur mycket lägsta och högsta ligger under och över snittet (▼/▲ %).
-Under snittet visar nästa period då priset ligger under dagens snitt, också över midnatt när morgondagens priser finns (ca kl. 13): t.ex. 21–05 när det är dyrt nu, eller till 05:00 när det redan är billigt. Priset nu är rött över snittet och grönt under, med hur mycket över eller under snittet det ligger (▲/▼ %).
-Grafen visar hela dygnet, en stapel per timme: höjden är priset, grönt under dygnets snitt och rött över. Skiljer det mindre än 10 öre/kWh mellan dygnets lägsta och högsta timme är staplarna grå – då spelar det ingen roll när du använder elen. Timmar som passerat är tonade.
+Fliken Dag visar en dag i taget – först idag. Svep åt vänster eller tryck › för imorgon (när priserna finns, ca kl. 13), åt höger eller ‹ för tidigare dagar. Tryck på Dag i menyn för att komma tillbaka till idag.
+Överst står aktuellt pris enligt hur du debiteras, med perioden det gäller (Aktuellt pris 14:45–15:00 med kvartspris, 14:00–15:00 med timpris, eller Månadssnitt 1–29 nov), och hur mycket över eller under dagens snitt det ligger (▲/▼ %).
+Grafen visar hela dygnet, en stapel per timme. Höjden är priset och färgen visar hur det ligger mot dagens snitt: grönt mer än 10 % under, blått inom ±10 % (normalt) och rött mer än 10 % över. Timmar som passerat är tonade. Skiljer det mindre än 10 öre/kWh mellan dygnets lägsta och högsta timme är allt grått och det står Jämnt pris – då spelar det ingen roll när du använder elen.
+Under grafen står dygnets lägsta timme, dagens snitt (det allt jämförs mot) och den högsta timmen, med hur mycket lägsta och högsta ligger under och över snittet. Färgerna förklaras längst ner i kortet.
+Gränsen 10 % (minst 2 öre) är vald efter ett års riktiga priser: den ger ungefär 9 röda och 10 gröna timmar per dag, så att topparna syns tydligt.
 Priserna är utan skatt och avgifter, om du inte valt Med skatt och påslag under Inställningar → Pris.
-
-Grönt, blått och rött räknas mot dagens snitt med en fast marginal på 10 % (minst 2 öre): mer än 10 % under snittet är grönt, inom ±10 % blått (normalt) och mer än 10 % över rött. Färgerna förklaras längst ner i kortet. Gränsen är vald efter ett års riktiga priser: den ger ungefär 9 röda och 10 gröna timmar per dag.
 
 ## Sverige
 Fliken Sverige visar alla fyra elområden i rutor: priset nu (stort), dagens snitt och lägst–högst, färgat som på Dag mot zonens eget snitt: grönt under, blått normalt (±10 %), rött över, grått vid jämnt pris. Färgerna förklaras under rutorna. Ditt område har en ram.

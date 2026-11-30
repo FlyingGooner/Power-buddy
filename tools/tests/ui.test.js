@@ -16,14 +16,13 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
   T.ok(!q('.source'), 'ingen källhänvisning på Dag (den står under Inst.)');
   T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
 });
-T.test('Dag: överst priset nu med % mot snittet, Under snittet, bara tal under grafen', async () => {
+T.test('Dag: överst priset nu med % mot snittet, bara tal under grafen', async () => {
   await tab('today');
   T.ok(/^Aktuellt pris \d\d:\d\d–\d\d:\d\d\d+([▲▼] \d+ %)?$/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
   T.ok(/g-(over|under|near|flat)/.test(q('.g-head-now').className), 'priset nu färgat som stapeln');
   T.ok(q('.g-legend .lg-lo') && q('.g-legend .lg-hi'), 'färgerna förklaras längst ner');
-  T.ok(!/Över snittet/.test(q('.g-head').textContent), 'idag: ingen rad Över snittet (grafen visar det)');
+  T.ok(!/Över snittet|Under snittet/.test(q('.g-head').textContent), 'inga rader Över/Under snittet (grafen visar det)');
   T.ok(!q('.g-lohi .funit') && !q('.g-lohi .g-avg .g-vs'), 'Lägst/Snitt/Högst: tal, % bara på lägst och högst');
-  const ag = q('.g-again'); if (ag) T.ok(/^Under snittet(\d\d–\d\d|från \d\d:\d\d(, hela natten)?|till (minst )?\d\d:\d\d|hela natten)$/.test(ag.textContent), ag.textContent);
   T.ok(!q('.g-tm'), 'inga Imorgon-rader');
   T.eq(qa('.g-lohi .g-stat').map((x) => x.querySelector('.g-stat-l').textContent.split(' ')[0]), ['Lägst', 'Dagens', 'Högst'], 'Lägst, Snitt och Högst under grafen');
 });

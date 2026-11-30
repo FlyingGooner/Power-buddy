@@ -7,14 +7,12 @@ Billing: nothing is preselected – choose what your bill or contract says (most
 Open the app, look at Day, close. That is all.
 
 ## Day
-The Day tab shows one day at a time – today first. Swipe left or tap › for tomorrow (once the prices are out, about 13:00), right or ‹ for earlier days. Tap the heading to go back to today.
-At the top is the current price for how you are billed with the period it applies to (Current price 14:45–15:00 with quarter-hour billing, 14:00–15:00 with hourly billing, or Month average 1–29 Nov) and how far above or below today's average it is (▲/▼ %). For other days, Above average is shown, e.g. 12–21 – the same as the red bars.
-Below the chart are the day's lowest hour, today's average (what everything is compared with) and the highest hour, with how far the lowest and highest are below and above the average (▼/▲ %).
-Below average shows the next period when the price is below today's average, across midnight once tomorrow's prices are out (about 13:00): e.g. 21–05 when it is expensive now, or until 05:00 when it is already cheap. The price now is red above the average and green below, with how far above or below the average it is (▲/▼ %).
-The chart shows the whole day, one bar per hour: the height is the price, green below the day's average and red above. If the day's lowest and highest hour differ by less than 10 öre/kWh the bars are grey – then it doesn't matter when you use power. Hours that have passed are faded.
+The Day tab shows one day at a time – today first. Swipe left or tap › for tomorrow (once the prices are out, about 13:00), right or ‹ for earlier days. Tap Day in the menu to go back to today.
+At the top is the current price for how you are billed, with the period it applies to (Current price 14:45–15:00 with quarter-hour billing, 14:00–15:00 with hourly billing, or Month average 1–29 Nov), and how far above or below today's average it is (▲/▼ %).
+The chart shows the whole day, one bar per hour. The height is the price and the colour shows how it compares with today's average: green more than 10 % below, blue within ±10 % (normal) and red more than 10 % above. Hours that have passed are faded. If the day's lowest and highest hour differ by less than 10 öre/kWh everything is grey and it says Even price – then it doesn't matter when you use power.
+Below the chart are the day's lowest hour, today's average (what everything is compared with) and the highest hour, with how far the lowest and highest are below and above the average. The colours are explained at the bottom of the card.
+The 10 % limit (at least 2 öre) was chosen from a year of real prices: it gives about 9 red and 10 green hours a day, so the peaks stand out clearly.
 Prices are excluding tax and fees, unless you chose With tax and mark-up under Settings → Price.
-
-Green, blue and red are measured against today's average with a fixed margin of 10 % (at least 2 öre): more than 10 % below the average is green, within ±10 % blue (normal) and more than 10 % above red. The colours are explained at the bottom of the card. The limit was chosen from a year of real prices: it gives about 9 red and 10 green hours a day.
 
 ## Sweden
 The Sweden tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured as on Day against the zone's own average: green below, blue normal (±10 %), red above, grey when the price is even. The colours are explained below the tiles. Your zone has a frame.
