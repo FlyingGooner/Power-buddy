@@ -387,13 +387,14 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
     const pm = tmo.prev.reduce((a, x) => a + x.p, 0) / tmo.prev.length, d = pm > 0 ? Math.round((mean / pm - 1) * 100) : 0, lv = bandLevel(mean, pm);
     vsPrev = { cls: lv === 'high' ? 'up' : lv === 'low' ? 'down' : 'mid', text: d > 0 ? `▲ ${d} %` : d < 0 ? `▼ ${-d} %` : '±0 %' };   // pil och färg räcker (2026-11-30)   // snittet blått, bara procenten i färg (2026-11-30)
   }
-  const tmHead = tmo ? el('p', { class: 'tm-head' }, el('span', { text: tmo.tm })) : null;   // 2026-11-30: alltid den mindre formen, inte utfällbar
+  // Snittets skillnad mot dagen ovanför står direkt efter rubriken (2026-11-30): "Kommande dag ▼ 29 %".
+  const tmHead = tmo ? el('p', { class: 'tm-head' }, el('span', { text: tmo.tm }), vsPrev ? el('span', { class: 'g-vs tm-hvs g-vs-' + vsPrev.cls, text: vsPrev.text }) : null) : null;   // 2026-11-30: alltid den mindre formen, inte utfällbar
   if (tmo && !tmo.open) {
     // Lägst/Högst med % mot den dagens snitt, som på dagens kort (2026-11-30).
     const pctEl = (p) => { const d = mean > 0 ? Math.round((p / mean - 1) * 100) : 0; return flat || !d ? null : el('span', { class: 'g-vs tm-vs g-vs-' + (d > 0 ? 'up' : 'down'), text: d > 0 ? `▲ ${d} %` : `▼ ${-d} %` }); };
     const sm = (cls, lbl, p) => el('span', { class: 'tm-s ' + cls }, `${lbl} `, el('b', { text: ore(p) }), pctEl(p));
     return el('section', { class: 'card graph-card tm-card' }, tmHead,
-      el('p', { class: 'tm-sum' + (flat ? ' g-flat' : '') }, sm('g-lo', `Lägst ${hhmm(xLo.t)}`, xLo.p), el('span', { class: 'tm-s g-avg' }, 'Snitt ', el('b', { text: ore(mean) }), vsPrev ? el('span', { class: 'g-vs g-vs-' + vsPrev.cls + ' tm-vs', text: vsPrev.text }) : null), sm('g-hi', `Högst ${hhmm(xHi.t)}`, xHi.p)), strip,
+      el('p', { class: 'tm-sum' + (flat ? ' g-flat' : '') }, sm('g-lo', `Lägst ${hhmm(xLo.t)}`, xLo.p), el('span', { class: 'tm-s g-avg' }, 'Snitt ', el('b', { text: ore(mean) })), sm('g-hi', `Högst ${hhmm(xHi.t)}`, xHi.p)), strip,
       null);
   }
   return el('section', { class: 'card graph-card swipe' + (tmo ? ' tm-card' : '') }, tmHead || useHead(hours, mean, flat, pn),   // 2026-11-30: siffrorna ovanför grafen
