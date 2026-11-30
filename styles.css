@@ -624,3 +624,4 @@ html, body, main, header { touch-action: pan-y; }
 .strip.g-strip.g-strip-sm { height: 28px; margin-bottom: 24px; }
 .tm-sum { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
 .tm-sum b { font-size: 14px; font-weight: 500; } .tm-sum .g-lo b { color: var(--low); } .tm-sum .g-avg b { color: var(--norm); } .tm-sum .g-hi b { color: var(--high); } .tm-sum.g-flat b { color: var(--on-surface); }
+.tm-wait { padding: 14px 16px; } .tm-wait .tm-head { margin: 0 0 2px; cursor: default; } .tm-wait p.muted { margin: 0; }

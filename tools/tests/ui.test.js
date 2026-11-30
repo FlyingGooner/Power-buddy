@@ -11,7 +11,7 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
   await T.until(() => qa('.strip .sc').length >= 2, 'priserna hämtade');
   T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
   T.ok(!q('.tl3'), 'ingen tidslinje på Dag');
-  T.ok(q('.graph-card .g-strip') && q('.g-head-now') && /Lägst/.test(q('.g-lohi').textContent) && qa('main .card').length === 1, 'bara grafkortet: pris nu, graf, lägst/högst');
+  T.ok(q('.graph-card .g-strip') && q('.g-head-now') && /Lägst/.test(q('.g-lohi').textContent) && qa('main .card:not(.tm-card)').length === 1, 'bara grafkortet: pris nu, graf, lägst/högst');
   T.ok(qa('.g-strip .sc').every((x) => /lvl-(low|high|norm|flat)/.test(x.className)), 'grönt, rött eller grått (marginal)');
   T.ok(!q('.source'), 'ingen källhänvisning på Dag (den står under Inst.)');
   T.ok(self.__fetchLog.every((u) => /^data\/prices\/SE[1-4]\/\d{4}-\d\d\.json$/.test(u)), 'bara egna prisfiler: ' + self.__fetchLog.join(','));
@@ -29,7 +29,7 @@ T.test('Dag: överst priset nu med % mot snittet, bara tal under grafen', async 
 T.test('remsa 24 h och raden om imorgon (före kl. 13: kommer ca kl. 13)', () => {
   T.ok(q('.sc.now') && qa('.sc').length >= 23 && qa('.sc').every((x) => /lvl-(low|norm|high|flat)/.test(x.className)), 'idag, ett dygn');
   T.ok(q('[data-act="tday"][data-id="1"]').disabled, 'ingen pil framåt från idag');
-  T.ok(!q('.tm-h'), 'före kl. 13: inget Imorgon-kort');
+  T.ok(q('.tm-wait') && /Priserna kommer ca kl\. 14/.test(q('.tm-wait').textContent) && !q('.tm-card:not(.tm-wait)'), 'före kl. 13: Imorgon säger när priserna kommer');
 });
 T.test('Dag: bakåt till igår och tidigare, rubriken tillbaka till idag', async () => {
   q('[data-act="tday"][data-id="-1"]').click(); await T.wait(300);
