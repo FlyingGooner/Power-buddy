@@ -350,7 +350,7 @@ function useHead(hours, mean, flat, pn) {
   return now || flat ? el('div', { class: 'g-head' }, now, flat ? peaks : null) : null;
 }
 // Förklaring av färgerna (2026-11-29): grönt under, blått normalt (inom marginalen), rött över dagens snitt.
-const legend = (band) => el('p', { class: 'g-legend' }, band
+export const legend = (band) => el('p', { class: 'g-legend' }, band
   ? [el('span', { class: 'lg-lo', text: `▼ under −${band} %` }), el('span', { class: 'lg-norm', text: `● ±${band} %` }), el('span', { class: 'lg-hi', text: `▲ över +${band} %` })]
   : [el('span', { class: 'lg-lo', text: '▼ under snittet' }), el('span', { class: 'lg-hi', text: '▲ över snittet' })]);
 function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = { tm: rubrik, open } för Imorgon som dragspel (2026-11-30)

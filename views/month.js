@@ -1,7 +1,8 @@
 // Vy: Månad – kalenderrutnät, varje dag grön under månadens snitt och röd över (2026-11-29, som Dag) (med siffran i liten text). ‹ › och svep byter månad.
 import { bandLevel, monthDays, shiftMonth, level, pct, shown, stats, parseKey } from '../store.js';
 import { S, el, today, monthName, shortDate, ore, timeline } from '../ui.js';
-import { unit, daySlots } from './today.js';
+import { unit, daySlots, legend } from './today.js';
+import { BAND } from '../store.js';
 
 // Medel för en följd av dagar: medel av dagarnas medel (dagar utan priser hoppas över).
 function periodStats(keys, zone = S.st.zone) {
@@ -36,7 +37,8 @@ export function viewMonth() {
       el('div', { class: 'cal-grid' }, WD.map((w) => el('span', { class: 'cal-wd', text: w })),
         Array.from({ length: lead }, () => el('span', { class: 'cal-cell empty' })),
         m.per.map((d) => el('button', { class: `cal-cell${d.s ? ' lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(d.s.mean, m.mean)] : ' none'}${d.k === today() ? ' today' : ''}`, 'data-act': 'day', 'data-k': d.k, 'aria-label': `${shortDate(d.k)}${d.s ? ', medel ' + ore(d.s.mean) : ''}` },
-          el('span', { class: 'cal-n', text: String(Number(d.k.slice(8))) }), el('span', { class: 'cal-p', text: d.s ? ore(d.s.mean) : '' }))))),
+          el('span', { class: 'cal-n', text: String(Number(d.k.slice(8))) }), el('span', { class: 'cal-p', text: d.s ? ore(d.s.mean) : '' })))),
+      el('div', { class: 'm-legend' }, el('p', { class: 'zl-what', text: 'Färg = dagens snitt mot månadens snitt' }), legend(BAND))),   // som Dag och Sverige (2026-11-30)
     el('section', { class: 'card sum' },
       // Som Dag (2026-11-29): Lägst · Månadens snitt · Högst, färgade, med % mot snittet under lägst och högst.
       el('div', { class: 'g-lohi g-3' }, mStat('g-lo', lo, lo ? `Lägst ${shortDate(lo.k)}` : 'Lägst', m.mean), mStat('g-avg', m.mean != null ? { s: { mean: m.mean } } : null, 'Månadens snitt'), mStat('g-hi', hi, hi ? `Högst ${shortDate(hi.k)}` : 'Högst', m.mean)),

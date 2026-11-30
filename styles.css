@@ -625,3 +625,4 @@ html, body, main, header { touch-action: pan-y; }
 .tm-sum b { font-size: 14px; font-weight: 500; } .tm-sum .g-lo b { color: var(--low); } .tm-sum .g-avg b { color: var(--norm); } .tm-sum .g-hi b { color: var(--high); } .tm-sum.g-flat b { color: var(--on-surface); }
 .tm-wait { padding: 14px 16px; } .tm-wait .tm-head { margin: 0 0 2px; cursor: default; } .tm-wait p.muted { margin: 0; }
 .g-foot { margin: 10px 0 0; text-align: center; } .g-foot .g-legend { margin: 0; } .g-foot .g-unit { margin: 2px 0 0; }
+.m-legend { margin: 12px 0 0; text-align: center; } .m-legend .g-legend { margin: 0; }
