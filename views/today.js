@@ -369,9 +369,11 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
   const top = null;
   if (hours.length < 2) return el('section', { class: 'card graph-card swipe' }, top, el('p', { class: 'muted', text: 'Inga priser för den här dagen' }));
   const mean = hours.reduce((s2, x) => s2 + x.p, 0) / hours.length, lo = lo0(hours), hi = hi0(hours), flat = hi - lo < FLAT, nowH = Math.floor(now / H) * H;
-  const cells = hours.map((x) => { const h = new Date(x.t).getHours(), isNow = isToday && x.t === nowH, pc = hi > lo ? 15 + 85 * (x.p - lo) / (hi - lo) : 60;
+  // Stapeln "nu" visar samma pris som Aktuellt pris (kvart, eller timme vid timpris) så att färgen stämmer med rutan (2026-11-30).
+  const cells = hours.map((x) => { const h = new Date(x.t).getHours(), isNow = isToday && x.t === nowH, xp = isNow && pn && S.st.billing !== 'month' ? pn[1] : x.p,
+    pc = hi > lo ? Math.min(100, Math.max(5, 15 + 85 * (xp - lo) / (hi - lo))) : 60;
     const b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`;
-    return el('div', { class: `sc ${flat ? 'lvl-flat' : 'lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(x.p, mean)]}${isNow ? ' now' : ''}${isToday && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(x.p)} öre/kWh` },
+    return el('div', { class: `sc ${flat ? 'lvl-flat' : 'lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(xp, mean)]}${isNow ? ' now' : ''}${isToday && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(xp)} öre/kWh` },
       b, el('span', { class: 'sc-h', text: isNow ? 'nu' : h % 6 === 0 && !(isToday && Math.abs(x.t - nowH) <= 3600000) ? String(h).padStart(2, '0') : ''   /* timmen intill "nu" visas inte (krockade, 2026-11-30) */ })); });
   const xLo = hours.find((x) => x.p === lo), xHi = hours.find((x) => x.p === hi);
   // Under grafen: aktuellt pris (enligt debiteringen, bara idag), lägst och högst – etikett över, tal stort.
