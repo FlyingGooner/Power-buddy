@@ -306,14 +306,14 @@ function dayCard(k) {
 const hi0 = (h) => Math.max(...h.map((x) => x.p)), lo0 = (h) => Math.min(...h.map((x) => x.p));
 // Dag (2026-11-29): aktuellt pris enligt debiteringen, låg graf (grönt under dygnets snitt, rött över), lägst och högst under.
 const MON = ['jan', 'feb', 'mars', 'apr', 'maj', 'juni', 'juli', 'aug', 'sep', 'okt', 'nov', 'dec'];
-function priceNow(now) {   // [etikett med vilken period priset gäller, pris]
+function priceNow(now) {   // [etikett med vilken period priset gäller, pris] – 2026-11-30: timmens snitt (som grafen), utom månadssnitt
   const b = S.st.billing, sl = daySlots(today()), cur = sl.find((x) => now >= x.t && now < x.t + x.min * 60000);
-  if (b === 'hour') { const H = 3600000, h = Math.floor(now / H) * H, a = sl.filter((x) => x.t >= h && x.t < h + H); return a.length ? [`Aktuellt pris ${hhmm(h)}–${hhmm(h + H)}`, a.reduce((s2, x) => s2 + x.p, 0) / a.length] : null; }
+  if (b !== 'month') { const H = 3600000, h = Math.floor(now / H) * H, a = sl.filter((x) => x.t >= h && x.t < h + H); return a.length ? [`Aktuellt pris ${hhmm(h)}–${hhmm(h + H)}`, a.reduce((s2, x) => s2 + x.p, 0) / a.length] : null; }
   if (b === 'month') {
     const k0 = today(), a = []; for (let d = k0.slice(0, 8) + '01'; d <= k0; d = addDays(d, 1)) a.push(...daySlots(d).filter((x) => x.t <= now));
     return a.length ? [`Månadssnitt 1–${Number(k0.slice(8))} ${MON[Number(k0.slice(5, 7)) - 1]}`, a.reduce((s2, x) => s2 + x.p, 0) / a.length] : null;
   }
-  return cur ? [`Aktuellt pris ${hhmm(cur.t)}–${hhmm(cur.t + cur.min * 60000)}`, cur.p] : null;
+  return null;
 }
 // Rubrik över grafen (2026-11-29): aktuellt pris (bara idag) och Över snittet = timmar i följd över dygnets snitt (de röda staplarna).
 const hoursOf = (k) => { const H = 3600000, by = new Map(); for (const x of daySlots(k)) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); } return [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n })); };
@@ -369,8 +369,8 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
   const top = null;
   if (hours.length < 2) return el('section', { class: 'card graph-card swipe' }, top, el('p', { class: 'muted', text: 'Inga priser för den här dagen' }));
   const mean = hours.reduce((s2, x) => s2 + x.p, 0) / hours.length, lo = lo0(hours), hi = hi0(hours), flat = hi - lo < FLAT, nowH = Math.floor(now / H) * H;
-  // Stapeln "nu" visar samma pris som Aktuellt pris (kvart, eller timme vid timpris) så att färgen stämmer med rutan (2026-11-30).
-  const cells = hours.map((x) => { const h = new Date(x.t).getHours(), isNow = isToday && x.t === nowH, xp = isNow && pn && S.st.billing !== 'month' ? pn[1] : x.p,
+  // Stapeln "nu" = timmens snitt = Aktuellt pris (2026-11-30).
+  const cells = hours.map((x) => { const h = new Date(x.t).getHours(), isNow = isToday && x.t === nowH, xp = x.p,
     pc = hi > lo ? Math.min(100, Math.max(5, 15 + 85 * (xp - lo) / (hi - lo))) : 60;
     const b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`;
     return el('div', { class: `sc ${flat ? 'lvl-flat' : 'lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(xp, mean)]}${isNow ? ' now' : ''}${isToday && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(xp)} öre/kWh` },

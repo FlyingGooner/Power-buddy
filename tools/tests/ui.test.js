@@ -18,7 +18,7 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
 });
 T.test('Dag: överst priset nu med % mot snittet, bara tal under grafen', async () => {
   await tab('today');
-  T.ok(/^Aktuellt pris \d\d:\d\d–\d\d:\d\d\d+([▲▼] \d+ %)?$/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
+  T.ok(/^Aktuellt pris \d\d:00–\d\d:00\d+([▲▼] \d+ %)?$/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
   T.ok(/g-(over|under|near|flat)/.test(q('.g-head-now').className), 'priset nu färgat som stapeln');
   T.ok(q('.g-legend .lg-lo') && q('.g-legend .lg-hi'), 'färgerna förklaras längst ner');
   T.ok(!/Över snittet|Under snittet/.test(q('.g-head').textContent), 'inga rader Över/Under snittet (grafen visar det)');
@@ -67,7 +67,7 @@ T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spa
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
   change(q('select[data-act="billing"]'), 'fixed'); await T.wait();
   await tab('today');
-  T.ok(/^Aktuellt pris \d\d:\d\d–/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
+  T.ok(/^Aktuellt pris \d\d:00–\d\d:00/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
   change(q('select[data-act="billing"]'), 'quarter'); await T.wait();
   await tab('today');
