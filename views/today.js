@@ -1,6 +1,6 @@
 // Vy: Idag (dashboard) – Planen överst (en rad per program), priset nu och dygnets diagram i mitt område, alla zoner (2×2-rutor + linjediagram).
 // Lager: dagsvy (från Vecka/Månad), en stapel, ett program i planen och en zons dygn (S.zone). Rendering: el()/svg(), aldrig HTML.
-import { BAND, bandLevel, parseKey, addDays, wallTime, FIRST_DAY, planAll, cheapUntil, savingKr, kwOf, backtest, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
+import { BAND, bandLevel, addDays, wallTime, FIRST_DAY, planAll, cheapUntil, savingKr, kwOf, backtest, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
 import { S, el, today, longDate, ore, timeline } from '../ui.js';
 import { dayChart, zonesChart } from './chart.js';
 
@@ -258,7 +258,7 @@ export function viewToday() {
   // Dagen efter som dragspel under varje dag (2026-11-30): under Igår står Idag, under Idag Imorgon (när priserna finns).
   const kn = addDays(k, 1), nOff = off + 1, nName = nOff === 0 ? 'Idag' : nOff === 1 ? 'Imorgon' : nOff === -1 ? 'Igår' : null;
   const tm = daySlots(kn).length > 0;
-  const out = [nav, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: wdName(kn), open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: wdName(kn) })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
+  const out = [nav, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: 'Kommande dag', open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: 'Kommande dag' })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
   // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
   out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() })));
   dayK = null;
@@ -353,8 +353,6 @@ function useHead(hours, mean, flat, pn) {
 const legend = (band) => el('p', { class: 'g-legend' }, band
   ? [el('span', { class: 'lg-lo', text: `▼ under −${band} %` }), el('span', { class: 'lg-norm', text: `● ±${band} %` }), el('span', { class: 'lg-hi', text: `▲ över +${band} %` })]
   : [el('span', { class: 'lg-lo', text: '▼ under snittet' }), el('span', { class: 'lg-hi', text: '▲ över snittet' })]);
-// Rubrik för dagen efter: bara veckodagen, t.ex. "Måndag" (2026-11-30).
-const wdName = (k) => { const s = parseKey(k).toLocaleDateString(self.I18N?.locale?.() || 'sv-SE', { weekday: 'long' }); return s.charAt(0).toUpperCase() + s.slice(1); };
 function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = { tm: rubrik, open } för Imorgon som dragspel (2026-11-30)
   const H = 3600000, sl = daySlots(k), by = new Map();
   for (const x of sl) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); }
