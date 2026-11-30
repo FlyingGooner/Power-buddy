@@ -681,3 +681,5 @@ html, body, main, header { touch-action: pan-y; }
 .tm-sum .tm-vs, .graph-card .g-lohi.g-3 .g-vs { justify-self: center; margin-top: 2px; padding: 0 8px; border-radius: var(--r-full); background: var(--surface-container); font-size: 12px; line-height: 18px; font-weight: 600; }
 .tm-sum .tm-s:not(:has(.g-vs))::after, .graph-card .g-lohi.g-3 .g-stat:not(:has(.g-vs))::after { line-height: 20px; }
 .tm-head { justify-content: flex-start; gap: 8px; } .tm-head .tm-hvs { padding: 0 8px; border-radius: var(--r-full); background: var(--surface-container-high); font-size: 13px; line-height: 20px; font-weight: 600; }
+/* 2026-11-30: % vid Aktuellt pris i samma bubbla som under Lägst/Högst */
+.g-head-now .g-vs { padding: 0 10px; border-radius: var(--r-full); background: var(--surface-container); font-size: 14px; line-height: 24px; font-weight: 600; }
