@@ -634,3 +634,9 @@ html, body, main, header { touch-action: pan-y; }
 .tm-sum .tm-up b { color: var(--high); } .tm-sum .tm-down b { color: var(--low); } .tm-sum .tm-mid b { color: var(--norm); }
 .tm-vs { margin-left: 4px; padding: 0 5px; font-size: 11px; line-height: 16px; vertical-align: 1px; }
 .tm-sum .tm-s { white-space: nowrap; }
+.tm-sum .g-avg b { color: var(--norm); }
+/* Kommande dag: tre små kolumner – etikett, tal, % mot dagen innan under snittet (2026-11-30) */
+.tm-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; align-items: start; text-align: center; }
+.tm-sum .tm-s { display: grid; justify-items: center; gap: 2px; white-space: nowrap; }
+.tm-sum .tm-s b { font-size: 18px; line-height: 24px; font-weight: 500; }
+.tm-sum .tm-vs { margin: 0; }

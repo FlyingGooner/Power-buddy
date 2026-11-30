@@ -265,7 +265,7 @@ export function viewToday() {
     stale = el('section', { class: 'card stale-card' }, el('p', { text: last ? `Priserna har inte uppdaterats – senaste priserna gäller ${longDate(last)}.` : 'Priserna har inte uppdaterats.' }),
       el('p', { class: 'muted small', text: 'Hämtningen sker automatiskt flera gånger om dagen. Prova igen om en stund.' }));
   }
-  const out = [nav, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: 'Kommande dag', open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: 'Kommande dag' })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
+  const out = [nav, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: 'Kommande dag', open: false, prev: hoursOf(k), prevName: off === 0 ? 'mot idag' : off === -1 ? 'mot igår' : 'mot dagen innan' }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: 'Kommande dag' })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
   // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
   out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() })));
   dayK = null;
@@ -385,13 +385,13 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
   let vsPrev = null;
   if (tmo && tmo.prev && tmo.prev.length) {
     const pm = tmo.prev.reduce((a, x) => a + x.p, 0) / tmo.prev.length, d = pm > 0 ? Math.round((mean / pm - 1) * 100) : 0, lv = bandLevel(mean, pm);
-    vsPrev = { cls: lv === 'high' ? 'up' : lv === 'low' ? 'down' : 'mid', text: d > 0 ? `▲ ${d} %` : d < 0 ? `▼ ${-d} %` : '±0 %' };   // vid snittet, i färg (2026-11-30)
+    vsPrev = { cls: lv === 'high' ? 'up' : lv === 'low' ? 'down' : 'mid', text: `${d > 0 ? `▲ ${d} %` : d < 0 ? `▼ ${-d} %` : '±0 %'} ${tmo.prevName || 'mot dagen innan'}` };   // snittet blått, bara procenten i färg (2026-11-30)
   }
   const tmHead = tmo ? el('p', { class: 'tm-head' }, el('span', { text: tmo.tm })) : null;   // 2026-11-30: alltid den mindre formen, inte utfällbar
   if (tmo && !tmo.open) {
     const sm = (cls, lbl, p) => el('span', { class: 'tm-s ' + cls }, `${lbl} `, el('b', { text: ore(p) }));
     return el('section', { class: 'card graph-card tm-card' }, tmHead,
-      el('p', { class: 'tm-sum' + (flat ? ' g-flat' : '') }, sm('g-lo', `Lägst ${hhmm(xLo.t)}`, xLo.p), el('span', { class: 'tm-s g-avg' + (vsPrev ? ' tm-' + vsPrev.cls : '') }, 'Snitt ', el('b', { text: ore(mean) }), vsPrev ? el('span', { class: 'g-vs g-vs-' + vsPrev.cls + ' tm-vs', text: vsPrev.text }) : null), sm('g-hi', `Högst ${hhmm(xHi.t)}`, xHi.p)), strip,
+      el('p', { class: 'tm-sum' + (flat ? ' g-flat' : '') }, sm('g-lo', `Lägst ${hhmm(xLo.t)}`, xLo.p), el('span', { class: 'tm-s g-avg' }, 'Snitt ', el('b', { text: ore(mean) }), vsPrev ? el('span', { class: 'g-vs g-vs-' + vsPrev.cls + ' tm-vs', text: vsPrev.text }) : null), sm('g-hi', `Högst ${hhmm(xHi.t)}`, xHi.p)), strip,
       null);
   }
   return el('section', { class: 'card graph-card swipe' + (tmo ? ' tm-card' : '') }, tmHead || useHead(hours, mean, flat, pn),   // 2026-11-30: siffrorna ovanför grafen
