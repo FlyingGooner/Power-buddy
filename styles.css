@@ -631,3 +631,6 @@ html, body, main, header { touch-action: pan-y; }
 .graph-card .g-lohi { margin: 0 0 14px; } .graph-card .tm-sum { margin: 0 0 12px; }
 .strip.g-strip { margin-bottom: 22px; } .strip.g-strip.g-strip-sm { margin-bottom: 18px; }
 .graph-card { padding-bottom: 6px; }
+.tm-sum .tm-up b { color: var(--high); } .tm-sum .tm-down b { color: var(--low); } .tm-sum .tm-mid b { color: var(--norm); }
+.tm-vs { margin-left: 4px; padding: 0 5px; font-size: 11px; line-height: 16px; vertical-align: 1px; }
+.tm-sum .tm-s { white-space: nowrap; }

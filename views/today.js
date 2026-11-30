@@ -381,17 +381,17 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
   const stat = (cls, p, lbl, pct) => el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('b', { text: ore(p) }), pct ? vs(p) : null);   // % mot snittet under talet
   const strip = el('div', { class: 'strip g-strip' + (tmo && !tmo.open ? ' g-strip-sm' : ''), role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells);
   // Dagen efter i mindre form: rubrik, halv graf och en rad Lägst · Snitt · Högst.
-  // Dagen efter mot dagen ovanför (2026-11-30): snitt mot snitt, samma ±10 % som färgerna – "▲ 66 % dyrare", "▼ 12 % billigare", "● ungefär samma".
+  // Dagen efter mot dagen ovanför (2026-11-30): snitt mot snitt, samma ±10 % som färgerna – visas vid Snitt (▲ 67 %), talet i samma färg.
   let vsPrev = null;
   if (tmo && tmo.prev && tmo.prev.length) {
     const pm = tmo.prev.reduce((a, x) => a + x.p, 0) / tmo.prev.length, d = pm > 0 ? Math.round((mean / pm - 1) * 100) : 0, lv = bandLevel(mean, pm);
-    vsPrev = el('span', { class: 'g-vs ' + (lv === 'high' ? 'g-vs-up' : lv === 'low' ? 'g-vs-down' : 'g-vs-mid'), text: lv === 'high' ? `▲ ${d} % dyrare` : lv === 'low' ? `▼ ${-d} % billigare` : '● ungefär samma' });
+    vsPrev = { cls: lv === 'high' ? 'up' : lv === 'low' ? 'down' : 'mid', text: d > 0 ? `▲ ${d} %` : d < 0 ? `▼ ${-d} %` : '±0 %' };   // vid snittet, i färg (2026-11-30)
   }
-  const tmHead = tmo ? el('p', { class: 'tm-head' }, el('span', { text: tmo.tm }), vsPrev) : null;   // 2026-11-30: alltid den mindre formen, inte utfällbar
+  const tmHead = tmo ? el('p', { class: 'tm-head' }, el('span', { text: tmo.tm })) : null;   // 2026-11-30: alltid den mindre formen, inte utfällbar
   if (tmo && !tmo.open) {
     const sm = (cls, lbl, p) => el('span', { class: 'tm-s ' + cls }, `${lbl} `, el('b', { text: ore(p) }));
     return el('section', { class: 'card graph-card tm-card' }, tmHead,
-      el('p', { class: 'tm-sum' + (flat ? ' g-flat' : '') }, sm('g-lo', `Lägst ${hhmm(xLo.t)}`, xLo.p), sm('g-avg', 'Snitt', mean), sm('g-hi', `Högst ${hhmm(xHi.t)}`, xHi.p)), strip,
+      el('p', { class: 'tm-sum' + (flat ? ' g-flat' : '') }, sm('g-lo', `Lägst ${hhmm(xLo.t)}`, xLo.p), el('span', { class: 'tm-s g-avg' + (vsPrev ? ' tm-' + vsPrev.cls : '') }, 'Snitt ', el('b', { text: ore(mean) }), vsPrev ? el('span', { class: 'g-vs g-vs-' + vsPrev.cls + ' tm-vs', text: vsPrev.text }) : null), sm('g-hi', `Högst ${hhmm(xHi.t)}`, xHi.p)), strip,
       null);
   }
   return el('section', { class: 'card graph-card swipe' + (tmo ? ' tm-card' : '') }, tmHead || useHead(hours, mean, flat, pn),   // 2026-11-30: siffrorna ovanför grafen
