@@ -643,8 +643,6 @@ html, body, main, header { touch-action: pan-y; }
 /* Kommande dag: Snitt överst i mitten, Lägst och Högst under (2026-11-30) */
 .tm-sum { grid-template-columns: 1fr 1fr; grid-template-areas: "avg avg" "lo hi"; row-gap: 6px; }
 .tm-sum .g-avg { grid-area: avg; } .tm-sum .g-lo { grid-area: lo; justify-items: start; } .tm-sum .g-hi { grid-area: hi; justify-items: end; }
-.tm-sum .g-avg { grid-template-columns: auto auto; column-gap: 8px; align-items: center; justify-content: center; }
-.tm-sum .g-avg > :first-child { grid-column: 1 / -1; }
 /* Kommande dag tätare (2026-11-30): rad 1 "Snitt 141 ▼ 29 % mot idag" i mitten, rad 2 "Lägst 03:00 86" och "Högst 18:00 199". */
 .tm-sum { row-gap: 4px; margin: 0 0 10px; }
 .tm-sum .tm-s { display: flex; align-items: baseline; gap: 6px; }
