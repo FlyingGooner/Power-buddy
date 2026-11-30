@@ -258,7 +258,7 @@ export function viewToday() {
   // Dagen efter som dragspel under varje dag (2026-11-30): under Igår står Idag, under Idag Imorgon (när priserna finns).
   const kn = addDays(k, 1), nOff = off + 1, nName = nOff === 0 ? 'Idag' : nOff === 1 ? 'Imorgon' : nOff === -1 ? 'Igår' : null;
   const tm = daySlots(kn).length > 0;
-  const out = [nav, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nName ? `${nName} · ${longDate(kn)}` : longDate(kn), open: false }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: `Imorgon · ${longDate(kn)}` })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
+  const out = [nav, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nName ? `${nName} · ${longDate(kn)}` : longDate(kn), open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: `Imorgon · ${longDate(kn)}` })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
   // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
   out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() })));
   dayK = null;
@@ -374,7 +374,13 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
   const stat = (cls, p, lbl, pct) => el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('b', { text: ore(p) }), pct ? vs(p) : null);   // % mot snittet under talet
   const strip = el('div', { class: 'strip g-strip' + (tmo && !tmo.open ? ' g-strip-sm' : ''), role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells);
   // Dagen efter i mindre form: rubrik, halv graf och en rad Lägst · Snitt · Högst.
-  const tmHead = tmo ? el('p', { class: 'tm-head' }, el('span', { text: tmo.tm })) : null;   // 2026-11-30: alltid den mindre formen, inte utfällbar
+  // Dagen efter mot dagen ovanför (2026-11-30): snitt mot snitt, samma ±10 % som färgerna – "▲ 66 % dyrare", "▼ 12 % billigare", "● ungefär samma".
+  let vsPrev = null;
+  if (tmo && tmo.prev && tmo.prev.length) {
+    const pm = tmo.prev.reduce((a, x) => a + x.p, 0) / tmo.prev.length, d = pm > 0 ? Math.round((mean / pm - 1) * 100) : 0, lv = bandLevel(mean, pm);
+    vsPrev = el('span', { class: 'g-vs ' + (lv === 'high' ? 'g-vs-up' : lv === 'low' ? 'g-vs-down' : 'g-vs-mid'), text: lv === 'high' ? `▲ ${d} % dyrare` : lv === 'low' ? `▼ ${-d} % billigare` : '● ungefär samma' });
+  }
+  const tmHead = tmo ? el('p', { class: 'tm-head' }, el('span', { text: tmo.tm }), vsPrev) : null;   // 2026-11-30: alltid den mindre formen, inte utfällbar
   if (tmo && !tmo.open) {
     const sm = (cls, lbl, p) => el('span', { class: 'tm-s ' + cls }, `${lbl} `, el('b', { text: ore(p) }));
     return el('section', { class: 'card graph-card tm-card' }, tmHead, strip,
