@@ -259,6 +259,8 @@ export function viewToday() {
   const kn = addDays(k, 1), nOff = off + 1, nName = nOff === 0 ? 'Idag' : nOff === 1 ? 'Imorgon' : nOff === -1 ? 'Igår' : null;
   const tm = daySlots(kn).length > 0;
   const out = [nav, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nName ? `${nName} · ${longDate(kn)}` : longDate(kn), open: false }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: `Imorgon · ${longDate(kn)}` })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
+  // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
+  out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() })));
   dayK = null;
   return out;
 }
@@ -377,13 +379,12 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
     const sm = (cls, lbl, p) => el('span', { class: 'tm-s ' + cls }, `${lbl} `, el('b', { text: ore(p) }));
     return el('section', { class: 'card graph-card tm-card' }, tmHead, strip,
       el('p', { class: 'tm-sum' + (flat ? ' g-flat' : '') }, sm('g-lo', `Lägst ${hhmm(xLo.t)}`, xLo.p), sm('g-avg', 'Snitt', mean), sm('g-hi', `Högst ${hhmm(xHi.t)}`, xHi.p)),
-      flat || !withLegend ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() }));
+      null);
   }
   return el('section', { class: 'card graph-card swipe' + (tmo ? ' tm-card' : '') }, tmHead || useHead(hours, mean, flat, pn), strip,
     el('div', { class: 'g-lohi g-3' + (flat ? ' g-flat' : '') },
       stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`, true), stat('g-avg', mean, 'Dagens snitt'), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`, true)),
-    flat || !withLegend ? null : legend(BAND),
-    el('p', { class: 'g-unit muted small', text: unit() }));
+    null);
 }
 function stripCard(now, k) {
   // Ett dygn i taget (idag eller imorgon, ‹ › och svep). En stapel per timme, höjd efter pris, färg mot dygnets snitt.
