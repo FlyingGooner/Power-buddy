@@ -573,7 +573,7 @@ main .now-card + .plan { margin-top: 10px; }
 .day-title { margin: 0; flex: 1; text-align: center; font-size: 1.0625rem; font-weight: 500; }
 .day-title::first-letter { text-transform: uppercase; }
 .day-nav .icon.sm { width: 40px; height: 40px; background: var(--surface-container-high); font-size: 1.25rem; }
-.day-nav .icon.sm:disabled { visibility: hidden; }
+.day-nav .icon.sm:disabled { opacity: .38; }   /* gråad, inte dold (2026-11-30) */
 .tl-open .tl-chg { background: none; color: var(--on-surface-variant); font-weight: 400; font-size: .8125rem; padding: 0; }
 .day-title { border: 0; background: none; color: var(--on-surface); font: inherit; font-size: 1.0625rem; font-weight: 500; min-height: 40px; cursor: pointer; }
 /* Svep över hela ytan ovanför menyn: webbläsaren tar bara lodrät scroll, vågräta drag går till appen (0.1.42) */
@@ -614,3 +614,5 @@ html, body, main, header { touch-action: pan-y; }
 .zone-legend { margin: 4px 0 8px; } .zone-legend .g-legend { margin: 0; }
 .zone-legend { text-align: center; } .zl-what { margin: 0 0 2px; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--on-surface-variant); }
 .chart .zend { font: 600 10px var(--font); } .chart .zend tspan { fill: var(--zc); } .chart .zend tspan.me { font-weight: 800; }
+/* Imorgon under idag (2026-11-30) */
+.tm-h { margin: 20px 4px 8px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: var(--on-surface-variant); }

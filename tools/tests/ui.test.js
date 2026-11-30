@@ -28,7 +28,8 @@ T.test('Dag: överst priset nu med % mot snittet, bara tal under grafen', async 
 });
 T.test('remsa 24 h och raden om imorgon (före kl. 13: kommer ca kl. 13)', () => {
   T.ok(q('.sc.now') && qa('.sc').length >= 23 && qa('.sc').every((x) => /lvl-(low|norm|high|flat)/.test(x.className)), 'idag, ett dygn');
-  T.ok(q('[data-act="tday"][data-id="1"]').disabled, 'ingen pil till imorgon före kl. 13');
+  T.ok(q('[data-act="tday"][data-id="1"]').disabled, 'ingen pil framåt från idag');
+  T.ok(!q('.tm-h'), 'före kl. 13: inget Imorgon-kort');
 });
 T.test('Dag: bakåt till igår och tidigare, rubriken tillbaka till idag', async () => {
   q('[data-act="tday"][data-id="-1"]').click(); await T.wait(300);

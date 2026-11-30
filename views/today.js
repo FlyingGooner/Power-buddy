@@ -238,7 +238,7 @@ export function updated() {
 
 export function viewToday() {
   const now = Date.now(), k0 = today(), k1 = addDays(k0, 1), has1 = daySlots(k1).length > 0;
-  const off = Math.max(-3650, Math.min(has1 ? 1 : 0, S.dayOff || 0)), k = addDays(k0, off), other = off !== 0;
+  const off = Math.max(-3650, Math.min(0, S.dayOff || 0)), k = addDays(k0, off), other = off !== 0;
   if (off !== S.dayOff) S.dayOff = off;
   dayK = other ? k : null;
   const vnow = other ? wallTime(k, '06:00') : now;   // annan dag: planen räknas från morgonen
@@ -246,7 +246,7 @@ export function viewToday() {
   const nav = el('div', { class: 'day-nav' },
     el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '-1', 'aria-label': 'Dagen före', text: '‹', disabled: k <= FIRST_DAY }),
     el('button', { class: 'day-title', 'data-act': 'tday', 'data-id': '0', text: name ? `${name} · ${longDate(k)}` : longDate(k), title: off ? 'Tillbaka till idag' : '' }),
-    el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Dagen efter', text: '›', disabled: off >= (has1 ? 1 : 0) }));
+    el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Dagen efter', text: '›', disabled: off >= 0 }));   // framåt bara till idag – imorgon står under idag (2026-11-30)
   const flatDay = isFlat(daySlots(k));
   const pc = flatDay ? el('section', { class: 'card plan flat-card' }, el('p', { class: 'flat-big', text: '😌 Jämnt pris' }), el('p', { class: 'muted', text: FLAT_TXT }))
     : other ? (dayCard(k) || planCard(vnow, other)) : null, tl3 = pc && pc.querySelector('.tl3');
@@ -254,7 +254,9 @@ export function viewToday() {
   // Idag (2026-11-29): priset nu, grafen och när du ska använda elen resten av dagen. Ingen tidslinje.
   // Idag: priset nu och grafen i samma kort (2026-11-29).
   const both = () => { const sc = stripCard(now, k), nc = nowLine(now); sc.querySelector('.strip-h')?.remove(); sc.prepend(...nc.childNodes); sc.classList.add('now-strip', 'now-card'); return sc; };
-  const out = [nav, graphCard(now, k, !other)];   // 2026-11-29: bara grafen (pris nu ovanför idag, lägst och högst under)
+  // Idag: dagens kort och, när morgondagens priser finns (ca kl. 13), Imorgon under. Färgförklaringen bara en gång, längst ner (2026-11-30).
+  const tm = !other && has1;
+  const out = [nav, graphCard(now, k, !other, !tm), tm ? [el('h2', { class: 'tm-h', text: `Imorgon · ${longDate(k1)}` }), graphCard(now, k1, false)] : null];
   dayK = null;
   return out;
 }
@@ -347,7 +349,7 @@ function useHead(hours, mean, flat, pn) {
 const legend = (band) => el('p', { class: 'g-legend' }, band
   ? [el('span', { class: 'lg-lo', text: `▼ under −${band} %` }), el('span', { class: 'lg-norm', text: `● ±${band} %` }), el('span', { class: 'lg-hi', text: `▲ över +${band} %` })]
   : [el('span', { class: 'lg-lo', text: '▼ under snittet' }), el('span', { class: 'lg-hi', text: '▲ över snittet' })]);
-function graphCard(now, k, isToday) {
+function graphCard(now, k, isToday, withLegend = true) {
   const H = 3600000, sl = daySlots(k), by = new Map();
   for (const x of sl) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); }
   const hours = [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n }));
@@ -370,7 +372,7 @@ function graphCard(now, k, isToday) {
     el('div', { class: 'strip g-strip', role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells),
     el('div', { class: 'g-lohi g-3' + (flat ? ' g-flat' : '') },
       stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`, true), stat('g-avg', mean, 'Dagens snitt'), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`, true)),
-    flat ? null : legend(BAND),
+    flat || !withLegend ? null : legend(BAND),
     el('p', { class: 'g-unit muted small', text: unit() }));
 }
 function stripCard(now, k) {

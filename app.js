@@ -171,7 +171,7 @@ app.addEventListener('click', (ev) => {
   if (t.tagName === 'INPUT' || t.tagName === 'SELECT') return;   // fält hanteras av change
   const { act, id } = t.dataset;
   switch (act) {
-    case 'tday': S.dayOff = id === '0' ? 0 : Math.min(1, S.dayOff + Number(id)); break;   // Dag: pilar och svep, bakåt hur långt som helst, framåt till imorgon
+    case 'tday': S.dayOff = id === '0' ? 0 : Math.min(0, S.dayOff + Number(id)); break;   // Dag: pilar och svep, bakåt hur långt som helst, framåt till idag (imorgon står under idag)
     case 'bar': { const i = Number(t.dataset.i), k = t.dataset.k; if (!validDate(k) || !Number.isInteger(i)) return; S.bar = { k, i }; break; }
     case 'barclose': S.bar = null; break;
     case 'prog': S.prog = id; break;

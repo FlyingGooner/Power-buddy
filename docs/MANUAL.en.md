@@ -7,7 +7,7 @@ Billing: nothing is preselected – choose what your bill or contract says (most
 Open the app, look at Day, close. That is all.
 
 ## Day
-The Day tab shows one day at a time – today first. Swipe left or tap › for tomorrow (once the prices are out, about 13:00), right or ‹ for earlier days. Tap Day in the menu to go back to today.
+The Day tab shows one day at a time – today first. Once tomorrow's prices are out (about 13:00), Tomorrow is shown in its own card below today. Swipe right or tap ‹ for earlier days and › to go forward again; Day in the menu always takes you back to today.
 At the top is the current price for how you are billed, with the period it applies to (Current price 14:45–15:00 with quarter-hour billing, 14:00–15:00 with hourly billing, or Month average 1–29 Nov), and how far above or below today's average it is (▲/▼ %).
 The chart shows the whole day, one bar per hour. The height is the price and the colour shows how it compares with today's average: green more than 10 % below, blue within ±10 % (normal) and red more than 10 % above. Hours that have passed are faded. If the day's lowest and highest hour differ by less than 10 öre/kWh everything is grey and it says Even price – then it doesn't matter when you use power.
 Below the chart are the day's lowest hour, today's average (what everything is compared with) and the highest hour, with how far the lowest and highest are below and above the average. The colours are explained at the bottom of the card.
