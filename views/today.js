@@ -258,6 +258,7 @@ export function viewToday() {
   // Dagen efter som dragspel under varje dag (2026-11-30): under Igår står Idag, under Idag Imorgon (när priserna finns).
   const kn = addDays(k, 1), nOff = off + 1, nName = nOff === 0 ? 'Idag' : nOff === 1 ? 'Imorgon' : nOff === -1 ? 'Igår' : null;
   const tm = daySlots(kn).length > 0;
+  const nextTitle = nOff === 1 ? 'Morgondagens snitt' : nOff === 0 ? 'Dagens snitt' : 'Nästa dags snitt';   // rubrik + ▲/▼ % mot dagen ovanför (2026-11-30)
   // Varning om priserna inte uppdaterats (2026-11-30): saknas idag, eller morgondagen efter kl. 18 (normalt klart ca kl. 14). Bara online.
   let stale = null;
   if (!other && navigator.onLine && (!daySlots(k0).length || (new Date().getHours() >= 18 && !has1))) {
@@ -265,7 +266,7 @@ export function viewToday() {
     stale = el('section', { class: 'card stale-card' }, el('p', { text: last ? `Priserna har inte uppdaterats – senaste priserna gäller ${longDate(last)}.` : 'Priserna har inte uppdaterats.' }),
       el('p', { class: 'muted small', text: 'Hämtningen sker automatiskt flera gånger om dagen. Prova igen om en stund.' }));
   }
-  const out = [nav, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: 'Kommande dag', open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: 'Kommande dag' })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
+  const out = [nav, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nextTitle, open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: nextTitle })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
   // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
   out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() })));
   dayK = null;
