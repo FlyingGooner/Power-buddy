@@ -174,7 +174,6 @@ app.addEventListener('click', (ev) => {
     case 'tday': S.dayOff = id === '0' ? 0 : Math.min(0, S.dayOff + Number(id)); break;   // Dag: pilar och svep, bakåt hur långt som helst, framåt till idag (imorgon står under idag)
     case 'bar': { const i = Number(t.dataset.i), k = t.dataset.k; if (!validDate(k) || !Number.isInteger(i)) return; S.bar = { k, i }; break; }
     case 'barclose': S.bar = null; break;
-    case 'tmtoggle': S.tmOpen = !S.tmOpen; break;   // Imorgon: fäll ut/ihop (2026-11-30)
     case 'prog': S.prog = id; break;
     case 'progclose': S.prog = null; break;
     case 'zone': if (!ZONES.includes(id)) return; S.zone = id; render(); scrollTo(0, 0); return;

@@ -618,9 +618,8 @@ html, body, main, header { touch-action: pan-y; }
 .tm-h { margin: 20px 4px 8px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: var(--on-surface-variant); }
 /* Imorgon som dragspel (2026-11-30): ihopfälld = halv graf och en rad; utfälld = som idag. */
 .tm-card { margin-top: 12px; }
-.tm-head { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0 0 10px; padding: 0; border: 0; background: none; color: var(--on-surface); font: 500 14px/20px var(--font); letter-spacing: .1px; text-align: left; cursor: pointer; }
+.tm-head { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0 0 10px; padding: 0; border: 0; background: none; color: var(--on-surface); font: 500 14px/20px var(--font); letter-spacing: .1px; text-align: left; }
 .tm-chev { color: var(--on-surface-variant); font-size: 14px; }
-.tm-card[data-act] { cursor: pointer; }
 .strip.g-strip.g-strip-sm { height: 28px; margin-bottom: 24px; }
 .tm-sum { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
 .tm-sum b { font-size: 14px; font-weight: 500; } .tm-sum .g-lo b { color: var(--low); } .tm-sum .g-avg b { color: var(--norm); } .tm-sum .g-hi b { color: var(--high); } .tm-sum.g-flat b { color: var(--on-surface); }
