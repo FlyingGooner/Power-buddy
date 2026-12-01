@@ -381,7 +381,7 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
     let b;
     if (Q) {   // fyra kvartsstaplar i timmens cell; markeringen "nu" ramar in hela timmen
       const four = qs.filter((q) => q.t >= x.t && q.t < x.t + H), mx = Math.max(...four.map((q) => hgt(q.p, qlo, qhi)));
-      b = el('span', { class: 'sc-qs' }, four.map((q) => { const e = el('span', { class: 'sc-bar sc-q b-' + lvOf(q.p) }); e.style.height = `${(100 * hgt(q.p, qlo, qhi) / mx).toFixed(0)}%`; return e; }));
+      b = el('span', { class: 'sc-qs' }, four.map((q) => { const e = el('span', { class: 'sc-bar sc-q b-' + lvOf(q.p) + (isToday && now >= q.t && now < q.t + 15 * 60000 ? ' q-now' : '') + (isToday && q.t + 15 * 60000 <= now ? ' q-past' : '') }); /* 2026-12-01: pågående kvart = vit stapel */ e.style.height = `${(100 * hgt(q.p, qlo, qhi) / mx).toFixed(0)}%`; return e; }));
       b.style.height = `${mx.toFixed(0)}%`;
     } else { b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`; }
     return el('div', { class: `sc ${flat ? 'lvl-flat' : 'lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(xp, mean)]}${isNow ? ' now' : ''}${isToday && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(xp)} öre/kWh` },
