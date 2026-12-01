@@ -51,7 +51,12 @@ button { cursor: pointer; }
 .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 6px; }
 .brand { font-weight: 400; color: var(--on-surface); font-size: 1.375rem; }
 .version { font-size: .7rem; font-weight: 500; font-variant-numeric: tabular-nums;
-  color: var(--on-primary-container); background: var(--primary-container); }
+  color: var(--on-primary-container); background: var(--primary-container); padding: 2px 8px; border-radius: var(--r-full); line-height: 16px; }   /* bubbla (2026-12-01) */
+.top-r { display: flex; align-items: center; gap: 8px; }
+.res-tog { display: inline-flex; border: 1px solid var(--outline-variant); border-radius: var(--r-full); overflow: hidden; }
+.res-tog[hidden] { display: none; }
+.res-tog button { min-height: 32px; min-width: 44px; padding: 0 10px; border: 0; background: none; color: var(--on-surface-variant); font: inherit; font-size: .75rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.res-tog button.on { background: var(--secondary-container); color: var(--on-secondary-container); }
 
 .icon { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--surface-container-high); color: var(--on-surface); }
 .icon:disabled { opacity: .38; cursor: default; }

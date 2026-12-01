@@ -67,8 +67,14 @@ function render() {
     t.classList.toggle('on', on);
     if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
   }
+  const tog = document.getElementById('res-tog');   // 15m/60m bredvid versionen, bara på Dag (2026-12-01)
+  if (tog) { tog.hidden = view !== 'today'; for (const b of tog.querySelectorAll('[data-g]')) { const on = b.dataset.g === (S.st.graph === 'q' ? 'q' : 'h'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } }
   syncHistory();
 }
+document.getElementById('res-tog')?.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-g]'); if (!b) return;
+  S.st.graph = b.dataset.g === 'q' ? 'q' : 'h'; persist(); render();
+});
 function errorBox(e) {
   const box = document.createElement('section'); box.className = 'card err-box';
   const h = document.createElement('h2'); h.textContent = 'Något gick fel';
