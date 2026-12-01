@@ -410,8 +410,8 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
   // Dagen efter mot dagen ovanför (2026-11-30): snitt mot snitt, samma ±10 % som färgerna – visas vid Snitt (▲ 67 %), talet i samma färg.
   let vsPrev = null;
   if (tmo && tmo.prev && tmo.prev.length) {
-    const pm = tmo.prev.reduce((a, x) => a + x.p, 0) / tmo.prev.length, d = pm > 0 ? Math.round((mean / pm - 1) * 100) : 0;
-    vsPrev = { cls: d > 0 ? 'up' : d < 0 ? 'down' : 'mid', text: d > 0 ? `▲ ${d} %` : d < 0 ? `▼ ${-d} %` : '±0 %' };   // 2026-12-01: rött upp, grönt ner (även inom ±10 %), blått bara vid ±0 – lv används inte längre   // snittet blått, bara procenten i färg (2026-11-30)
+    const pm = tmo.prev.reduce((a, x) => a + x.p, 0) / tmo.prev.length, d = pm > 0 ? Math.round((mean / pm - 1) * 100) : 0, lv = bandLevel(mean, pm);
+    vsPrev = { cls: lv === 'high' ? 'up' : lv === 'low' ? 'down' : 'mid', text: d > 0 ? `▲ ${d} %` : d < 0 ? `▼ ${-d} %` : '±0 %' };   // 2026-12-01: samma ±10 % som färgförklaringen: rött över, grönt under, blått ungefär lika   // snittet blått, bara procenten i färg (2026-11-30)
   }
   // Snittets skillnad mot dagen ovanför står direkt efter rubriken (2026-11-30): "Kommande dag ▼ 29 %".
   const tmHead = tmo ? el('p', { class: 'tm-head' + (vsPrev ? ` tm-bub tm-${vsPrev.cls}` : '') },   // 2026-12-01: bubbla som aktuellt pris
