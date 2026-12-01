@@ -195,6 +195,13 @@ T.test('postnummer: data/zones.js stämmer med elpris24.se', async () => {
     if (r && r.zone !== z) bad.push(`${t * 10 + d}xx: ${r.zone}, väntat ${z}`);
   }
   T.eq(bad, []);
+  // Serier som elpris24 lämnar öppna och som används: appen varnar alltid där (2026-12-01).
+  const quiet = [];
+  for (const t of [31, 33, 38, 39, 51, 57, 79, 81, 82, 91, 92, 93]) for (let d = 0; d < 10; d++) {
+    const r = lookupZone(`${t * 10 + d}50`, ctx.self.PB_ZONES);
+    if (r && !r.near) quiet.push(`${t * 10 + d}xx`);
+  }
+  T.eq(quiet, []);
   // Orter (stickprov): Varberg SE3 (inte SE4), Falkenberg SE4, Skellefteå SE2 – de två sista nära en gräns.
   T.eq(['43230', '31130', '93131'].map((p) => lookupZone(p, ctx.self.PB_ZONES).zone), ['SE3', 'SE4', 'SE2']);
 });

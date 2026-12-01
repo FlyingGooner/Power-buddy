@@ -11,12 +11,17 @@ self.PB_ZONES = {
     [340, 369, 'SE4', 'SE3'],   // Kronoberg (Ljungby, Älmhult, Växjö), Nybro
     [370, 379, 'SE4'],          // Blekinge
     [380, 399, 'SE4', 'SE3'],   // Kalmar
-    [400, 789, 'SE3'],          // Västra Götaland, Östergötland, Gotland, Sörmland, Värmland, Örebro, Västmanland, Uppsala, Dalarna söder
+    [400, 509, 'SE3'],          // Göteborg, Bohuslän, Halland norr, Borås
+    [510, 519, 'SE3', 'SE4'],   // Tranemo, Svenljunga, Mark – osäker serie hos elpris24, varning (2026-12-01)
+    [520, 569, 'SE3'],          // Västra Götaland, Jönköping
+    [570, 579, 'SE3', 'SE4'],   // Nässjö, Eksjö, Vetlanda, Oskarshamn – osäker serie hos elpris24, varning (2026-12-01)
+    [580, 789, 'SE3'],          // Östergötland, Gotland, Sörmland, Värmland, Örebro, Västmanland, Uppsala, Dalarna söder
     [790, 799, 'SE3', 'SE2'],   // Dalarna norr (Mora, Älvdalen)
     [800, 809, 'SE3'],          // Gävle
     [810, 819, 'SE3', 'SE2'],   // Sandviken, Hofors, Älvkarleby
     [820, 829, 'SE2', 'SE3'],   // Hälsingland (Bollnäs, Söderhamn, Hudiksvall, Ljusdal)
-    [830, 929, 'SE2'],          // Jämtland, Västernorrland, Västerbotten
+    [830, 909, 'SE2'],          // Jämtland, Västernorrland, Umeå
+    [910, 929, 'SE2', 'SE1'],   // Västerbottens inland (Vännäs, Lycksele, Storuman, Sorsele) – osäker serie hos elpris24, varning (2026-12-01)
     [930, 932, 'SE2', 'SE1'],   // Skellefteå
     [933, 933, 'SE1', 'SE2'],   // Arvidsjaur
     [934, 937, 'SE2', 'SE1'],   // Skellefteå, Norsjö
