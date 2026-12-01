@@ -236,6 +236,7 @@ app.addEventListener('change', (ev) => {
   switch (t.dataset.act) {
     case 'importfile': readBackup(t); return;
     case 'run': { const v = Number(t.value); if (v >= 1 && v <= 6) { st.run = v; persist(); render(); } return; }
+    case 'graph': st.graph = t.value === 'q' ? 'q' : 'h'; break;
     case 'mode': st.mode = t.value === 'total' ? 'total' : 'spot'; break;
     case 'markup': { const v = numVal(t.value); if (v != null && v >= -100 && v <= 500) st.markup = Math.round(v * 10) / 10; break; }
     case 'tax': { const v = numVal(t.value); if (v != null && v >= 0 && v <= 200) st.tax = Math.round(v * 10) / 10; break; }

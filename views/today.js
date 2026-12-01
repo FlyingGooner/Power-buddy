@@ -268,7 +268,7 @@ export function viewToday() {
   }
   const out = [nav, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nextTitle, open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: nextTitle })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
   // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
-  out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() }), !QTEST ? el('p', { class: 'g-unit muted small', text: 'Timpris = snitt av timmens fyra kvartspriser' }) : null));   // 2026-11-30
+  out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() }), el('p', { class: 'g-unit muted small', text: 'Timpris = snitt av timmens fyra kvartspriser' })));   // 2026-11-30
   dayK = null;
   return out;
 }
@@ -305,12 +305,9 @@ function dayCard(k) {
 
 const hi0 = (h) => Math.max(...h.map((x) => x.p)), lo0 = (h) => Math.min(...h.map((x) => x.p));
 // Dag (2026-11-29): aktuellt pris enligt debiteringen, låg graf (grönt under dygnets snitt, rött över), lägst och högst under.
-// TEST 2026-12-01: kvartspris i grafen och rutan överst. Skrotas genom att sätta false (eller återställa commiten).
-export const QTEST = true;
 const MON = ['jan', 'feb', 'mars', 'apr', 'maj', 'juni', 'juli', 'aug', 'sep', 'okt', 'nov', 'dec'];
 function priceNow(now) {   // [etikett med vilken period priset gäller, pris] – 2026-11-30: timmens snitt (som grafen), utom månadssnitt
   const b = S.st.billing, sl = daySlots(today()), cur = sl.find((x) => now >= x.t && now < x.t + x.min * 60000);
-  if (QTEST && b !== 'month') return cur ? [`Kvartspris ${hhmm(cur.t)}–${hhmm(cur.t + cur.min * 60000)}`, cur.p] : null;
   if (b !== 'month') { const H = 3600000, h = Math.floor(now / H) * H, a = sl.filter((x) => x.t >= h && x.t < h + H); return a.length ? [`Timpris ${hhmm(h)}–${hhmm(h + H)}`, a.reduce((s2, x) => s2 + x.p, 0) / a.length] : null; }
   if (b === 'month') {
     const k0 = today(), a = []; for (let d = k0.slice(0, 8) + '01'; d <= k0; d = addDays(d, 1)) a.push(...daySlots(d).filter((x) => x.t <= now));
@@ -367,25 +364,34 @@ export const legend = (band) => el('p', { class: 'g-legend' }, band
 function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = { tm: rubrik, open } för Imorgon som dragspel (2026-11-30)
   const H = 3600000, sl = daySlots(k), by = new Map();
   for (const x of sl) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); }
-  const hours = QTEST ? sl.map((x) => ({ t: x.t, p: x.p, min: x.min })) : [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n }));
+  const Q = S.st.graph === 'q' && sl.length > 30;   // Inställningar → Pris → Grafen: kvart = fyra staplar per timme (2026-12-01)
+  const hours = [...by].sort((a, b) => a[0] - b[0]).map(([t, [s2, n]]) => ({ t, p: s2 / n }));
   const pn = isToday ? priceNow(now) : null;
   const top = null;
   if (hours.length < 2) return el('section', { class: 'card graph-card swipe' }, top, el('p', { class: 'muted', text: 'Inga priser för den här dagen' }));
-  const mean = hours.reduce((s2, x) => s2 + x.p, 0) / hours.length, lo = lo0(hours), hi = hi0(hours), flat = hi - lo < FLAT, nowH = QTEST ? (hours.find((x) => now >= x.t && now < x.t + (x.min || 60) * 60000) || {}).t : Math.floor(now / H) * H;
+  const mean = hours.reduce((s2, x) => s2 + x.p, 0) / hours.length, lo = lo0(hours), hi = hi0(hours), flat = hi - lo < FLAT, nowH = Math.floor(now / H) * H;
+  const qs = Q ? sl : null, qlo = Q ? lo0(qs) : lo, qhi = Q ? hi0(qs) : hi;   // kvartsläget: höjd och lägst/högst efter kvartarna
+  const hgt = (p, a, b) => (b > a ? Math.min(100, Math.max(5, 15 + 85 * (p - a) / (b - a))) : 60);
+  const lvOf = (p) => (flat ? 'flat' : ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(p, mean)]);
   // Stapeln "nu" = timmens snitt = Aktuellt pris (2026-11-30).
   const cells = hours.map((x) => { const h = new Date(x.t).getHours(), isNow = isToday && x.t === nowH, xp = x.p,
     pc = hi > lo ? Math.min(100, Math.max(5, 15 + 85 * (xp - lo) / (hi - lo))) : 60;
-    const b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`;
+    let b;
+    if (Q) {   // fyra kvartsstaplar i timmens cell; markeringen "nu" ramar in hela timmen
+      const four = qs.filter((q) => q.t >= x.t && q.t < x.t + H), mx = Math.max(...four.map((q) => hgt(q.p, qlo, qhi)));
+      b = el('span', { class: 'sc-qs' }, four.map((q) => { const e = el('span', { class: 'sc-bar sc-q b-' + lvOf(q.p) }); e.style.height = `${(100 * hgt(q.p, qlo, qhi) / mx).toFixed(0)}%`; return e; }));
+      b.style.height = `${mx.toFixed(0)}%`;
+    } else { b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`; }
     return el('div', { class: `sc ${flat ? 'lvl-flat' : 'lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(xp, mean)]}${isNow ? ' now' : ''}${isToday && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(xp)} öre/kWh` },
       b, el('span', { class: 'sc-h', text: isNow ? 'nu' : h % 6 === 0 && new Date(x.t).getMinutes() === 0 && !(isToday && Math.abs(x.t - nowH) <= 3600000) ? String(h).padStart(2, '0') : ''   /* timmen intill "nu" visas inte (krockade, 2026-11-30) */ })); });
-  const xLo = hours.find((x) => x.p === lo), xHi = hours.find((x) => x.p === hi);
+  const xLo = Q ? qs.find((x) => x.p === qlo) : hours.find((x) => x.p === lo), xHi = Q ? qs.find((x) => x.p === qhi) : hours.find((x) => x.p === hi);
   // Under grafen: aktuellt pris (enligt debiteringen, bara idag), lägst och högst – etikett över, tal stort.
   // Lägst · Snitt · Högst (2026-11-29): snittet i mitten, det allt jämförs mot; lägst och högst med % mot snittet.
   const vs = (p) => { const d = mean > 0 ? Math.round((p / mean - 1) * 100) : 0; return flat || !d ? null : el('span', { class: 'g-vs ' + (d > 0 ? 'g-vs-up' : 'g-vs-down'), text: d > 0 ? `▲ ${d} %` : `▼ ${-d} %` }); };
   // Samma upplägg i alla tre: etikett, och talet med % överst och öre/kWh under till höger (snittet: tom plats för % så att talen står i linje).
   // 2026-11-29 förenklat: bara etikett och tal (färgen visar under/över snittet, enheten står en gång längst ner).
   const stat = (cls, p, lbl, pct) => el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('b', { text: ore(p) }), pct ? vs(p) : null);   // % mot snittet under talet
-  const strip = el('div', { class: 'strip g-strip' + (QTEST && hours.length > 30 ? ' q' : '') + (tmo && !tmo.open ? ' g-strip-sm' : ''), role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells);
+  const strip = el('div', { class: 'strip g-strip' + (Q ? ' q' : '') + (tmo && !tmo.open ? ' g-strip-sm' : ''), role: 'img', 'aria-label': hours.map((x) => `${hhmm(x.t)} ${ore(x.p)}`).join(', ') }, cells);
   // Dagen efter i mindre form: rubrik, halv graf och en rad Lägst · Snitt · Högst.
   // Dagen efter mot dagen ovanför (2026-11-30): snitt mot snitt, samma ±10 % som färgerna – visas vid Snitt (▲ 67 %), talet i samma färg.
   let vsPrev = null;

@@ -683,5 +683,9 @@ html, body, main, header { touch-action: pan-y; }
 .tm-head { justify-content: flex-start; gap: 8px; } .tm-head .tm-hvs { padding: 0 8px; border-radius: var(--r-full); background: var(--surface-container-high); font-size: 13px; line-height: 20px; font-weight: 600; }
 /* 2026-11-30: % vid Aktuellt pris i samma bubbla som under Lägst/Högst */
 .g-head-now .g-vs { padding: 0 10px; border-radius: var(--r-full); background: var(--surface-container); font-size: 14px; line-height: 24px; font-weight: 600; }
-/* TEST 2026-12-01 kvartspris: 96 staplar – tätare */
-.g-strip.q { gap: 1px; } .g-strip.q .sc-bar { border-radius: 1px; min-height: 4px; } .g-strip.q .sc-h { white-space: nowrap; overflow: visible; }
+/* Grafen som kvartspris (2026-12-01): fyra staplar per timcell, markeringen "nu" runt hela timmen */
+.sc-qs { display: flex; align-items: flex-end; gap: 1px; border-radius: 3px 3px 1px 1px; }
+.sc-qs .sc-q { flex: 1; min-height: 3px; border-radius: 1px; }
+.sc .sc-qs .sc-q.b-low { background: var(--low); } .sc .sc-qs .sc-q.b-norm { background: var(--norm); } .sc .sc-qs .sc-q.b-high { background: var(--high); } .sc .sc-qs .sc-q.b-flat { background: var(--outline); }
+.sc.now .sc-qs { box-shadow: 0 0 0 2px var(--on-surface); } .sc.now .sc-qs .sc-q { box-shadow: none; }
+.sc.past .sc-qs { opacity: .35; } .sc.past .sc-qs .sc-q { opacity: 1; }

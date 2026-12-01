@@ -79,6 +79,7 @@ export function viewSettings() {
     group('price', 'Pris', st.mode === 'total' ? 'Med skatt och påslag' : 'Bara elpriset',
       el('section', { class: 'card set-sec' }, el('div', { class: 'set-body' },
         sel('mode', 'Visa', [['spot', 'Bara elpriset'], ['total', 'Med skatt och påslag (ungefär)']], st.mode),
+        sel('graph', 'Grafen', [['h', 'Timpris (snitt)'], ['q', 'Kvartspris']], st.graph),
         el('p', { class: 'muted small', text: 'Bara elpriset = priset på elbörsen, utan skatt, moms och påslag. Med skatt och påslag = elpriset + ditt påslag + elskatt, med moms om du vill. Nätavgiften ingår inte.' }),
         st.mode === 'total' ? [
           numIn('markup', 'Påslag (öre/kWh)', st.markup),

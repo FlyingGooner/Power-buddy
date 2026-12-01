@@ -243,7 +243,7 @@ export function mergeOldDefaults(progs) {
   return out;
 }
 export function defaults() {
-  return { version: VERSION, zone: 'SE3', billing: 'quarter', res: 'q', mode: 'spot', markup: 0, tax: TAX_DEFAULT, vat: true, margin: 10, theme: 'system', run: 3,
+  return { version: VERSION, zone: 'SE3', billing: 'quarter', res: 'q', graph: 'h', mode: 'spot', markup: 0, tax: TAX_DEFAULT, vat: true, margin: 10, theme: 'system', run: 3,
     programs: defaultPrograms(), backup: { remind: 'off' } };
 }
 const num = (v, lo, hi, dec = 1) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v * 10 ** dec) / 10 ** dec : null);
@@ -264,6 +264,7 @@ export function validate(raw) {
   if (ZONES.includes(raw.zone)) s.zone = raw.zone;
   if (BILLING.includes(raw.billing)) s.billing = raw.billing;
   if (raw.res === 'h' || raw.res === 'q') s.res = raw.res;
+  if (raw.graph === 'h' || raw.graph === 'q') s.graph = raw.graph;   // Grafen på Dag: timpris (förval) eller kvartspris (2026-12-01)
   if (raw.mode === 'total' || raw.mode === 'spot') s.mode = raw.mode;
   const mk = num(raw.markup, -100, 500); if (mk != null) s.markup = mk;
   const tx = num(raw.tax, 0, 200); if (tx != null) s.tax = tx;
@@ -418,7 +419,7 @@ export const EXPORT_README = 'Backup från Power buddy: bara inställningar och 
 export const EXPORT_SCHEMA = {
   version: `tal, ${VERSION}`,
   zone: `elområde: ${ZONES.join(' | ')}`, billing: `hur elen debiteras: ${BILLING.map((b) => `"${b}"`).join(' | ')} (förval "quarter")`,
-  res: '"q" (kvart) | "h" (timme)', mode: '"spot" | "total"', markup: 'påslag öre/kWh utan moms', tax: 'elskatt öre/kWh utan moms', vat: 'moms 25 % på totalpris: true | false',
+  res: '"q" (kvart) | "h" (timme)', graph: 'grafen på Dag: "h" timpris | "q" kvartspris', mode: '"spot" | "total"', markup: 'påslag öre/kWh utan moms', tax: 'elskatt öre/kWh utan moms', vat: 'moms 25 % på totalpris: true | false',
   margin: 'marginal för "tidigast bra tid", procent 0–50', theme: '"system" | "light" | "dark"', run: 'billigaste timmar i följd, 1–6',
   programs: `lista { id, name ≤ ${LIM.name}, minutes (15–1440, kvartar), from: "HH:MM", to: "HH:MM", days: [0 = mån … 6 = sön], kw?: 0,1–50, note?: text ≤ ${LIM.note} (exempel) }, ≤ ${LIM.programs}`,
   backup: '{ remind: "week" | "month" | "off", last?: datum, asked?: datum }',
