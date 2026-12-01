@@ -710,6 +710,6 @@ html, body, main, header { touch-action: pan-y; }
 .goal-row[hidden] { display: none; }   /* 2026-12-01: fast pris visas bara när Fast pris är valt */
 .strip:has(.sc-qs) { gap: 1px; }   /* 2026-12-01: kvartsläget – samma mellanrum mellan timmar som mellan kvartar */
 /* 2026-12-01: Morgondagens snitt som bubbla, som aktuellt pris – rött upp, grönt ner */
-.tm-head.tm-bub { justify-content: space-between; min-height: 48px; padding: 8px 12px; border-radius: var(--r-md); background: var(--surface-container-high); font-size: 16px; }
+.tm-head.tm-bub { justify-content: space-between; min-height: 48px; padding: 8px 12px; border-radius: var(--r-md); background: var(--surface-container-high); font-size: 14px; }
 .tm-head.tm-up { background: var(--high-bg); } .tm-head.tm-down { background: var(--low-bg); } .tm-head.tm-mid { background: var(--norm-bg); }
 .tm-head.tm-bub .tm-hvs { padding: 0 10px; background: var(--surface-container); font-size: 14px; line-height: 24px; }
