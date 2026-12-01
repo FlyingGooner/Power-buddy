@@ -190,13 +190,6 @@ export function zonePicker(onPick, current = null) {
 function fillWelcome() {
   const step = !langChosen() ? 1 : S.wstep === 3 ? 3 : 2;
   const err = el('p', { class: 'import-error small', role: 'alert' });
-  const file = el('input', { type: 'file', accept: '.txt,.json' });
-  file.addEventListener('change', async () => {
-    const f = file.files && file.files[0]; if (!f) return;
-    let r; try { r = await Backup.read(f, MAX_IMPORT_CHARS); } catch { r = { error: 'Kunde inte läsa filen.' }; }
-    file.value = ''; err.textContent = r.error || '';
-    if (!r.error) { setLang(lang(), false); openImport(r.text); }
-  });
   const cur = lang();
   const segs = el('div', { class: 'segs', role: 'group', 'aria-label': 'Språk' }, Object.entries(LANGS).map(([k, name]) => {
     const b = el('button', { type: 'button', class: 'seg' + (k === cur ? ' on' : ''), lang: k, 'aria-pressed': String(k === cur), text: name, 'data-no-tr': '' });
@@ -209,8 +202,7 @@ function fillWelcome() {
     step === 1 ? [el('p', { text: 'Välj språk.' }), segs] : step === 3 ? billingStep() : [
       el('p', { text: 'Vilket elområde bor du i? Välj, eller skriv postnumret så visar appen vilket.' }),
       zonePicker((z) => { S.st.zone = z; S.wstep = 3; fillWelcome(); }, null),
-      el('p', { class: 'muted small', text: 'Har du använt appen förut? Läs in din backup-fil för att få tillbaka inställningar och program.' }),
-      el('div', { class: 'welcome-actions' }, el('label', { class: 'btn-file' }, 'Jag har en backup-fil', file))],
+      /* 2026-12-01: backup-filen läses in under Inställningar → Data, inte i startrutan */],
     err].flat().filter(Boolean));
 }
 // Steg 3: hur elen debiteras. Inget förval (beslut 2026-11-28) – Klar går först när något är valt.
