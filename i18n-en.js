@@ -290,7 +290,7 @@ I18N.add({
   [/^klar (\d\d:\d\d)$/, 'done $1'], [/^Tar (.+)$/, (g, tr) => `Takes ${tr(g[1])}`], [/^nu–(\d\d:\d\d)$/, 'now–$1'], [/^(.+) · start (\d\d:\d\d)–(\d\d:\d\d)$/, (g, tr) => `${tr(g[1])} · start ${g[2]}–${g[3]}`], [/^Lägst (\d.*\D.*)$/, 'Lowest $1'], [/^Högst (\d.*\D.*)$/, 'Highest $1'],
   [/^Använd el (.+)$/, (g) => 'Use power ' + g[1].replace(/före /g, 'before ').replace(/efter /g, 'after ').replace(/ och /g, ' and ')], [/^Dyrare än snittet \((\d+) öre\) (.+)$/, (g) => `Above average (${g[1]} öre) ${g[2].replace(/ och /g, ' and ')}`], [/^Snitt idag (\d+) öre$/, 'Average today $1 öre'],
   [/^(\d\d–\d\d(?:, \d\d–\d\d)*) och (\d\d–\d\d)$/, '$1 and $2'],
-  [/^Aktuellt pris (\d\d:\d\d–\d\d:\d\d)$/, 'Current price $1'], [/^Kvartspris (\d\d:\d\d–\d\d:\d\d)$/, 'Quarter-hour price $1'], [/^Timpris (\d\d:\d\d–\d\d:\d\d)$/, 'Hourly price $1'], [/^Spotpris (\d\d:\d\d–\d\d:\d\d)$/, 'Spot price $1'],
+  [/^Aktuellt pris (\d\d:\d\d–\d\d:\d\d)$/, 'Current price $1'], [/^Aktuellt kvartspris (\d\d:\d\d–\d\d:\d\d)$/, 'Current quarter-hour price $1'], [/^Kvartspris (\d\d:\d\d–\d\d:\d\d)$/, 'Quarter-hour price $1'], [/^Timpris (\d\d:\d\d–\d\d:\d\d)$/, 'Hourly price $1'], [/^Spotpris (\d\d:\d\d–\d\d:\d\d)$/, 'Spot price $1'],
   [/^Månadssnitt 1–(\d+) (\S+)$/, (g) => `Month average 1–${g[1]} ${({ jan: 'Jan', feb: 'Feb', mars: 'Mar', apr: 'Apr', maj: 'May', juni: 'Jun', juli: 'Jul', aug: 'Aug', sep: 'Sep', okt: 'Oct', nov: 'Nov', dec: 'Dec' })[g[2]] || g[2]}`],
   [/^(.+) · med skatt och påslag$/, (g, tr) => `${tr(g[1])} · incl. tax and mark-up`],
   [/^Imorgon lägst (\d\d:\d\d)$/, 'Tomorrow lowest $1'], [/^(\d+) öre$/, '$1 öre'],
