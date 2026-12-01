@@ -9,14 +9,15 @@ export function dayChart(slots, opts = {}) {
   if (!st) return null;
   const lo = Math.min(0, st.min), hi = Math.max(st.max, lo + 100), span = hi - lo;
   const y = (v) => PAD_T + (H - PAD_B - PAD_T) * (1 - (v - lo) / span);
-  const bw = W / slots.length, zero = y(0);
+  // Glapp minst ~1 px (2026-12-01): 0,3 px ritades ojämnt – vissa glapp syntes, andra smälte ihop.
+  const bw = W / slots.length, zero = y(0), gap = Math.min(1.2, bw * 0.28);
   const t0 = slots[0].t, t1 = slots[slots.length - 1].t + slots[slots.length - 1].min * 60000, x = (t) => ((t - t0) / (t1 - t0)) * W;
   const kids = [];
   if (opts.band) kids.push(svg('rect', { class: 'band', x: x(Math.max(t0, opts.band[0])), y: 0, width: Math.max(2, x(Math.min(t1, opts.band[1])) - x(Math.max(t0, opts.band[0]))), height: H - PAD_B }));
   slots.forEach((s, i) => {
     const top = Math.min(y(s.p), zero), h = Math.max(1, Math.abs(y(s.p) - zero));
     const cur = opts.now != null && opts.now >= s.t && opts.now < s.t + s.min * 60000;
-    kids.push(svg('rect', { class: `bar lvl-${level(s.p, st.mean)}${cur ? ' cur' : ''}${opts.sel === i ? ' sel' : ''}`, x: i * bw + (bw > 4 ? 0.6 : 0.15), y: top, width: Math.max(0.6, bw - (bw > 4 ? 1.2 : 0.3)), height: h }));
+    kids.push(svg('rect', { class: `bar lvl-${level(s.p, st.mean)}${cur ? ' cur' : ''}${opts.sel === i ? ' sel' : ''}`, x: i * bw + gap / 2, y: top, width: bw - gap, height: h }));
   });
   kids.push(svg('line', { class: 'axis', x1: 0, x2: W, y1: zero, y2: zero }));
   if (opts.now != null && opts.now >= t0 && opts.now < t1) kids.push(svg('line', { class: 'now-line', x1: x(opts.now), x2: x(opts.now), y1: 0, y2: H - PAD_B }));
