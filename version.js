@@ -1,1 +1,1 @@
-self.APP_VERSION = '0.1.161';
+self.APP_VERSION = '0.1.162';

@@ -335,7 +335,7 @@ function useHead(hours, mean, flat, pn) {
   const dm = pn && mean > 0 ? Math.round((pn[1] / mean - 1) * 100) : 0;
   const vsMean = pn && !flat && dm !== 0 ? el('span', { class: 'g-vs ' + (near ? 'g-vs-mid' : dm > 0 ? 'g-vs-up' : 'g-vs-down'), text: dm > 0 ? `▲ ${dm} %` : `▼ ${-dm} %` }) : null;
   const now = pn ? el('p', { class: 'g-head-now ' + nowCls }, (() => { const m = /^(.*) (\d\d:\d\d–\d\d:\d\d)$/.exec(pn[0]);   // 2026-12-01: tiden på egen rad under etiketten
-    return el('span', { class: 'g-head-l' }, m ? m[1] : pn[0], m ? el('span', { class: 'g-head-t', text: m[2] }) : null, S.st.mode === 'total' ? el('span', { class: 'g-head-t', text: 'med skatt och påslag' }) : null); })(), el('b', { text: ore(pn[1]) }), vsMean) : null;
+    return el('span', { class: 'g-head-l' }, m ? m[1] : pn[0], m ? el('span', { class: 'g-head-t', text: m[2] }) : null, S.st.mode === 'total' ? el('span', { class: 'g-head-t g-head-tx', text: 'med skatt och påslag' }) : null); })(), el('b', { text: ore(pn[1]) }), vsMean) : null;
   const peaks = flat ? el('p', { class: 'g-head-peak flat', text: 'Jämnt pris hela dagen' })
     : runs.length ? el('p', { class: 'g-head-peak' }, el('span', { class: 'g-head-l', text: 'Över snittet' }), el('b', { text: join(runs.map((x) => `${hh(x.a)}–${hh(x.b)}`)) })) : null;
   // Billigare igen: bara idag och när timmen nu ligger över snittet – slutet på den perioden (om den slutar idag).

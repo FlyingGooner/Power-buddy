@@ -690,4 +690,5 @@ html, body, main, header { touch-action: pan-y; }
 .sc.now .sc-qs .sc-q { box-shadow: none; }   /* 2026-12-01: ingen ram runt timmen – pågående kvart är vit i stället */
 .sc .sc-qs .sc-q.q-now { background: var(--on-surface); }
 .sc .sc-qs .sc-q.q-past { opacity: .35; } .sc.past .sc-qs .sc-q { opacity: .35; }
-.g-head-now .g-head-t { display: block; font-size: 14px; font-weight: 400; opacity: .8; font-variant-numeric: tabular-nums; }
+.g-head-now .g-head-t { display: inline; margin-left: 6px; font-size: inherit; font-weight: 400; opacity: .8; font-variant-numeric: tabular-nums; }
+.g-head-now .g-head-tx { display: block; margin-left: 0; font-size: 14px; }
