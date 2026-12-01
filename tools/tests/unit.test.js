@@ -183,9 +183,9 @@ T.test('postnummer → elområde, med varning nära gränsen', () => {
   T.eq(lookupZone('82999', tab), { zone: 'SE3', near: null });
   T.eq([lookupZone('1234', tab), lookupZone('abcde', tab), lookupZone('30000', tab)], [null, null, null]);
 });
-// 2026-12-01: data/zones.js mot elpris24.se:s tabell "Postnummer som börjar på" (serier de kopplar säkert till ett område).
+// 2026-12-01: data/zones.js mot den allmänna indelningen: tvåställiga serier som hör till ett enda elområde.
 // Serier som saknas där (31–33, 38–39, 48–49, 51, 57, 79, 81–82, 91–93, 99) korsar en gräns – där visar appen en varning.
-T.test('postnummer: data/zones.js stämmer med elpris24.se', async () => {
+T.test('postnummer: data/zones.js stämmer med entydiga serier', async () => {
   const fs = await import('node:fs'), vm = await import('node:vm'), ctx = { self: {} };
   vm.runInNewContext(fs.readFileSync(new URL('../../data/zones.js', import.meta.url), 'utf8'), ctx);
   const F = { SE1: [[94, 98]], SE2: [[83, 90]], SE3: [[10, 19], [40, 47], [50, 50], [52, 56], [58, 78], [80, 80]], SE4: [[20, 30], [34, 37]] };
@@ -195,7 +195,7 @@ T.test('postnummer: data/zones.js stämmer med elpris24.se', async () => {
     if (r && r.zone !== z) bad.push(`${t * 10 + d}xx: ${r.zone}, väntat ${z}`);
   }
   T.eq(bad, []);
-  // Serier som elpris24 lämnar öppna och som används: appen varnar alltid där (2026-12-01).
+  // Serier som korsar en gräns och som används: appen varnar alltid där (2026-12-01).
   const quiet = [];
   for (const t of [31, 33, 38, 39, 51, 57, 79, 81, 82, 91, 92, 93]) for (let d = 0; d < 10; d++) {
     const r = lookupZone(`${t * 10 + d}50`, ctx.self.PB_ZONES);
