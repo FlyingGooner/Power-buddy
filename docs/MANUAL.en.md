@@ -3,7 +3,7 @@
 ## Get started
 Power buddy shows the electricity price in your bidding zone and when it is above and below today's average – so you can see when it is best to run the dishwasher, the washing and charging.
 The first time you choose a language, your zone and how your electricity is billed. Type your postcode, or pick SE1–SE4 yourself. The postcode is not saved – only the zone.
-Billing: nothing is preselected – choose what your bill or contract says (most people have Monthly average). The billing decides which price is shown at the top of Day: the current quarter-hour price, hourly price or month average. With Monthly average or Fixed price you save nothing by moving your usage. If you have Fixed price you can enter your price (öre/kWh, excluding energy tax and grid fee). Day then shows the card Fixed vs variable price: your price compared with the variable average today and over the last 30 days. It is a simple average over the day – when you use power is not taken into account.
+Billing: nothing is preselected – choose what your bill or contract says (most people have Monthly average). Change it under Settings → Price. The billing decides which price is shown at the top of Day: the current quarter-hour price, hourly price or month average. With Monthly average or Fixed price you save nothing by moving your usage. If you have Fixed price you can enter your price (öre/kWh, excluding energy tax and grid fee). Day then shows the card Fixed vs variable price: your price compared with the variable average today and over the last 30 days. It is a simple average over the day – when you use power is not taken into account.
 Open the app, look at Day, close. That is all.
 
 ## Day

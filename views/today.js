@@ -240,7 +240,7 @@ export function updated() {
 function fixedCard(k0) {
   const fx = S.st.fixed;
   if (fx == null) return el('section', { class: 'card fixed-card' }, el('p', { class: 'tm-head' }, el('span', { text: 'Fast pris mot rörligt' })),
-    el('p', { class: 'muted small', text: 'Fyll i ditt fasta pris under Inställningar → Allmänt → Elområde och debitering, så jämförs det med det rörliga priset.' }));
+    el('p', { class: 'muted small', text: 'Fyll i ditt fasta pris under Inställningar → Pris, så jämförs det med det rörliga priset.' }));
   const avg = (ks) => { let s = 0, n = 0; for (const k of ks) for (const x of daySlots(k)) { s += x.p; n++; } return n ? s / n : null; };
   const d30 = []; for (let i = 1; i <= 30; i++) d30.push(addDays(k0, -i));
   const st = S.st, t = avg([k0]), m = avg(d30), f = st.mode === 'total' ? Math.round((fx * 100 + Math.round(st.tax * 100)) * (st.vat ? 1.25 : 1)) : fx * 100;   // med skatt: samma påbyggnad som det rörliga (utan påslag)
