@@ -236,6 +236,21 @@ export function updated() {
   return el('p', { class: 'muted small center', text: txt + (navigator.onLine ? '' : ' · offline') });
 }
 
+// Fast pris (2026-12-01): ditt pris mot rörligt (det pris appen visar) idag och senaste 30 dagarna. Enkelt snitt – din förbrukning per timme är okänd.
+function fixedCard(k0) {
+  const fx = S.st.fixed;
+  if (fx == null) return el('section', { class: 'card fixed-card' }, el('p', { class: 'tm-head' }, el('span', { text: 'Fast pris mot rörligt' })),
+    el('p', { class: 'muted small', text: 'Fyll i ditt fasta pris under Inställningar → Allmänt → Elområde och debitering, så jämförs det med det rörliga priset.' }));
+  const avg = (ks) => { let s = 0, n = 0; for (const k of ks) for (const x of daySlots(k)) { s += x.p; n++; } return n ? s / n : null; };
+  const d30 = []; for (let i = 1; i <= 30; i++) d30.push(addDays(k0, -i));
+  const st = S.st, t = avg([k0]), m = avg(d30), f = st.mode === 'total' ? Math.round((fx * 100 + Math.round(st.tax * 100)) * (st.vat ? 1.25 : 1)) : fx * 100;   // med skatt: samma påbyggnad som det rörliga (utan påslag)
+  const cmp = (p) => { if (p == null || !p) return null; const d = Math.round((f / p - 1) * 100); return d < 0 ? `fast ${-d} % billigare` : d > 0 ? `fast ${d} % dyrare` : 'lika'; };
+  const row = (lbl, p) => p == null ? null : el('p', { class: 'fx-row' }, el('span', { text: lbl }), el('b', { text: ore(p) }), el('span', { class: 'muted small', text: cmp(p) }));
+  return el('section', { class: 'card fixed-card' }, el('p', { class: 'tm-head' }, el('span', { text: 'Fast pris mot rörligt' })),
+    el('p', { class: 'fx-row fx-mine' }, el('span', { text: 'Ditt fasta pris' }), el('b', { text: ore(f) }), el('span', {})),
+    row('Rörligt snitt idag', t), row('Rörligt snitt 30 dagar', m),
+    el('p', { class: 'muted small', text: 'Enkelt snitt över dygnet – hur mycket du använder vid olika tider räknas inte in.' }));
+}
 export function viewToday() {
   const now = Date.now(), k0 = today(), k1 = addDays(k0, 1), has1 = daySlots(k1).length > 0;
   const off = Math.max(-3650, Math.min(0, S.dayOff || 0)), k = addDays(k0, off), other = off !== 0;
@@ -267,6 +282,7 @@ export function viewToday() {
       el('p', { class: 'muted small', text: 'Hämtningen sker automatiskt flera gånger om dagen. Prova igen om en stund.' }));
   }
   const out = [nav, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nextTitle, open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: nextTitle })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
+  if (!other && S.st.billing === 'fixed') out.push(fixedCard(k0));
   // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
   out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() }), el('p', { class: 'g-unit muted small', text: '15m = kvartspris · 60m = snitt av timmens fyra kvartspriser' })));   // 2026-11-30
   dayK = null;

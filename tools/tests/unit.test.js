@@ -162,6 +162,7 @@ T.test('validering av inställningar: ogiltigt → förval, program rensas', () 
       { id: 'b', name: 'Dubblett', minutes: 60, from: '18:00', to: '19:00' }, { id: '__proto__', name: 'x', minutes: 60, from: '18:00', to: '19:00' }, { id: 'c', name: 'Fel tid', minutes: 60, from: '18:10', to: '19:00' }] });
   T.eq([s.zone, s.billing, s.res, s.mode, s.markup, s.tax, s.vat, s.margin, s.theme, s.run], ['SE3', 'quarter', 'q', 'total', 0, 40, true, 15, 'dark', 3]);
   T.eq([validate({}).graph, validate({ graph: 'q' }).graph, validate({ graph: 'x' }).graph], ['h', 'q', 'h'], 'grafen: timpris som förval');
+  T.eq([validate({}).fixed, validate({ fixed: 89.5 }).fixed, validate({ fixed: -1 }).fixed, validate({ fixed: 'x' }).fixed], [null, 89.5, null, null], 'fast pris');
   T.eq(s.programs, [{ id: 'b', name: 'Bil', minutes: 240, from: '18:00', to: '23:15', days: [1], kw: 7.3 }]);
   T.eq(validate(null), defaults()); T.eq(validate({ billing: 'hour' }).billing, 'hour'); T.eq(defaults().programs.map((p) => p.name), ['Hushållsel', 'Ladda bil']);
   T.eq(cleanProgram({ id: 'x', name: 'A', minutes: 15, from: '22:00', to: '02:00' }).days.length, 7);

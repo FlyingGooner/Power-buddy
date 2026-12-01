@@ -90,6 +90,7 @@ export function viewSettings() {
       sec('zone', 'Elområde och debitering', `${st.zone} ${ZONE_NAMES[st.zone]} · ${BILLING_NAMES[st.billing]}`,
         zonePicker((z) => { S.setZone(z); }, st.zone),
         billingSel(),
+        st.billing === 'fixed' ? [numIn('fixed', 'Ditt fasta pris (öre/kWh)', st.fixed ?? ''), el('p', { class: 'muted small', text: 'Elpriset i ditt avtal, utan elskatt och nätavgift. Jämförs med det rörliga priset på Dag.' })] : null,
         sel('res', 'Upplösning', [['q', 'Kvart'], ['h', 'Timme']], st.res)),
       sec('lang', 'Språk och tema', self.I18N.LANGS[self.I18N.lang()],
         el('label', { class: 'goal-row' }, el('span', { text: 'Språk' }),
