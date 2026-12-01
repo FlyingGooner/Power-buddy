@@ -707,3 +707,4 @@ html, body, main, header { touch-action: pan-y; }
 .sc.now .sc-bar { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--on-surface-variant); }
 /* 2026-12-01: ingen markör för pågående timme/kvart – gångna staplar är redan gråade */
 .sc.now { outline: 0; } .sc.now .sc-bar, .sc.now .sc-qs .sc-q { box-shadow: none; }
+.goal-row[hidden] { display: none; }   /* 2026-12-01: fast pris visas bara när Fast pris är valt */
