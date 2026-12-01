@@ -414,7 +414,8 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
     vsPrev = { cls: d > 0 ? 'up' : d < 0 ? 'down' : 'mid', text: d > 0 ? `▲ ${d} %` : d < 0 ? `▼ ${-d} %` : '±0 %' };   // 2026-12-01: rött upp, grönt ner (även inom ±10 %), blått bara vid ±0 – lv används inte längre   // snittet blått, bara procenten i färg (2026-11-30)
   }
   // Snittets skillnad mot dagen ovanför står direkt efter rubriken (2026-11-30): "Kommande dag ▼ 29 %".
-  const tmHead = tmo ? el('p', { class: 'tm-head' }, el('span', { text: tmo.tm }), vsPrev ? el('span', { class: 'g-vs tm-hvs g-vs-' + vsPrev.cls, text: vsPrev.text }) : null) : null;   // 2026-11-30: alltid den mindre formen, inte utfällbar
+  const tmHead = tmo ? el('p', { class: 'tm-head' + (vsPrev ? ` tm-bub tm-${vsPrev.cls}` : '') },   // 2026-12-01: bubbla som aktuellt pris
+    el('span', { text: tmo.tm }), vsPrev ? el('span', { class: 'g-vs tm-hvs g-vs-' + vsPrev.cls, text: vsPrev.text }) : null) : null;   // 2026-11-30: alltid den mindre formen, inte utfällbar
   if (tmo && !tmo.open) {
     // Lägst/Högst med % mot den dagens snitt, som på dagens kort (2026-11-30).
     const pctEl = (p) => { const d = mean > 0 ? Math.round((p / mean - 1) * 100) : 0; return flat || !d ? null : el('span', { class: 'g-vs tm-vs g-vs-' + (d > 0 ? 'up' : 'down'), text: d > 0 ? `▲ ${d} %` : `▼ ${-d} %` }); };
