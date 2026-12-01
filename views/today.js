@@ -268,7 +268,7 @@ export function viewToday() {
   }
   const out = [nav, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nextTitle, open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: nextTitle })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
   // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
-  out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() }), el('p', { class: 'g-unit muted small', text: 'Timpris = snitt av timmens fyra kvartspriser' })));   // 2026-11-30
+  out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() }), el('p', { class: 'g-unit muted small', text: '15m = kvartspris · 60m = snitt av timmens fyra kvartspriser' })));   // 2026-11-30
   dayK = null;
   return out;
 }
