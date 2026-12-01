@@ -236,20 +236,16 @@ export function updated() {
   return el('p', { class: 'muted small center', text: txt + (navigator.onLine ? '' : ' · offline') });
 }
 
-// Fast pris (2026-12-01): ditt pris mot rörligt (det pris appen visar) idag och senaste 30 dagarna. Enkelt snitt – din förbrukning per timme är okänd.
+// Fast pris (2026-12-01, förenklat): en rad – ditt pris mot månadens rörliga snitt hittills (enkelt snitt, förbrukningen okänd).
 function fixedCard(k0) {
-  const fx = S.st.fixed;
-  if (fx == null) return el('section', { class: 'card fixed-card' }, el('p', { class: 'tm-head' }, el('span', { text: 'Fast pris mot rörligt' })),
-    el('p', { class: 'muted small', text: 'Fyll i ditt fasta pris under Inställningar → Pris, så jämförs det med det rörliga priset.' }));
-  const avg = (ks) => { let s = 0, n = 0; for (const k of ks) for (const x of daySlots(k)) { s += x.p; n++; } return n ? s / n : null; };
-  const d30 = []; for (let i = 1; i <= 30; i++) d30.push(addDays(k0, -i));
-  const st = S.st, t = avg([k0]), m = avg(d30), f = st.mode === 'total' ? Math.round((fx * 100 + Math.round(st.tax * 100)) * (st.vat ? 1.25 : 1)) : fx * 100;   // med skatt: samma påbyggnad som det rörliga (utan påslag)
-  const cmp = (p) => { if (p == null || !p) return null; const d = Math.round((f / p - 1) * 100); return d < 0 ? `fast ${-d} % billigare` : d > 0 ? `fast ${d} % dyrare` : 'lika'; };
-  const row = (lbl, p) => p == null ? null : el('p', { class: 'fx-row' }, el('span', { text: lbl }), el('b', { text: ore(p) }), el('span', { class: 'muted small', text: cmp(p) }));
-  return el('section', { class: 'card fixed-card' }, el('p', { class: 'tm-head' }, el('span', { text: 'Fast pris mot rörligt' })),
-    el('p', { class: 'fx-row fx-mine' }, el('span', { text: 'Ditt fasta pris' }), el('b', { text: ore(f) }), el('span', {})),
-    row('Rörligt snitt idag', t), row('Rörligt snitt 30 dagar', m),
-    el('p', { class: 'muted small', text: 'Enkelt snitt över dygnet – hur mycket du använder vid olika tider räknas inte in.' }));
+  const st = S.st, fx = st.fixed;
+  if (fx == null) return el('p', { class: 'fx-line muted small', text: 'Fast pris: fyll i ditt pris under Inställningar → Pris för att jämföra.' });
+  const f = st.mode === 'total' ? Math.round((fx * 100 + Math.round(st.tax * 100)) * (st.vat ? 1.25 : 1)) : fx * 100;
+  let sum = 0, n = 0; for (let d = k0.slice(0, 8) + '01'; d <= k0; d = addDays(d, 1)) for (const x of daySlots(d)) { sum += x.p; n++; }
+  if (!n) return null;
+  const m = sum / n, d = Math.round((f / m - 1) * 100), lv = d < 0 ? 'down' : d > 0 ? 'up' : 'mid';
+  return el('p', { class: 'fx-line' }, el('span', { text: `Fast ${ore(f)} · rörligt ${MON[Number(k0.slice(5, 7)) - 1]} ${ore(m)}` }),
+    el('span', { class: 'g-vs g-vs-' + lv, text: d < 0 ? `fast ${-d} % billigare` : d > 0 ? `fast ${d} % dyrare` : 'lika' }));
 }
 export function viewToday() {
   const now = Date.now(), k0 = today(), k1 = addDays(k0, 1), has1 = daySlots(k1).length > 0;
