@@ -2,7 +2,7 @@
 // app.js anropar initData() med sina hjälpfunktioner så att modulen aldrig importerar app.js (bygget stöder inte cirkulära importer).
 import { defaults, save, addDays, exportText, importText, MAX_IMPORT_CHARS, ownKeys, clearPrices, hasSettings, lookupZone, ZONES, ZONE_NAMES } from '../store.js';
 import { today, S, shortDate, el } from '../ui.js';
-const { lang, setLang, chosen: langChosen, LANGS } = self.I18N;
+const { lang, setLang, LANGS } = self.I18N;
 
 let persist, render, status, snackbar, currentView, refresh;
 const errText = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
@@ -161,7 +161,7 @@ export async function openImport(text) {
   startImport(r.text);
 }
 
-/* ---------- Välkommen (2 steg): språk, sedan elområde via postnummer eller val ----------
+/* ---------- Välkommen (2 steg): elområde via postnummer eller val ----------
    Visas tills ett elområde är valt (pb.settings finns). Postnumret sparas aldrig – bara vald zon. Koden till backup-filerna skapas automatiskt. */
 let welcomeDlg = null;
 function autoPassword() { if (!savedPassword() && rememberOn()) try { localStorage.setItem(PWD_KEY, Backup.generatePassword()); } catch { /* blocked */ } }
@@ -188,18 +188,13 @@ export function zonePicker(onPick, current = null) {
     el('p', { class: 'muted small', text: 'Postnumret sparas inte och skickas ingenstans – uppslaget görs i appen.' }));
 }
 function fillWelcome() {
-  const step = !langChosen() ? 1 : S.wstep === 3 ? 3 : 2;
+  // 2026-12-01: inget språksteg – appen gäller elen i Sverige, svenska är förval; språket byts under Inställningar.
+  const step = S.wstep === 3 ? 2 : 1;
   const err = el('p', { class: 'import-error small', role: 'alert' });
-  const cur = lang();
-  const segs = el('div', { class: 'segs', role: 'group', 'aria-label': 'Språk' }, Object.entries(LANGS).map(([k, name]) => {
-    const b = el('button', { type: 'button', class: 'seg' + (k === cur ? ' on' : ''), lang: k, 'aria-pressed': String(k === cur), text: name, 'data-no-tr': '' });
-    b.addEventListener('click', () => { setLang(k); fillWelcome(); });   // byter språket laddas sidan om och rutan visar steg 2
-    return b;
-  }));
   welcomeDlg.replaceChildren(...[
     el('h2', { id: 'wl-title', text: 'Välkommen!' }),
-    el('p', { class: 'muted small', text: `Steg ${step} av 3` }),
-    step === 1 ? [el('p', { text: 'Välj språk.' }), segs] : step === 3 ? billingStep() : [
+    el('p', { class: 'muted small', text: `Steg ${step} av 2` }),
+    step === 2 ? billingStep() : [
       el('p', { text: 'Vilket elområde bor du i? Välj, eller skriv postnumret så visar appen vilket.' }),
       zonePicker((z) => { S.st.zone = z; S.wstep = 3; fillWelcome(); }, null),
       /* 2026-12-01: backup-filen läses in under Inställningar → Data, inte i startrutan */],
@@ -234,7 +229,7 @@ export function welcomeCheck() {
   if (other) { other.addEventListener('close', () => setTimeout(welcomeCheck, 0), { once: true }); return; }
   if (!welcomeDlg) {
     welcomeDlg = el('dialog', { class: 'welcome', 'aria-labelledby': 'wl-title' });
-    welcomeDlg.addEventListener('cancel', (e) => e.preventDefault());   // inte Esc/Bakåt: språk och elområde först
+    welcomeDlg.addEventListener('cancel', (e) => e.preventDefault());   // inte Esc/Bakåt: elområde och debitering först
     document.body.append(welcomeDlg);
   }
   fillWelcome();

@@ -2,7 +2,7 @@
 
 ## Kom igång
 Power buddy visar elpriset i ditt elområde och när det ligger över och under dagens snitt – så att du ser när det är bäst att köra disk, tvätt och laddning.
-Första gången väljer du språk, elområde och hur din el debiteras. Skriv ditt postnummer, eller välj SE1–SE4 själv. Postnumret sparas inte – bara elområdet.
+Första gången väljer du elområde och hur din el debiteras. Skriv ditt postnummer, eller välj SE1–SE4 själv. Postnumret sparas inte – bara elområdet. Språket (svenska eller engelska) byter du under Inställningar.
 Debitering: inget är förvalt – välj det som står på elräkningen eller i avtalet (de flesta har Månadssnitt). Ändra under Inställningar → Pris. Debiteringen styr vilket pris som står överst på Dag: aktuellt kvartspris, timpris eller månadssnitt. Med Månadssnitt eller Fast pris sparar du inget på att flytta förbrukningen. Har du Fast pris kan du skriva in ditt pris (öre/kWh, utan elskatt och nätavgift). På Dag visas då en rad med ditt pris mot månadens rörliga snitt hittills. Det är ett enkelt snitt över dygnet – när du använder elen räknas inte in.
 Öppna appen, titta på Dag, stäng. Mer behövs inte.
 

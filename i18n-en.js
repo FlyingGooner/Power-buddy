@@ -320,7 +320,7 @@ I18N.add({
   [/^Fast ([\d,−]+) · rörligt (\S+) ([\d,−]+)$/, (g, tr) => `Fixed ${g[1]} · variable ${tr(g[2])} ${g[3]}`],
   [/^Troligen (SE\d) – tryck på det\.$/, 'Probably $1 – tap it.'],
   [/^Ligger nära gränsen mellan (SE\d) och (SE\d) – kolla elområdet på din elräkning\.$/, 'Close to the border between $1 and $2 – check the zone on your electricity bill.'],
-  [/^Steg (\d) av 3$/, 'Step $1 of 3'], [/^Elområde: (SE\d) (.+)$/, (g, tr) => `Bidding zone: ${g[1]} ${tr(g[2])}`],
+  [/^Steg (\d) av (\d)$/, 'Step $1 of $2'], [/^Elområde: (SE\d) (.+)$/, (g, tr) => `Bidding zone: ${g[1]} ${tr(g[2])}`],
   [/^Snitt (.+)$/, 'Average $1'], [/^(SE\d) (.+) · mitt$/, (g, tr) => `${g[1]} ${tr(g[2])} · mine`], [/^(.+) · mitt$/, (g, tr) => `${tr(g[1])} · mine`], [/^(SE\d) (.+), mitt område$/, (g, tr) => `${g[1]} ${tr(g[2])}, my zone`],
   [/^Senaste backup: (.+)$/, 'Last backup: $1'], [/^Senaste backup: (.+)\. Spara en ny så att du inte tappar din data\.$/, 'Last backup: $1. Save a new one so you do not lose your data.'],
   [/^Förval (\d+) öre\/kWh \(2026, utan moms\)\. Vissa kommuner i norr har lägre skatt\.$/, 'Preset $1 öre/kWh (2026, without VAT). Some municipalities in the north have a lower tax.'],
