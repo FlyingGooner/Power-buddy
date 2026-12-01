@@ -693,7 +693,6 @@ html, body, main, header { touch-action: pan-y; }
 .sc-qs .sc-q { flex: 1; min-height: 3px; border-radius: 1px; }
 .sc .sc-qs .sc-q.b-low { background: var(--low); } .sc .sc-qs .sc-q.b-norm { background: var(--norm); } .sc .sc-qs .sc-q.b-high { background: var(--high); } .sc .sc-qs .sc-q.b-flat { background: var(--outline); }
 .sc.now .sc-qs .sc-q { box-shadow: none; }   /* 2026-12-01: ingen ram runt timmen – pågående kvart är vit i stället */
-.sc .sc-qs .sc-q.q-now { background: var(--on-surface); }
 .sc .sc-qs .sc-q.q-past { opacity: .35; } .sc.past .sc-qs .sc-q { opacity: .35; }
 .g-head-now .g-head-t { display: inline; margin-left: 6px; font-size: inherit; font-weight: 400; opacity: .8; font-variant-numeric: tabular-nums; }
 .g-head-now .g-head-tx { display: block; margin-left: 0; font-size: 14px; }
@@ -706,3 +705,5 @@ html, body, main, header { touch-action: pan-y; }
 .fx-line .g-vs { line-height: 20px; }
 /* 2026-12-01: markeringen "nu" – lucka i kortets färg och mjukare ring (det svarta var hårt i ljust tema) */
 .sc.now .sc-bar { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--on-surface-variant); }
+/* 2026-12-01: ingen markör för pågående timme/kvart – gångna staplar är redan gråade */
+.sc.now { outline: 0; } .sc.now .sc-bar, .sc.now .sc-qs .sc-q { box-shadow: none; }
