@@ -697,3 +697,7 @@ html, body, main, header { touch-action: pan-y; }
 .sc .sc-qs .sc-q.q-past { opacity: .35; } .sc.past .sc-qs .sc-q { opacity: .35; }
 .g-head-now .g-head-t { display: inline; margin-left: 6px; font-size: inherit; font-weight: 400; opacity: .8; font-variant-numeric: tabular-nums; }
 .g-head-now .g-head-tx { display: block; margin-left: 0; font-size: 14px; }
+/* 2026-12-01: växeln och versionsbubblan lika höga, samma text */
+.res-tog, .version { height: 28px; box-sizing: border-box; font-size: .75rem; font-weight: 500; }
+.res-tog button { min-height: 0; height: 100%; padding: 0 10px; font-size: .75rem; }
+.version { display: inline-flex; align-items: center; padding: 0 10px; border: 1px solid transparent; line-height: 1; }
