@@ -689,3 +689,4 @@ html, body, main, header { touch-action: pan-y; }
 .sc .sc-qs .sc-q.b-low { background: var(--low); } .sc .sc-qs .sc-q.b-norm { background: var(--norm); } .sc .sc-qs .sc-q.b-high { background: var(--high); } .sc .sc-qs .sc-q.b-flat { background: var(--outline); }
 .sc.now .sc-qs { box-shadow: 0 0 0 2px var(--on-surface); } .sc.now .sc-qs .sc-q { box-shadow: none; }
 .sc.past .sc-qs { opacity: .35; } .sc.past .sc-qs .sc-q { opacity: 1; }
+.g-head-now .g-head-t { display: block; font-size: 14px; font-weight: 400; opacity: .8; font-variant-numeric: tabular-nums; }

@@ -308,7 +308,7 @@ const hi0 = (h) => Math.max(...h.map((x) => x.p)), lo0 = (h) => Math.min(...h.ma
 const MON = ['jan', 'feb', 'mars', 'apr', 'maj', 'juni', 'juli', 'aug', 'sep', 'okt', 'nov', 'dec'];
 function priceNow(now) {   // [etikett med vilken period priset gäller, pris] – 2026-11-30: timmens snitt (som grafen), utom månadssnitt
   const b = S.st.billing, sl = daySlots(today()), cur = sl.find((x) => now >= x.t && now < x.t + x.min * 60000);
-  if (b !== 'month' && S.st.graph === 'q' && cur && cur.min === 15) return [`Aktuellt kvartspris ${hhmm(cur.t)}–${hhmm(cur.t + 15 * 60000)}`, cur.p];   // Grafen = Kvartspris (2026-12-01)
+  if (b !== 'month' && S.st.graph === 'q' && cur && cur.min === 15) return [`Kvartspris ${hhmm(cur.t)}–${hhmm(cur.t + 15 * 60000)}`, cur.p];   // Grafen = Kvartspris (2026-12-01)
   if (b !== 'month') { const H = 3600000, h = Math.floor(now / H) * H, a = sl.filter((x) => x.t >= h && x.t < h + H); return a.length ? [`Timpris ${hhmm(h)}–${hhmm(h + H)}`, a.reduce((s2, x) => s2 + x.p, 0) / a.length] : null; }
   if (b === 'month') {
     const k0 = today(), a = []; for (let d = k0.slice(0, 8) + '01'; d <= k0; d = addDays(d, 1)) a.push(...daySlots(d).filter((x) => x.t <= now));
@@ -334,7 +334,8 @@ function useHead(hours, mean, flat, pn) {
   // Hur mycket över/under dygnets snitt priset nu ligger (2026-11-29).
   const dm = pn && mean > 0 ? Math.round((pn[1] / mean - 1) * 100) : 0;
   const vsMean = pn && !flat && dm !== 0 ? el('span', { class: 'g-vs ' + (near ? 'g-vs-mid' : dm > 0 ? 'g-vs-up' : 'g-vs-down'), text: dm > 0 ? `▲ ${dm} %` : `▼ ${-dm} %` }) : null;
-  const now = pn ? el('p', { class: 'g-head-now ' + nowCls }, el('span', { class: 'g-head-l', text: S.st.mode === 'total' ? `${pn[0]} · med skatt och påslag` : pn[0] }), el('b', { text: ore(pn[1]) }), vsMean) : null;
+  const now = pn ? el('p', { class: 'g-head-now ' + nowCls }, (() => { const m = /^(.*) (\d\d:\d\d–\d\d:\d\d)$/.exec(pn[0]);   // 2026-12-01: tiden på egen rad under etiketten
+    return el('span', { class: 'g-head-l' }, m ? m[1] : pn[0], m ? el('span', { class: 'g-head-t', text: m[2] }) : null, S.st.mode === 'total' ? el('span', { class: 'g-head-t', text: 'med skatt och påslag' }) : null); })(), el('b', { text: ore(pn[1]) }), vsMean) : null;
   const peaks = flat ? el('p', { class: 'g-head-peak flat', text: 'Jämnt pris hela dagen' })
     : runs.length ? el('p', { class: 'g-head-peak' }, el('span', { class: 'g-head-l', text: 'Över snittet' }), el('b', { text: join(runs.map((x) => `${hh(x.a)}–${hh(x.b)}`)) })) : null;
   // Billigare igen: bara idag och när timmen nu ligger över snittet – slutet på den perioden (om den slutar idag).
