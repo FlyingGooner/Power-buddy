@@ -704,3 +704,5 @@ html, body, main, header { touch-action: pan-y; }
 /* Fast pris (2026-12-01): en rad */
 .fx-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; margin: 12px 0 4px; font-size: 13px; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
 .fx-line .g-vs { line-height: 20px; }
+/* 2026-12-01: markeringen "nu" – lucka i kortets färg och mjukare ring (det svarta var hårt i ljust tema) */
+.sc.now .sc-bar { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--on-surface-variant); }
