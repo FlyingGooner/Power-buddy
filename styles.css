@@ -683,3 +683,5 @@ html, body, main, header { touch-action: pan-y; }
 .tm-head { justify-content: flex-start; gap: 8px; } .tm-head .tm-hvs { padding: 0 8px; border-radius: var(--r-full); background: var(--surface-container-high); font-size: 13px; line-height: 20px; font-weight: 600; }
 /* 2026-11-30: % vid Aktuellt pris i samma bubbla som under Lägst/Högst */
 .g-head-now .g-vs { padding: 0 10px; border-radius: var(--r-full); background: var(--surface-container); font-size: 14px; line-height: 24px; font-weight: 600; }
+/* TEST 2026-12-01 kvartspris: 96 staplar – tätare */
+.g-strip.q { gap: 1px; } .g-strip.q .sc-bar { border-radius: 1px; min-height: 4px; } .g-strip.q .sc-h { white-space: nowrap; overflow: visible; }
