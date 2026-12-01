@@ -311,7 +311,7 @@ setInterval(() => { if (idle()) render(); }, 60000);   // reserv: om något vän
 
 applyTheme();
 updateOnline();
-go(location.hash.slice(1), false);
+go((performance.getEntriesByType('navigation')[0]?.type === 'reload') ? location.hash.slice(1) : 'today', false);   // 2026-12-01: ny start → alltid vänstra fliken; bara omladdning (språkbyte, ny version) behåller fliken
 initData({ persist, render, status, snackbar, view: () => view, refresh });
 setTimeout(maybeAskBackup, 800);
 
