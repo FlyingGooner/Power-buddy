@@ -385,7 +385,7 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
       b.style.height = `${mx.toFixed(0)}%`;
     } else { b = el('span', { class: 'sc-bar' }); b.style.height = `${pc.toFixed(0)}%`; }
     return el('div', { class: `sc ${flat ? 'lvl-flat' : 'lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(xp, mean)]}${isNow ? ' now' : ''}${isToday && x.t < nowH ? ' past' : ''}`, title: `${hhmm(x.t)} · ${ore(xp)} öre/kWh` },
-      b, el('span', { class: 'sc-h', text: isNow ? 'nu' : h % 6 === 0 && new Date(x.t).getMinutes() === 0 && !(isToday && Math.abs(x.t - nowH) <= 3600000) ? String(h).padStart(2, '0') : ''   /* timmen intill "nu" visas inte (krockade, 2026-11-30) */ })); });
+      b, el('span', { class: 'sc-h', text: h % 3 === 0 ? String(h).padStart(2, '0') : '' /* 2026-12-01: var tredje timme, inget "nu" (markeringen visar det) */ })); });
   const xLo = Q ? qs.find((x) => x.p === qlo) : hours.find((x) => x.p === lo), xHi = Q ? qs.find((x) => x.p === qhi) : hours.find((x) => x.p === hi);
   // Under grafen: aktuellt pris (enligt debiteringen, bara idag), lägst och högst – etikett över, tal stort.
   // Lägst · Snitt · Högst (2026-11-29): snittet i mitten, det allt jämförs mot; lägst och högst med % mot snittet.
