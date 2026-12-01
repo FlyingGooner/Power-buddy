@@ -1,7 +1,7 @@
 // Postnummer → elområde (SE1–SE4), helt lokalt – inget anrop. Vanligt skript, sätter self.PB_ZONES. Läses av lookupZone() i store.js.
 // ranges: [första 3 siffror, sista 3 siffror, zon, zon nära gränsen?]. exact: undantag på 5 siffror { "12345": [zon, gräns?] }.
-// UNGEFÄRLIG (2026-11-28): handgjord ur länens postnummerserier och Svenska kraftnäts områdeskarta, ej kontrollerad med skript mot öppen källa
-// (molnsessionen hade inget nät). Gränserna följer elnätet, inte postnummer – nära en gräns visar appen en varning. Se docs/DATA.md.
+// Handgjord (2026-11-28) ur länens postnummerserier och Svenska kraftnäts områdeskarta. Kontrollerad 2026-12-01 mot elpris24.se:s tabell
+// (alla säkra serier stämmer, test i unit.test.js). Gränserna följer elnätet, inte postnummer – nära en gräns visar appen en varning. Se docs/DATA.md.
 self.PB_ZONES = {
   ranges: [
     [100, 199, 'SE3'],          // Stockholm

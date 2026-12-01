@@ -183,6 +183,21 @@ T.test('postnummer → elområde, med varning nära gränsen', () => {
   T.eq(lookupZone('82999', tab), { zone: 'SE3', near: null });
   T.eq([lookupZone('1234', tab), lookupZone('abcde', tab), lookupZone('30000', tab)], [null, null, null]);
 });
+// 2026-12-01: data/zones.js mot elpris24.se:s tabell "Postnummer som börjar på" (serier de kopplar säkert till ett område).
+// Serier som saknas där (31–33, 38–39, 48–49, 51, 57, 79, 81–82, 91–93, 99) korsar en gräns – där visar appen en varning.
+T.test('postnummer: data/zones.js stämmer med elpris24.se', async () => {
+  const fs = await import('node:fs'), vm = await import('node:vm'), ctx = { self: {} };
+  vm.runInNewContext(fs.readFileSync(new URL('../../data/zones.js', import.meta.url), 'utf8'), ctx);
+  const F = { SE1: [[94, 98]], SE2: [[83, 90]], SE3: [[10, 19], [40, 47], [50, 50], [52, 56], [58, 78], [80, 80]], SE4: [[20, 30], [34, 37]] };
+  const bad = [];
+  for (const [z, rs] of Object.entries(F)) for (const [a, b] of rs) for (let t = a; t <= b; t++) for (let d = 0; d < 10; d++) {
+    const r = lookupZone(`${t * 10 + d}50`, ctx.self.PB_ZONES);
+    if (r && r.zone !== z) bad.push(`${t * 10 + d}xx: ${r.zone}, väntat ${z}`);
+  }
+  T.eq(bad, []);
+  // Orter (stickprov): Varberg SE3 (inte SE4), Falkenberg SE4, Skellefteå SE2 – de två sista nära en gräns.
+  T.eq(['43230', '31130', '93131'].map((p) => lookupZone(p, ctx.self.PB_ZONES).zone), ['SE3', 'SE4', 'SE2']);
+});
 
 /* ---------- Priscache och hämtning (fejkad fetch) ---------- */
 const res = (status, body) => ({ status, ok: status >= 200 && status < 300, text: async () => body });
