@@ -714,3 +714,4 @@ html, body, main, header { touch-action: pan-y; }
 .tm-head.tm-up { background: var(--high-bg); } .tm-head.tm-down { background: var(--low-bg); } .tm-head.tm-mid { background: var(--norm-bg); }
 .tm-head.tm-bub .tm-hvs { padding: 0 10px; background: var(--surface-container); font-size: 14px; line-height: 24px; }
 .g-ly { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 0; text-align: center; font-size: 12px; line-height: 16px; letter-spacing: .4px; } .g-ly .g-vs { font-size: 12px; line-height: 18px; padding: 0 8px; border-radius: var(--r-full); font-weight: 600; }
+.month-graph .sc.none .sc-bar { background: none; } .month-graph .sc[data-act] { cursor: pointer; }

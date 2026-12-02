@@ -74,12 +74,12 @@ T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spa
 });
 T.test('Månad: dagar färgade efter medel, tryck → dagsvy', async () => {
   await tab('month');
-  await T.until(() => qa('.cal-cell.lvl-low, .cal-cell.lvl-high, .cal-cell.lvl-norm').length >= 15, 'månadens priser');
-  T.ok(/Månadens snitt/.test(q('.sum').textContent) && q('.sum .g-lo .g-vs') && q('.sum .g-hi .g-vs') && !q('.cal-cell.lvl-mid') && !q('.legend'), 'två färger, Lägst · Månadens snitt · Högst med %');
-  (q('.cal-cell.lvl-high') || q('.cal-cell.lvl-norm')).click(); await T.wait(300);
+  await T.until(() => qa('.month-graph .sc.lvl-low, .month-graph .sc.lvl-high, .month-graph .sc.lvl-norm').length >= 15, 'månadens priser');
+  T.ok(/Månadens snitt/.test(q('.month-graph').textContent) && q('.month-graph .g-lo .g-vs') && q('.month-graph .g-hi .g-vs') && !q('.month-graph .sc.lvl-mid'), 'två färger, Lägst · Månadens snitt · Högst med %');
+  (q('.month-graph .sc.lvl-high') || q('.month-graph .sc.lvl-norm')).click(); await T.wait(300);
   T.ok(q('.add-title'));
   await back();
-  T.ok(q('.cal-grid'));
+  T.ok(q('.month-graph'));
 });
 T.test('Program: lägg till, ändra, ta bort med Ångra', async () => {
   await tab('settings');
