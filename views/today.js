@@ -15,6 +15,7 @@ export function daySlots(k, zone = S.st.zone) {
   const a = dayPrices(zone, k);
   return a ? bySetting(k, a, S.st.res).map((s) => ({ ...s, p: shown(s.p, S.st) })) : [];
 }
+export const lastYear = (k) => { const y = `${+k.slice(0, 4) - 1}${k.slice(4)}`; return y.endsWith('-02-29') ? y.slice(0, 8) + '28' : y; };   // 29 feb → 28 feb
 let dayK = null;   // dagen som visas i Dag (null = idag)
 const tl = () => timeline(S.st.zone, dayK || today()).map((s) => ({ ...s, p: shown(s.p, S.st) }));
 const DUR = (m) => (m % 60 ? `${Math.floor(m / 60) ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min` : `${m / 60} h`);
@@ -278,6 +279,9 @@ export function viewToday() {
       el('p', { class: 'muted small', text: 'Hämtningen sker automatiskt flera gånger om dagen. Prova igen om en stund.' }));
   }
   const out = [nav, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nextTitle, open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: nextTitle })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
+  // Samma dag förra året (2026-12-02): samma lilla kort som dagen efter, snittet ▲/▼ % mot dagen som visas.
+  const ky = lastYear(k);
+  if (daySlots(ky).length) out.push(graphCard(now, ky, false, true, { tm: `Samma dag ${ky.slice(0, 4)}`, open: false, prev: hoursOf(k) }));
   if (!other && S.st.billing === 'fixed') out.push(fixedCard(k0));
   // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
   out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() }), el('p', { class: 'g-unit muted small', text: '15m = kvartspris · 60m = snitt av timmens fyra kvartspriser' })));   // 2026-11-30

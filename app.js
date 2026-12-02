@@ -4,7 +4,7 @@
 import { BILLING, save, loadFailed, setSaveErrorHandler, uid, cleanProgram, cleanText, LIM, ZONES, needMonth, loadMonth, addDays, shiftMonth, monthDays, clearPrices, forgetTries, validDate } from './store.js';
 import { today, S, setOpen } from './ui.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
-import { viewToday, viewDay, viewBar, viewProg, viewZone, viewZones } from './views/today.js';
+import { viewToday, viewDay, viewBar, viewProg, viewZone, viewZones, lastYear } from './views/today.js';
 import { viewMonth } from './views/month.js';
 import { viewSettings, viewProgEdit } from './views/settings.js';
 import { initData, saveBackup, maybeAskBackup, readBackup, openImport, rememberPassword, copyPassword, ownPassword, applyTheme } from './views/data.js';
@@ -141,7 +141,7 @@ function visibleDays() {
   if (S.day) return [S.day];
   if (view === 'month') { const ym = S.month || k.slice(0, 7); return [ym, shiftMonth(ym, -1), shiftMonth(ym, -12)].flatMap((m) => monthDays(m).days); }
   const d = addDays(k, S.dayOff || 0);
-  return [addDays(d, -1), d, addDays(d, 1), addDays(k, 1)];
+  return [addDays(d, -1), d, addDays(d, 1), addDays(k, 1), lastYear(d)];   // + samma dag förra året
 }
 let fetching = false;
 async function refresh() {
