@@ -11,7 +11,6 @@ function periodStats(keys, zone = S.st.zone) {
   return { per, mean: have.length ? Math.round(have.reduce((a, d) => a + d.s.mean, 0) / have.length) : null, n: have.length };
 }
 // Jämförelse (2026-11-29): "Mot oktober" / "Mot november 2025", värdet och ▲/▼ % som etikett (som Lägst/Högst).
-const monName = (ym, year = false) => parseKey(ym + '-01').toLocaleDateString(self.I18N?.locale?.() || 'sv-SE', year ? { month: 'long', year: 'numeric' } : { month: 'long' });
 const mStat = (cls, d, lbl, mean = null) => {
   const p = d ? d.s.mean : null, pc = p != null && mean ? Math.round((p / mean - 1) * 100) : 0;
   return el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('b', { text: p != null ? ore(p) : '–' }),
@@ -27,7 +26,7 @@ function lyMonth(m) {
 // Månad som Dag (2026-12-02): ett kort med Lägst · Månadens snitt · Högst, en stapel per dag (färg mot månadens snitt) och raderna mot förra månaden och samma dagar förra året.
 export function viewMonth() {
   const ym = S.month || today().slice(0, 7), cur = today().slice(0, 7), { days } = monthDays(ym);
-  const m = periodStats(days), prev = periodStats(monthDays(shiftMonth(ym, -1)).days);
+  const m = periodStats(days);
   const have = m.per.filter((d) => d.s), lo = have.length ? have.reduce((a, d) => (d.s.mean < a.s.mean ? d : a)) : null, hi = have.length ? have.reduce((a, d) => (d.s.mean > a.s.mean ? d : a)) : null;
   const nav = el('div', { class: 'cal-nav' },
     el('button', { class: 'icon sm', 'data-act': 'month', 'data-id': '-1', 'aria-label': 'Förra månaden', text: '‹' }),
@@ -46,7 +45,6 @@ export function viewMonth() {
     el('section', { class: 'card graph-card swipe month-graph' },
       el('div', { class: 'g-lohi g-3' }, mStat('g-lo', lo, `Lägst ${shortDate(lo.k)}`, m.mean), mStat('g-avg', { s: { mean: m.mean } }, 'Månadens snitt'), mStat('g-hi', hi, `Högst ${shortDate(hi.k)}`, m.mean)),
       el('div', { class: 'strip g-strip m-strip', role: 'img', 'aria-label': have.map((d) => `${shortDate(d.k)} ${ore(d.s.mean)}`).join(', ') }, cells),
-      prev.mean != null ? lyRow(`Mot ${monName(shiftMonth(ym, -1))}`, m.mean, prev.mean) : null,
       lyMonth(m)),
     el('div', { class: 'g-foot' }, legend(BAND), el('p', { class: 'g-unit muted small', text: unit() }), el('p', { class: 'g-unit muted small', text: 'Stapel = dagens snitt' })),
   ];
