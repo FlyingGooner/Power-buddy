@@ -1,7 +1,7 @@
 // Vy: Månad – kalenderrutnät, varje dag grön under månadens snitt och röd över (2026-11-29, som Dag) (med siffran i liten text). ‹ › och svep byter månad.
 import { bandLevel, monthDays, shiftMonth, level, pct, shown, stats, parseKey } from '../store.js';
 import { S, el, today, monthName, shortDate, ore, timeline } from '../ui.js';
-import { unit, daySlots, legend, lyRow } from './today.js';
+import { unit, daySlots, legend, lyRow, lastYear } from './today.js';
 import { BAND } from '../store.js';
 
 // Medel för en följd av dagar: medel av dagarnas medel (dagar utan priser hoppas över).
@@ -17,11 +17,12 @@ const mStat = (cls, d, lbl, mean = null) => {
   return el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('b', { text: p != null ? ore(p) : '–' }),
     mean && pc ? el('span', { class: 'g-vs ' + (pc > 0 ? 'g-vs-up' : 'g-vs-down'), text: pc > 0 ? `▲ ${pc} %` : `▼ ${-pc} %` }) : null);
 };
-// Månadens snitt mot hela förra årets snitt (2026-12-02), medel av dagarnas medel. Bara när hela året finns.
-function lyMonth(m, ym) {
-  const y = String(+ym.slice(0, 4) - 1), yr = periodStats(Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`).flatMap((x) => monthDays(x).days));
-  if (yr.n < 360 || m.mean == null) return null;
-  return lyRow(`Mot snittet ${y}`, m.mean, yr.mean);
+// Månadens snitt hittills mot samma dagar samma månad förra året (2026-12-02), t.ex. 1–3 december mot 1–3 december 2025.
+function lyMonth(m) {
+  const pairs = m.per.filter((d) => d.s).map((d) => [d.s.mean, stats(daySlots(lastYear(d.k)).map((x) => x.p))]).filter(([, s]) => s);
+  if (!pairs.length) return null;
+  const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  return lyRow(`Mot samma period ${lastYear(m.per[0].k).slice(0, 4)}`, avg(pairs.map((p) => p[0])), avg(pairs.map((p) => p[1].mean)));
 }
 // Månad som Dag (2026-12-02): ett kort med Lägst · Månadens snitt · Högst, en stapel per dag (färg mot månadens snitt) och raderna mot förra månaden och samma dagar förra året.
 export function viewMonth() {
@@ -46,7 +47,7 @@ export function viewMonth() {
       el('div', { class: 'g-lohi g-3' }, mStat('g-lo', lo, `Lägst ${shortDate(lo.k)}`, m.mean), mStat('g-avg', { s: { mean: m.mean } }, 'Månadens snitt'), mStat('g-hi', hi, `Högst ${shortDate(hi.k)}`, m.mean)),
       el('div', { class: 'strip g-strip m-strip', role: 'img', 'aria-label': have.map((d) => `${shortDate(d.k)} ${ore(d.s.mean)}`).join(', ') }, cells),
       prev.mean != null ? lyRow(`Mot ${monName(shiftMonth(ym, -1))}`, m.mean, prev.mean) : null,
-      lyMonth(m, ym)),
+      lyMonth(m)),
     el('div', { class: 'g-foot' }, legend(BAND), el('p', { class: 'g-unit muted small', text: unit() }), el('p', { class: 'g-unit muted small', text: 'Stapel = dagens snitt' })),
   ];
 }
