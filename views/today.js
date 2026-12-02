@@ -89,7 +89,7 @@ function planCard(now, day = false) {   // day = en annan dag än idag: utgå fr
       : r0.now || up < 1
         ? el('p', { class: 'plan-all', text: r0.now ? `✅ Billigast nu${end ? ` till ${hhmm(end)}` : ''}` : `✅ Billigast ${when.slice(icon.length + 1)}` })
         : timeline3(cur.p, common, avg, end, t, icon, r0.tomorrow && !day, day ? `☀️ ${hhmm(cur.t)}` : 'Nu'),
-      null);
+      lyLine(k, mean));
   }
   const note = common == null && results.filter((r) => r && !r.nodata).length >= 2
     ? el('p', { class: 'muted small plan-note', text: 'Olika tider: ingen gemensam start är billig för alla, eftersom programmen har olika längd och startfönster. Ändra under Inställningar → Program.' }) : null;
@@ -279,9 +279,6 @@ export function viewToday() {
       el('p', { class: 'muted small', text: 'Hämtningen sker automatiskt flera gånger om dagen. Prova igen om en stund.' }));
   }
   const out = [nav, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nextTitle, open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'tm-head' }, el('span', { text: nextTitle })), el('p', { class: 'muted small', text: 'Priserna kommer ca kl. 14' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
-  // Samma dag förra året (2026-12-02): samma lilla kort som dagen efter, snittet ▲/▼ % mot dagen som visas.
-  const ky = lastYear(k);
-  if (daySlots(ky).length) out.push(graphCard(now, ky, false, true, { tm: `Samma dag ${ky.slice(0, 4)}`, open: false, prev: hoursOf(k) }));
   if (!other && S.st.billing === 'fixed') out.push(fixedCard(k0));
   // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
   out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: unit() }), el('p', { class: 'g-unit muted small', text: '15m = kvartspris · 60m = snitt av timmens fyra kvartspriser' })));   // 2026-11-30
@@ -426,13 +423,21 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
     const sm = (cls, lbl, p) => el('span', { class: 'tm-s ' + cls }, `${lbl} `, el('b', { text: ore(p) }), pctEl(p));
     return el('section', { class: 'card graph-card tm-card' }, tmHead,
       el('p', { class: 'tm-sum' + (flat ? ' g-flat' : '') }, sm('g-lo', `Lägst ${hhmm(xLo.t)}`, xLo.p), el('span', { class: 'tm-s g-avg' }, 'Snitt ', el('b', { text: ore(mean) })), sm('g-hi', `Högst ${hhmm(xHi.t)}`, xHi.p)), strip,
-      null);
+      lyLine(k, mean));
   }
   return el('section', { class: 'card graph-card swipe' + (tmo ? ' tm-card' : '') }, tmHead || useHead(hours, mean, flat, pn),   // 2026-11-30: siffrorna ovanför grafen
     el('div', { class: 'g-lohi g-3' + (flat ? ' g-flat' : '') },
       stat('g-lo', xLo.p, `Lägst ${hhmm(xLo.t)}`, true), stat('g-avg', mean, 'Dagens snitt'), stat('g-hi', xHi.p, `Högst ${hhmm(xHi.t)}`, true)),
     strip,
-    null);
+    lyLine(k, mean));
+}
+// En rad under grafen (2026-12-02): dagens snitt mot samma dag förra året, samma ±10 % som färgerna.
+function lyLine(k, mean) {
+  const ly = hoursOf(lastYear(k));
+  if (ly.length < 2) return null;
+  const pm = ly.reduce((a, x) => a + x.p, 0) / ly.length, d = pm > 0 ? Math.round((mean / pm - 1) * 100) : 0, lv = bandLevel(mean, pm);
+  const cls = lv === 'high' ? 'up' : lv === 'low' ? 'down' : 'mid';
+  return el('p', { class: 'g-ly muted small' }, el('span', { text: `Mot samma dag ${lastYear(k).slice(0, 4)} (snitt ${ore(pm)})` }), el('span', { class: 'g-vs g-vs-' + cls, text: d > 0 ? `▲ ${d} %` : d < 0 ? `▼ ${-d} %` : '±0 %' }));
 }
 function stripCard(now, k) {
   // Ett dygn i taget (idag eller imorgon, ‹ › och svep). En stapel per timme, höjd efter pris, färg mot dygnets snitt.
