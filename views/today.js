@@ -435,9 +435,12 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
 function lyLine(k, mean) {
   const ly = hoursOf(lastYear(k));
   if (ly.length < 2) return null;
-  const pm = ly.reduce((a, x) => a + x.p, 0) / ly.length, d = pm > 0 ? Math.round((mean / pm - 1) * 100) : 0, lv = bandLevel(mean, pm);
-  const cls = lv === 'high' ? 'up' : lv === 'low' ? 'down' : 'mid';
-  return el('p', { class: 'g-ly muted small' }, el('span', { text: `Mot samma dag ${lastYear(k).slice(0, 4)}` }), el('span', { class: 'g-vs g-vs-' + cls, text: d > 0 ? `▲ ${d} %` : d < 0 ? `▼ ${-d} %` : '±0 %' }));
+  return lyRow(`Mot samma dag ${lastYear(k).slice(0, 4)}`, mean, ly.reduce((a, x) => a + x.p, 0) / ly.length);
+}
+// Raden "Mot …  ▲ 12 %" (Dag och Månad): rött/grönt/blått med samma marginal som färgerna.
+export function lyRow(text, mean, pm) {
+  const d = pm > 0 ? Math.round((mean / pm - 1) * 100) : 0, lv = bandLevel(mean, pm), cls = lv === 'high' ? 'up' : lv === 'low' ? 'down' : 'mid';
+  return el('p', { class: 'g-ly muted small' }, el('span', { text }), el('span', { class: 'g-vs g-vs-' + cls, text: d > 0 ? `▲ ${d} %` : d < 0 ? `▼ ${-d} %` : '±0 %' }));
 }
 function stripCard(now, k) {
   // Ett dygn i taget (idag eller imorgon, ‹ › och svep). En stapel per timme, höjd efter pris, färg mot dygnets snitt.

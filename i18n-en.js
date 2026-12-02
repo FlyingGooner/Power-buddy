@@ -263,7 +263,7 @@ I18N.add({
   [/^(.+) imorgon fr\. (\d\d:\d\d)$/, (g, tr) => `${tr(g[1])} tomorrow from ${g[2]}`],
   [/^(.+) fr\. (\d\d:\d\d)$/, (g, tr) => `${tr(g[1])} from ${g[2]}`],
   [/^(.+): priser saknas$/, (g, tr) => `${tr(g[1])}: no prices yet`], [/^(.+): inte idag eller imorgon$/, (g, tr) => `${tr(g[1])}: not today or tomorrow`],
-  [/^Mot samma dag (\d{4})$/, 'vs same day $1'],
+  [/^Mot samma dag (\d{4})$/, 'vs same day $1'], [/^Mot samma dagar (\d{4})$/, 'vs same days $1'],
   [/^imorgon fr\. (\d\d:\d\d)$/, 'tomorrow from $1'], [/^fr\. (\d\d:\d\d)$/, 'from $1'], [/^Nu (\d\d:\d\d)–(\d\d:\d\d)$/, 'Now $1–$2'],
   [/^(\d+) % billigare än nu( · ca (.+) kr)?$/, (g) => `${g[1]} % cheaper than now${g[3] ? ` · about ${g[3]} kr` : ''}`], [/^Tar (.+) · kan startas (\d\d:\d\d)–(\d\d:\d\d)$/, (g, tr) => `Takes ${tr(g[1])} · can start ${g[2]}–${g[3]}`], [/^Kronorna för (.+) är uppskattade \(typisk effekt\)\. Ange kW under Inställningar → Program för exakt belopp\.$/, (g, tr) => `The kronor for ${g[1].split(' och ').map((x) => tr(x)).join(' and ')} are estimates (typical power). Set kW under Settings → Programs for an exact amount.`],
   [/^(\d+) % billigare än att starta allt nu( · ca (.+) kr totalt)?$/, (g) => `${g[1]} % cheaper than starting everything now${g[3] ? ` · about ${g[3]} kr in total` : ''}`],

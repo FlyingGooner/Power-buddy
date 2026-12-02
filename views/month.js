@@ -1,7 +1,7 @@
 // Vy: Månad – kalenderrutnät, varje dag grön under månadens snitt och röd över (2026-11-29, som Dag) (med siffran i liten text). ‹ › och svep byter månad.
 import { bandLevel, monthDays, shiftMonth, level, pct, shown, stats, parseKey } from '../store.js';
 import { S, el, today, monthName, shortDate, ore, timeline } from '../ui.js';
-import { unit, daySlots, legend } from './today.js';
+import { unit, daySlots, legend, lyRow, lastYear } from './today.js';
 import { BAND } from '../store.js';
 
 // Medel för en följd av dagar: medel av dagarnas medel (dagar utan priser hoppas över).
@@ -24,6 +24,13 @@ const mStat = (cls, d, lbl, mean = null) => {
   return el('div', { class: 'g-stat ' + cls }, el('span', { class: 'g-stat-l', text: lbl }), el('b', { text: p != null ? ore(p) : '–' }),
     mean && pc ? el('span', { class: 'g-vs ' + (pc > 0 ? 'g-vs-up' : 'g-vs-down'), text: pc > 0 ? `▲ ${pc} %` : `▼ ${-pc} %` }) : null);
 };
+// Månadens snitt mot samma dagar förra året (bara dagar med priser i båda), t.ex. 1–2 december mot 1–2 december 2025.
+function lyMonth(m) {
+  const pairs = m.per.filter((d) => d.s).map((d) => [d.s.mean, stats(daySlots(lastYear(d.k)).map((x) => x.p))]).filter(([, s]) => s);
+  if (!pairs.length) return null;
+  const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  return lyRow(`Mot samma dagar ${lastYear(m.per[0].k).slice(0, 4)}`, avg(pairs.map((p) => p[0])), avg(pairs.map((p) => p[1].mean)));
+}
 export function viewMonth() {
   const ym = S.month || today().slice(0, 7), cur = today().slice(0, 7), { lead, days } = monthDays(ym);
   const m = periodStats(days), prev = periodStats(monthDays(shiftMonth(ym, -1)).days), yr = periodStats(monthDays(shiftMonth(ym, -12)).days);
@@ -38,6 +45,7 @@ export function viewMonth() {
         Array.from({ length: lead }, () => el('span', { class: 'cal-cell empty' })),
         m.per.map((d) => el('button', { class: `cal-cell${d.s ? ' lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(d.s.mean, m.mean)] : ' none'}${d.k === today() ? ' today' : ''}`, 'data-act': 'day', 'data-k': d.k, 'aria-label': `${shortDate(d.k)}${d.s ? ', medel ' + ore(d.s.mean) : ''}` },
           el('span', { class: 'cal-n', text: String(Number(d.k.slice(8))) }), el('span', { class: 'cal-p', text: d.s ? ore(d.s.mean) : '' })))),
+      lyMonth(m),   // 2026-12-02: som raden under Dags grafer – samma dagar förra året
       el('div', { class: 'm-legend' }, el('p', { class: 'zl-what', text: 'Färg = dagens snitt mot månadens snitt' }), legend(BAND))),   // som Dag och Sverige (2026-11-30)
     el('section', { class: 'card sum' },
       // Som Dag (2026-11-29): Lägst · Månadens snitt · Högst, färgade, med % mot snittet under lägst och högst.
