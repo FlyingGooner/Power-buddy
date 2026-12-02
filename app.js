@@ -139,7 +139,7 @@ tabbar.addEventListener('click', (ev) => {
 function visibleDays() {
   const k = today();
   if (S.day) return [S.day];
-  if (view === 'month') { const ym = S.month || k.slice(0, 7); return [ym, shiftMonth(ym, -1), shiftMonth(ym, -12)].flatMap((m) => monthDays(m).days); }
+  if (view === 'month') { const ym = S.month || k.slice(0, 7); const y = +ym.slice(0, 4) - 1; return [ym, shiftMonth(ym, -1), ...Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`)].flatMap((m) => monthDays(m).days); }   // + hela förra året (Mot snittet ÅÅÅÅ)
   const d = addDays(k, S.dayOff || 0);
   return [addDays(d, -1), d, addDays(d, 1), addDays(k, 1), lastYear(d)];   // + samma dag förra året
 }
