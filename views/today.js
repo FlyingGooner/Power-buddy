@@ -113,8 +113,8 @@ function zoneTiles(now) {
     el('div', { class: 'zone-grid' }, ZONES.map((z) => {
       // Samma marginal och färger som Dag (2026-11-29).
       const sl = daySlots(k, z), s = stats(sl.map((x) => x.p)), c = curOf(sl, now), lv = c && s ? (isFlat(sl) ? 'flat' : ({ low: 'low', mid: 'norm', high: 'high' })[bandLevel(c.p, s.mean)]) : null, me = z === S.st.zone;
-      return el('button', { class: `zone-tile${lv ? ' lvl-' + lv : ''}${me ? ' me' : ''}`, 'data-act': 'zone', 'data-id': z, 'aria-label': `${z} ${ZONE_NAMES[z]}${me ? ', mitt område' : ''}${lv ? ', ' + LVL[lv] : ''}` },
-        el('span', { class: 'zt-head' }, el('b', { text: z }), me ? el('span', { text: 'mitt' }) : null),
+      return el('button', { class: `zone-tile zl-${z}${lv ? ' lvl-' + lv : ''}${me ? ' me' : ''}`, 'data-act': 'zone', 'data-id': z, 'aria-label': `${z} ${ZONE_NAMES[z]}${me ? ', mitt område' : ''}${lv ? ', ' + LVL[lv] : ''}` },
+        el('span', { class: 'zt-head' }, el('b', { class: `zl zl-${z}`, text: z }), me ? el('span', { text: 'mitt' }) : null),
         el('span', { class: 'zt-now', text: c ? ore(c.p) : '–' }),
         lv ? null : el('span', { class: 'zt-lvl', text: 'Priser saknas' }),   // färgen visar nivån; förklaringen står under rutorna (2026-11-29)
         s ? el('span', { class: 'zt-sub', text: `Snitt ${ore(s.mean)} · ${ore(s.min)}–${ore(s.max)}` }) : null);
@@ -473,14 +473,16 @@ export function viewZones() {
 
 /* ---------- Lager ---------- */
 const head = (title, act) => el('div', { class: 'add-top' }, el('button', { class: 'icon sm', 'data-act': act, 'aria-label': 'Tillbaka', text: '←' }), el('h2', { class: 'add-title', text: title }));
-// En zons dygn (från rutorna på Idag), med "Gör till mitt område".
+// En zon (2026-12-03): samma vy som Dag, fast för zonen (S.st.zone byts bara under ritningen, sparas aldrig), med "Gör till mitt område".
+export function asZone(fn) {
+  const mine = S.st.zone; S.st.zone = S.zone;
+  try { return fn(); } finally { S.st.zone = mine; }
+}
 export function viewZone() {
-  const z = S.zone, now = Date.now();
-  return [head(z, 'zoneclose'), el('p', { class: 'day-name', text: longDate(today()) }), dayBlock(today(), now, z),
-    el('div', { class: 'save-row' },
-      z === S.st.zone ? el('span', { class: 'muted small', text: 'Det här är ditt område' }) : el('button', { class: 'btn-text', 'data-act': 'zonemine', 'data-id': z, text: 'Gör till mitt område' }),
-      el('button', { class: 'btn-filled pill', 'data-act': 'zoneclose', text: 'Stäng' })),
-  ];
+  const z = S.zone, me = z === S.st.zone;
+  return [el('div', { class: 'add-top zone-top' }, el('button', { class: 'icon sm', 'data-act': 'zoneclose', 'aria-label': 'Tillbaka', text: '←' }), el('h2', { class: `add-title zl zl-${z}`, text: `${z} · ${ZONE_NAMES[z]}` }),
+      me ? el('span', { class: 'muted small', text: 'mitt område' }) : el('button', { class: 'btn-text', 'data-act': 'zonemine', 'data-id': z, text: 'Gör till mitt område' })),
+    asZone(viewToday)];
 }
 // Dagsvy (från Vecka och Månad).
 export function viewDay(k) {

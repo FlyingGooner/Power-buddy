@@ -4,7 +4,7 @@
 import { BILLING, save, loadFailed, setSaveErrorHandler, uid, cleanProgram, cleanText, LIM, ZONES, needMonth, loadMonth, addDays, shiftMonth, monthDays, clearPrices, forgetTries, validDate } from './store.js';
 import { today, S, setOpen } from './ui.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
-import { viewToday, viewDay, viewBar, viewProg, viewZone, viewZones, lastYear } from './views/today.js';
+import { viewToday, viewDay, viewBar, viewProg, viewZone, viewZones, lastYear, asZone } from './views/today.js';
 import { viewMonth } from './views/month.js';
 import { viewSettings, viewProgEdit } from './views/settings.js';
 import { initData, saveBackup, maybeAskBackup, readBackup, openImport, rememberPassword, copyPassword, ownPassword, applyTheme } from './views/data.js';
@@ -50,7 +50,7 @@ function withUndo(label, change) {
 /* ---------- Router ---------- */
 const VIEWS = {
   today: () => (S.bar ? viewBar() : S.prog ? viewProg() : viewToday()),
-  zones: () => (S.zone ? viewZone() : viewZones()),
+  zones: () => (S.zone ? (S.bar ? asZone(viewBar) : viewZone()) : viewZones()),
   month: () => (S.bar ? viewBar() : S.day ? viewDay(S.day) : viewMonth()),
   settings: () => (S.pedit ? viewProgEdit() : viewSettings()),
 };
@@ -183,7 +183,7 @@ app.addEventListener('click', (ev) => {
     case 'barclose': S.bar = null; break;
     case 'prog': S.prog = id; break;
     case 'progclose': S.prog = null; break;
-    case 'zone': if (!ZONES.includes(id)) return; S.zone = id; render(); scrollTo(0, 0); return;
+    case 'zone': if (!ZONES.includes(id)) return; S.zone = id; S.dayOff = 0; render(); scrollTo(0, 0); return;
     case 'zoneclose': S.zone = null; break;
     case 'zonemine': if (!ZONES.includes(id)) return; S.zone = null; S.setZone(id); scrollTo(0, 0); return;
     case 'day': if (!validDate(t.dataset.k)) return; S.day = t.dataset.k; render(); scrollTo(0, 0); refresh(); return;
