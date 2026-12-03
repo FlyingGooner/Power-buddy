@@ -726,7 +726,7 @@ html, body, main, header { touch-action: pan-y; }
 :root[data-theme="dark"] .tabbar .tab.on[data-view="today"] > span:first-child { color: inherit; text-shadow: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tabbar .tab.on[data-view="today"] > span:first-child { color: inherit; text-shadow: none; } }
 /* Sverige (2026-12-03): zonens färg (som i linjediagrammet) på namnet i rutan och på zonsidan, med en färgad kant. */
-.zone-tile { border-left: 6px solid var(--zc, transparent); }
+.zone-tile { border: 2px solid var(--zc, transparent); }   /* runtom, aldrig bara en sida (STIL, 2026-12-03) */
 .zone-tile .zt-head b.zl, .zone-top .zl { color: var(--zc); }
 .zone-top { flex-wrap: wrap; }
 .zone-top .btn-text, .zone-top > .muted { margin-left: auto; }
