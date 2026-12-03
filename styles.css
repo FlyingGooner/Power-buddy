@@ -721,3 +721,7 @@ html, body, main, header { touch-action: pan-y; }
 .tm-head[data-act] { cursor: pointer; } .tm-head .tm-r { display: inline-flex; align-items: center; gap: 8px; } .tm-chev { font-size: 14px; opacity: .8; } .card.tm-shut { padding-bottom: 8px; } .card.tm-shut .tm-head { margin: 0; }
 .tm-head.tm-bub { box-sizing: border-box; }
 /* 2026-12-02: lika luft ovanför och under raden Mot samma dag, och under som på sidorna */ main .card.graph-card:has(> .g-ly) { padding-bottom: 8px; } .graph-card .g-ly { margin-top: 26px; }   /* marginalen slås ihop med grafens 18 px där timtexten ligger */
+/* Dag-fliken markerad i ljust läge: blixten svart (gul på gult syntes inte, 2026-12-03). Emojin färgas om med text-shadow. */
+.tabbar .tab.on[data-view="today"] > span:first-child { color: transparent; text-shadow: 0 0 0 #000; }
+:root[data-theme="dark"] .tabbar .tab.on[data-view="today"] > span:first-child { color: inherit; text-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tabbar .tab.on[data-view="today"] > span:first-child { color: inherit; text-shadow: none; } }
