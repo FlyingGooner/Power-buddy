@@ -417,7 +417,7 @@ function graphCard(now, k, isToday, withLegend = true, tmo = null) {   // tmo = 
   // Snittets skillnad mot dagen ovanför står direkt efter rubriken (2026-11-30): "Kommande dag ▼ 29 %".
   const shut = tmo && !S.tmOpen;   // 2026-12-02: dagen efter hopfälld, rubriken fäller ut Lägst · Snitt · Högst och grafen
   const tmHead = tmo ? el('button', { type: 'button', class: 'tm-head' + (vsPrev ? ` tm-bub tm-${vsPrev.cls}` : ''), 'data-act': 'tmtog', 'aria-expanded': String(!shut) },   // 2026-12-01: bubbla som aktuellt pris
-    el('span', { text: tmo.tm }), el('span', { class: 'tm-r' }, vsPrev ? el('span', { class: 'g-vs tm-hvs g-vs-' + vsPrev.cls, text: vsPrev.text }) : null, el('span', { class: 'tm-chev', 'aria-hidden': 'true', text: shut ? '▾' : '▴' }))) : null;   // 2026-11-30: alltid den mindre formen, inte utfällbar
+    el('span', { text: tmo.tm }), el('span', { class: 'tm-r' }, el('b', { class: 'tm-mean', text: ore(mean) }), vsPrev ? el('span', { class: 'g-vs tm-hvs g-vs-' + vsPrev.cls, text: vsPrev.text }) : null, el('span', { class: 'tm-chev', 'aria-hidden': 'true', text: shut ? '▾' : '▴' }))) : null;   // 2026-11-30: alltid den mindre formen, inte utfällbar
   if (shut) return el('section', { class: 'card graph-card tm-card tm-shut' }, tmHead);
   if (tmo && !tmo.open) {
     // Lägst/Högst med % mot den dagens snitt, som på dagens kort (2026-11-30).
