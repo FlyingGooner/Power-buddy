@@ -47,6 +47,6 @@ export function viewMonth() {
       el('div', { class: 'g-lohi g-3' }, mStat('g-lo', lo, `Lägst ${shortDate(lo.k)}`, m.mean), mStat('g-avg', { s: { mean: m.mean } }, 'Månadens snitt'), mStat('g-hi', hi, `Högst ${shortDate(hi.k)}`, m.mean)),
       el('div', { class: 'strip g-strip m-strip', role: 'img', 'aria-label': have.map((d) => `${shortDate(d.k)} ${ore(d.s.mean)}`).join(', ') }, cells),
       lyMonth(m)),
-    el('div', { class: 'g-foot' }, legend(BAND), el('p', { class: 'g-unit muted small', text: unit() }), el('p', { class: 'g-unit muted small', text: 'Stapel = dagens snitt' })),
+    el('div', { class: 'g-foot' }, legend(BAND), el('p', { class: 'g-unit muted small', text: `${unit()} · stapel = dagens snitt` })),
   ];
 }

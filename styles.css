@@ -741,3 +741,5 @@ html, body, main, header { touch-action: pan-y; }
 /* Elområdet i toppen (2026-12-05): tryck = nästa område. Zonens färg som kant runtom (STIL). */
 .zone-btn { height: 28px; min-width: 44px; padding: 0 10px; border: 1.5px solid var(--zc, var(--outline-variant)); border-radius: var(--r-full); background: none; color: var(--zc, var(--on-surface)); font: inherit; font-size: .75rem; font-weight: 700; }
 .topbar .zone-btn { min-height: 0; height: 28px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; box-sizing: border-box; }
+/* Omg. 1 (2026-12-05): "mot snittet" på samma rad som färgerna under korten. */
+.g-foot .g-legend .lg-vs { flex-basis: auto; }

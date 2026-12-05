@@ -260,6 +260,8 @@ I18N.add({
   'Står på elräkningen. Vet du inte: låt Per kvart vara kvar – det ändras under Inställningar.': 'It says on your electricity bill. If you do not know: leave Per quarter – you can change it under Settings.',
 }, [
   // Planen: "Disk fr. 22:45", "Disk imorgon fr. 07:00", "Disk nu"
+  [/^(öre\/kWh, .+) · 60m = timmens snitt$/, (g, tr) => `${tr(g[1])} · 60m = hourly average`],   // 2026-12-05
+  [/^(öre\/kWh, .+) · stapel = dagens snitt$/, (g, tr) => `${tr(g[1])} · bar = the day's average`],
   [/^(.+) imorgon fr\. (\d\d:\d\d)$/, (g, tr) => `${tr(g[1])} tomorrow from ${g[2]}`],
   [/^(.+) fr\. (\d\d:\d\d)$/, (g, tr) => `${tr(g[1])} from ${g[2]}`],
   [/^(.+): priser saknas$/, (g, tr) => `${tr(g[1])}: no prices yet`], [/^(.+): inte idag eller imorgon$/, (g, tr) => `${tr(g[1])}: not today or tomorrow`],
