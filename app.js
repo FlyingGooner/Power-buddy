@@ -1,7 +1,7 @@
 // Power buddy – elpriset i SE1–SE4 och när det är bäst att starta disk, tvätt och laddning. Se CLAUDE.md och docs/SPEC.md.
 // Hämtar bara prisfiler från sin egen sida (connect-src 'self'); inställningar i localStorage (pb.). Vyer i views/*.js, delat tillstånd i ui.js,
 // Bakåt-logik i nav.js. Samma struktur som Task buddy. Rendering: el()/svg()/textContent – aldrig innerHTML.
-import { BILLING, save, loadFailed, setSaveErrorHandler, uid, cleanProgram, cleanText, LIM, ZONES, needMonth, loadMonth, addDays, shiftMonth, monthDays, clearPrices, forgetTries, validDate } from './store.js';
+import { BILLING, save, loadFailed, setSaveErrorHandler, uid, cleanProgram, cleanText, LIM, ZONES, ZONE_NAMES, needMonth, loadMonth, addDays, shiftMonth, monthDays, clearPrices, forgetTries, validDate } from './store.js';
 import { today, S, setOpen } from './ui.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
 import { viewToday, viewDay, viewBar, viewProg, viewZone, viewZones, lastYear, asZone } from './views/today.js';
@@ -69,8 +69,15 @@ function render() {
   }
   const tog = document.getElementById('res-tog');   // 15m/60m bredvid versionen, bara på Dag (2026-12-01)
   if (tog) { tog.hidden = view !== 'today'; for (const b of tog.querySelectorAll('[data-g]')) { const on = b.dataset.g === (S.st.graph === 'q' ? 'q' : 'h'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } }
+  const zb = document.getElementById('zone-btn');   // elområdet i toppen, tryck = nästa (2026-12-05)
+  if (zb) { const z = view === 'zones' && S.zone ? S.zone : S.st.zone; zb.textContent = z; zb.className = `zone-btn zl-${z}`; zb.title = ZONE_NAMES[z]; }
   syncHistory();
 }
+document.getElementById('zone-btn')?.addEventListener('click', () => {
+  const next = (z) => ZONES[(ZONES.indexOf(z) + 1) % ZONES.length];
+  if (view === 'zones' && S.zone) { S.zone = next(S.zone); render(); refresh(); return; }   // zonsidan: bläddra bland zonerna
+  S.setZone(next(S.st.zone));
+});
 document.getElementById('res-tog')?.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-g]'); if (!b) return;
   S.st.graph = b.dataset.g === 'q' ? 'q' : 'h'; persist(); render();

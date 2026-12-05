@@ -738,3 +738,6 @@ html, body, main, header { touch-action: pan-y; }
 .zone-tile .zt-head b.zl::before { content: none; }
 .zone-tile .zt-head b + span { padding: 1px 8px; border-radius: var(--r-full); background: var(--zc); color: var(--surface); font-size: .6875rem; font-weight: 600; }
 .zone-legend { margin: 12px 0 14px; }
+/* Elområdet i toppen (2026-12-05): tryck = nästa område. Zonens färg som kant runtom (STIL). */
+.zone-btn { height: 28px; min-width: 44px; padding: 0 10px; border: 1.5px solid var(--zc, var(--outline-variant)); border-radius: var(--r-full); background: none; color: var(--zc, var(--on-surface)); font: inherit; font-size: .75rem; font-weight: 700; }
+.topbar .zone-btn { min-height: 0; height: 28px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; box-sizing: border-box; }

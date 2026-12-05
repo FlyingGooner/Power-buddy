@@ -252,7 +252,7 @@ I18N.add({
   "Inställningar och program finns bara på den här enheten. Påminnelsen ändrar du under Inställningar → Allmänt → Data.": "Settings and programmes are only on this device. Change the reminder under Settings → General → Data.",
   "Inte nu": "Not now",
   '(den här)': '(this one)',
-  'Alla zoner': 'All zones', 'Priser saknas': 'No prices', 'Dagens pris i alla zoner': "Today's price in all zones", 'Gör till mitt område': 'Make it my zone', 'mitt område': 'my zone', 'Det här är ditt område': 'This is your zone',
+  'Alla zoner': 'All zones', 'Priser saknas': 'No prices', 'Dagens pris i alla zoner': "Today's price in all zones", 'Gör till mitt område': 'Make it my zone', 'Byt elområde': 'Change zone', 'mitt område': 'my zone', 'Det här är ditt område': 'This is your zone',
   'Med ditt avtal sparar du inte på att flytta. Det kan löna sig att byta till kvartspris.': 'With your contract you do not save by moving it. Switching to quarter-hour pricing may pay off.',
   'Hur debiteras din el?': 'How is your electricity billed?', 'Per kvart': 'Per quarter', 'Per timme': 'Per hour', 'Månadssnitt': 'Monthly average', 'Fast pris': 'Fixed price',
   'Rörligt pris per kvart (förval).': 'Variable price per quarter (default).', 'Rörligt pris per timme – planen visar hela timmar.': 'Variable price per hour – the plan shows whole hours.',
