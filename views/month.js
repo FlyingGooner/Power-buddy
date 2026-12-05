@@ -35,12 +35,13 @@ export function viewMonth() {
     el('button', { class: 'icon sm', 'data-act': 'month', 'data-id': '1', 'aria-label': 'Nästa månad', text: '›', disabled: ym >= cur }));
   if (!have.length) return [nav, el('section', { class: 'card graph-card swipe' }, el('p', { class: 'muted', text: 'Inga priser för den här månaden' }))];
   const a = lo.s.mean, b = hi.s.mean;
+  const tn = today().startsWith(ym) ? Number(today().slice(8)) : 99;   // dagens siffra; grannsiffrorna döljs så de inte krockar
   const cells = m.per.map((d) => {
     const n = Number(d.k.slice(8)), bar = el('span', { class: 'sc-bar' });
     if (d.s) bar.style.height = `${(b > a ? Math.min(100, Math.max(5, 15 + 85 * (d.s.mean - a) / (b - a))) : 60).toFixed(0)}%`;
     else bar.style.height = '0';
     return el('div', { class: `sc ${d.s ? 'lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(d.s.mean, m.mean)] : 'none'}${d.k === today() ? ' now' : ''}`, 'data-act': d.s ? 'day' : null, 'data-k': d.k, title: d.s ? `${shortDate(d.k)} · ${ore(d.s.mean)} öre/kWh` : shortDate(d.k) },
-      bar, el('span', { class: 'sc-h', text: n === 1 || n % 5 === 0 ? String(n) : '' }));
+      bar, el('span', { class: 'sc-h', text: d.k === today() || ((n === 1 || n % 5 === 0) && Math.abs(n - tn) > 1) ? String(n) : '' }));
   });
   return [nav,
     el('section', { class: 'card graph-card swipe month-graph' },
