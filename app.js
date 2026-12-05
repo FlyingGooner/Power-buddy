@@ -277,12 +277,12 @@ app.addEventListener('change', (ev) => {
 (() => {
   let t0 = null;
   const skip = (n) => !n?.closest || n.closest('nav, dialog, input, select, textarea, [contenteditable], .no-swipe');
-  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; t0 = e.touches.length === 1 && !skip(e.target) && (view === 'month' || (view === 'today' && !S.prog)) ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; t0 = e.touches.length === 1 && !skip(e.target) && (view === 'month' || (view === 'today' && !S.prog) || (view === 'zones' && S.zone)) ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
   document.addEventListener('touchend', (e) => {
     if (!t0 || S.day || S.bar) { t0 = null; return; }
     const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y; t0 = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
-    const act = view === 'month' ? 'month' : view === 'today' ? 'tday' : null;
+    const act = view === 'month' ? 'month' : view === 'today' || (view === 'zones' && S.zone) ? 'tday' : null;   // zonsidan som Dag (2026-12-05)
     if (act) app.querySelector(`[data-act="${act}"][data-id="${dx < 0 ? 1 : -1}"]`)?.click();
   });
 })();
