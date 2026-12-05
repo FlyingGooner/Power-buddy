@@ -744,3 +744,4 @@ html, body, main, header { touch-action: pan-y; }
 /* Omg. 1 (2026-12-05): "mot snittet" på samma rad som färgerna under korten. */
 .g-foot .g-legend .lg-vs { flex-basis: auto; }
 .tm-head .tm-mean { font-size: 1.125rem; margin-right: 8px; font-variant-numeric: tabular-nums; }   /* omg. 2 (2026-12-05): morgondagens snitt synligt hopfällt */
+.zone-legend .g-legend .lg-vs { display: none; }   /* omg. 3: "mot snittet" står redan i raden ovanför */

@@ -126,7 +126,7 @@ function zoneLines(k, now) {
   const series = ZONES.map((z) => ({ zone: z, slots: daySlots(k, z) })).filter((x) => x.slots.length);
   if (!series.length) return null;
   return el('div', { class: 'card day zone-lines' }, zonesChart(series, { t0: dayStart(k), t1: dayStart(addDays(k, 1)), now, me: S.st.zone }),
-    el('p', { class: 'legend zl-legend' }, series.map((x) => el('span', { class: `zl zl-${x.zone}${x.zone === S.st.zone ? ' me' : ''}`, text: x.zone }))),
+    // omg. 3 (2026-12-05): ingen förklaringsrad – zonnamnen står vid linjernas slut.
     el('p', { class: 'muted small center', text: `Dagens pris i alla zoner · ${unit()}` }));
 }
 // Priset nu som en egen ruta överst: stort tal, nivå som etikett, område.
