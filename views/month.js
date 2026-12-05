@@ -6,7 +6,8 @@ import { BAND } from '../store.js';
 
 // Medel för en följd av dagar: medel av dagarnas medel (dagar utan priser hoppas över).
 function periodStats(keys, zone = S.st.zone) {
-  const per = keys.map((k) => ({ k, s: stats(daySlots(k, zone).map((x) => x.p)) }));
+  // Bara till och med idag (2026-12-05): morgondagens priser räknas inte in i månaden fast de finns.
+  const per = keys.map((k) => ({ k, s: k <= today() ? stats(daySlots(k, zone).map((x) => x.p)) : null }));
   const have = per.filter((d) => d.s);
   return { per, mean: have.length ? Math.round(have.reduce((a, d) => a + d.s.mean, 0) / have.length) : null, n: have.length };
 }
