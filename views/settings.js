@@ -88,7 +88,7 @@ export function viewSettings() {
           numIn('tax', 'Elskatt (öre/kWh)', st.tax),
           el('p', { class: 'muted small', text: `Förval ${TAX_DEFAULT} öre/kWh (2026, utan moms). Vissa kommuner i norr har lägre skatt.` }),
           el('label', { class: 'check' }, el('input', { type: 'checkbox', 'data-act': 'vat', checked: st.vat }), 'Moms 25 %')] : null))),
-    group('app', 'Allmänt', 'Elområde, språk, data, hjälp',
+    group('app', 'Allmänt', `${S.st.zone} ${ZONE_NAMES[S.st.zone]} · ${self.I18N.LANGS[self.I18N.lang()]}`,   // omg. 5 (2026-12-05): dina val i stället för en innehållslista
       sec('zone', 'Elområde', `${st.zone} ${ZONE_NAMES[st.zone]}`,
         zonePicker((z) => { S.setZone(z); }, st.zone),
         sel('res', 'Upplösning', [['q', 'Kvart'], ['h', 'Timme']], st.res)),
