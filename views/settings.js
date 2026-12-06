@@ -26,6 +26,7 @@ const APPS = [
   ['Shopping buddy', 'Shopping-buddy', 'shopping-buddy.html'],
   ['Task buddy', 'Stress-control', 'Stress-control.html'],
   ['Power buddy', 'Power-buddy', 'power-buddy.html'],
+  ['Template', 'Template', 'template.html'],
 ];
 // Alla mina appar (STANDARD 8). el() släpper inte igenom href, så de fasta adresserna sätts med Object.assign (aldrig data).
 function appsList() {
