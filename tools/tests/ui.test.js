@@ -1,5 +1,5 @@
 // UI-flöden (T-API) i single-HTML-bygget med tools/tests/ui-seed.json. "Idag" = today.txt kl. 10:00, priserna från ui-before.js (fejkat, inget nät).
-// Kör: node ../FlyingGooner/template/tools/ui-run.js $PWD power-buddy.html
+// Kör: node ../template/tools/ui-run.js $PWD power-buddy.html
 const q = (s) => document.querySelector(s);
 const qa = (s) => [...document.querySelectorAll(s)];
 const stored = () => JSON.parse(localStorage.getItem('pb.settings'));

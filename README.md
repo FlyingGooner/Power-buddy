@@ -14,5 +14,5 @@ Elpriser tillhandahålls av [Elpriset just nu.se](https://www.elprisetjustnu.se)
 ## Utveckling
 Inga beroenden, inget byggsteg. Spec: `docs/SPEC.md`, data: `docs/DATA.md`, regler: `CLAUDE.md`.
 - Enhet: `node tools/node-unit.mjs tools/tests/unit.test.js`, `node --test tools/tests/nav.node.mjs tools/tests/fetch.node.mjs`
-- UI: `node ../FlyingGooner/template/tools/ui-run.js $PWD power-buddy.html`
+- UI: `node ../template/tools/ui-run.js $PWD power-buddy.html`
 - Hjälp: `node tools/build-help.mjs` · En fil: `node tools/build-single.mjs --out power-buddy.html`
