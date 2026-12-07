@@ -1,13 +1,11 @@
 # Hämtar elpriserna (SE1–SE4) från Elpriset just nu.se några gånger om dagen, kontrollerar dem (tools/fetch-prices.mjs)
 # och committar bara data/prices/ om något ändrats. Appen läser sedan filerna från sin egen sida (connect-src 'self').
-# Tider i UTC: ca 13:35, 15:05 och 18:05 svensk tid både vinter- och sommartid (en extra körning gör inget om inget ändrats).
+# Tider i UTC: varje timme 11:35–21:35 (12:35–23:35 svensk tid), eftersom GitHub ibland hoppar över körningar (en extra körning gör inget om inget ändrats).
 # GitHub kan försena schemalagda körningar. Historik: kör för hand med backfill = true (tools/backfill.mjs).
 name: Hämta elpriser
 on:
   schedule:
-    - cron: '35 11,12 * * *'
-    - cron: '5 13,14 * * *'
-    - cron: '5 16,17 * * *'
+    - cron: '35 11-21 * * *'
   workflow_dispatch:
     inputs:
       backfill:
