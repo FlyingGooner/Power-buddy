@@ -135,7 +135,7 @@ T.test('statistik, nivå och billigaste timmar i följd', () => {
   const sl = slotsOf('2026-11-20', Array.from({ length: 24 }, (_, h) => (h >= 2 && h < 5 ? 100 : 1000)));
   T.eq(cheapestRun(sl, 3).i, 2); T.eq(hhmm(cheapestRun(sl, 3).to), '05:00');
   T.eq(stats([3, 1, 2]), { min: 1, max: 3, mean: 2, minI: 1, maxI: 0, n: 3 });
-  T.eq([level(500, 1000), level(1000, 1000), level(2000, 1000), level(150, 100)], ['low', 'mid', 'high', 'mid']);
+  T.eq([level(500, 1000), level(1000, 1000), level(2000, 1000), level(150, 100)], ['low', 'mid', 'high', 'high']);
 });
 T.test('vecka och månad: ISO-vecka och kalender', () => {
   T.eq([weekNo('2026-11-20'), weekNo('2026-01-01'), weekNo('2027-01-01')], [47, 1, 53]);
@@ -239,9 +239,9 @@ T.test('needMonth: kompletta gamla månader hämtas aldrig igen; imorgon först 
   T.eq(needMonth('SE3', '2026-12', '2026-11-30', 14), true, 'imorgon i nästa månad');
 });
 
-T.test('marginal runt snittet: fast 10 % (bandLevel med 0 = hård gräns), minst 2 öre', () => {
+T.test('marginal runt snittet: fast 10 % (bandLevel med 0 = hård gräns), inget öre-golv (2026-12-07)', () => {
   T.eq([S.bandLevel(12100, 12000, 0), S.bandLevel(12000, 12000, 0), S.bandLevel(11900, 12000, 0)], ['high', 'low', 'low']);
   T.eq([S.bandLevel(13200, 12000, 10), S.bandLevel(13100, 12000, 10), S.bandLevel(10900, 12000, 10), S.bandLevel(10800, 12000, 10)], ['high', 'mid', 'mid', 'low']);
-  T.eq([S.bandLevel(500, 300, 10), S.bandLevel(400, 300, 10)], ['high', 'mid']);   // minst 2 öre (200)
+  T.eq([S.bandLevel(500, 300, 10), S.bandLevel(400, 300, 10)], ['high', 'high']);   // inget golv: 400 är 33 % över 300
   T.eq(S.BAND, 10, 'fast 10 %'); T.eq(S.bandLevel(13300, 12000), 'high'); T.eq(S.validate({ band: 0 }).band, undefined, 'ingen inställning');
 });

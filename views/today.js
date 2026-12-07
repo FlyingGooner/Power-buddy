@@ -5,8 +5,8 @@ import { S, el, today, longDate, ore, timeline } from '../ui.js';
 import { dayChart, zonesChart } from './chart.js';
 
 const LVL = { low: '▼ lägre', mid: '● normalt', norm: '● normalt', high: '▲ högre', flat: '● jämnt' };   // jämfört med dygnets snitt (2026-11-28: inte billigt/dyrt)
-// Jämnt pris: skillnaden mellan dygnets lägsta och högsta timme under 10 öre/kWh – då spelar det ingen roll när man startar.
-const FLAT = 1000, FLAT_TXT = 'Jämnt pris hela dagen – det spelar ingen roll när du startar.';
+// 2026-12-07: avstängt (FLAT = 0) – användaren vill alltid ha färger. Tidigare: Jämnt pris när skillnaden mellan dygnets lägsta och högsta timme under 10 öre/kWh – då spelar det ingen roll när man startar.
+const FLAT = 0, FLAT_TXT = 'Jämnt pris hela dagen – det spelar ingen roll när du startar.';
 const hourly = (sl) => { const H = 3600000, by = new Map(); for (const x of sl) { const h = Math.floor(x.t / H) * H; const a = by.get(h) || [0, 0]; a[0] += x.p; a[1]++; by.set(h, a); } return [...by].map(([, [s2, n]]) => s2 / n); };
 const isFlat = (sl) => { const h = hourly(sl); return h.length > 0 && Math.max(...h) - Math.min(...h) < FLAT; };
 export const unit = () => (S.st.mode === 'total' ? 'öre/kWh, med skatt och påslag' : 'öre/kWh, utan skatt och avgifter');

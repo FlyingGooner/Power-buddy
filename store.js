@@ -114,11 +114,11 @@ export function stats(vals) {
 export const BAND = 10;
 export function bandLevel(p, mean, band = BAND) {
   if (!band) return p > mean ? 'high' : 'low';
-  const thr = Math.max(Math.abs(mean) * band / 100, 200);
+  const thr = Math.abs(mean) * band / 100;   // 2026-12-07: inget golv på 2 öre – alltid färger
   return p >= mean + thr ? 'high' : p <= mean - thr ? 'low' : 'mid';
 }
 export function level(p, mean) {
-  const d = Math.max(Math.abs(mean) * 0.1, 200);
+  const d = Math.abs(mean) * 0.1;
   return p <= mean - d ? 'low' : p >= mean + d ? 'high' : 'mid';
 }
 // Billigaste n timmar i följd: slots med jämn längd. → { from, to (ms), mean } eller null.
