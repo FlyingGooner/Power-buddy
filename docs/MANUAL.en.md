@@ -41,7 +41,7 @@ The postcode lookup is approximate. The borders follow the grid, not postcodes. 
 ## Where the prices come from
 Electricity prices provided by Elpriset just nu.se.
 A GitHub Action fetches the prices a few times a day (about 13:30, 15:00 and 18:00), checks them and saves them as files on the app's own site. The app only fetches from there – your phone never talks to anyone else.
-If the prices have not been updated (today's are missing, or tomorrow's after 18:00) Day shows a red box at the top with the day the latest prices are for.
+If the prices have not been updated (today's are missing) Day shows a red box at the top with the day the latest prices are for. Tomorrow's prices show below today's when available, normally from about 14:00.
 The prices are kept on the phone, so the app works offline with what it has already fetched. Clear them under Settings → Data.
 
 ## Back

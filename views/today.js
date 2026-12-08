@@ -249,7 +249,7 @@ function fixedCard(k0) {
     el('span', { class: 'g-vs g-vs-' + lv, text: d < 0 ? `fast ${-d} % billigare` : d > 0 ? `fast ${d} % dyrare` : 'lika' }));
 }
 export function viewToday() {
-  const now = Date.now(), k0 = today(), k1 = addDays(k0, 1), has1 = daySlots(k1).length > 0;
+  const now = Date.now(), k0 = today();
   const off = Math.max(-3650, Math.min(0, S.dayOff || 0)), k = addDays(k0, off), other = off !== 0;
   if (off !== S.dayOff) S.dayOff = off;
   dayK = other ? k : null;
@@ -271,14 +271,14 @@ export function viewToday() {
   const kn = addDays(k, 1), nOff = off + 1, nName = nOff === 0 ? 'Idag' : nOff === 1 ? 'Imorgon' : nOff === -1 ? 'Igår' : null;
   const tm = daySlots(kn).length > 0;
   const nextTitle = nOff === 1 ? 'Morgondagens snitt' : nOff === 0 ? 'Dagens snitt' : 'Nästa dags snitt';   // rubrik + ▲/▼ % mot dagen ovanför (2026-11-30)
-  // Varning om priserna inte uppdaterats (2026-11-30): saknas idag, eller morgondagen efter kl. 18 (normalt klart ca kl. 14). Bara online.
+  // Varning om priserna inte uppdaterats (2026-11-30): bara när idag saknas (2026-12-08: inte längre för morgondagen). Bara online.
   let stale = null;
-  if (!other && navigator.onLine && (!daySlots(k0).length || (new Date().getHours() >= 18 && !has1))) {
+  if (!other && navigator.onLine && !daySlots(k0).length) {
     let last = null; for (let i = 1; i <= 14 && !last; i++) { const d = addDays(k0, 1 - i); if (daySlots(d).length) last = d; }
     stale = el('section', { class: 'card stale-card' }, el('p', { text: last ? `Priserna har inte uppdaterats – senaste priserna gäller ${longDate(last)}.` : 'Priserna har inte uppdaterats.' }),
       el('p', { class: 'muted small', text: 'Hämtningen sker automatiskt flera gånger om dagen. Prova igen om en stund.' }));
   }
-  const out = [nav, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nextTitle, open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'muted small', text: 'Morgondagens priser kommer ca 14.00' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
+  const out = [nav, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nextTitle, open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'muted small', text: new Date().getHours() < 14 ? 'Morgondagens priser kommer ca 14.00' : 'Morgondagens priser visas här när de finns' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
   if (!other && S.st.billing === 'fixed') out.push(fixedCard(k0));
   // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
   out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: `${unit()} · 60m = timmens snitt` })));   // 2026-11-30
