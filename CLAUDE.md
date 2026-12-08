@@ -7,7 +7,7 @@ Mobil-först PWA som visar elpriset (kvartspris) i SE1–SE4 och säger när det
 - Grenar: arbeta lokalt direkt på `main`. Skapa eller pusha aldrig `ccr-`-grenar eller andra arbetsgrenar, även om sessionen föreslår det.
 - Svar till användaren efter en ändring: skriv alltid den nya versionen sist (t.ex. "Version: 0.1.1").
 - Appen gör inga anrop utanför sin egen sida (`connect-src 'self'`). Priserna hämtas av GitHub Action `prices.yml` (`tools/fetch-prices.mjs`) från elprisetjustnu.se och committas till `data/prices/SEx/ÅÅÅÅ-MM.json` (bara heltal, validerade, se SPEC "Säker data"). Historik: `tools/backfill.mjs`. Datafilerna ligger inte i `ASSETS`; service workern hämtar dem nätet först. Ny prisdata kräver ingen versionshöjning.
-- Data bara i `localStorage`, prefix `pb.`; cache-prefix `pb-`. Undantag U5 (krypterad backup-fil, bara inställningar och program). Postnummer sparas aldrig.
+- Data bara i `localStorage`, prefix `pb.`; cache-prefix `pb-`. Undantag U5 (krypterad backup-fil, bara inställningar och program). Postnummer sparas aldrig. Undantag (2026-12-08): `sessionStorage` bara för startskyddets flagga `pb.bootfix` (`boot-guard.js`, gemensam fil från template, ingen data).
 - Inga beroenden, inget byggsteg; samma filuppdelning som Task buddy (ES-moduler `app.js`, `ui.js`, `store.js`, `nav.js`, `views/`, export/import/backup i `views/data.js`). `backup.js`, `version.js`, `i18n.js`, `i18n-en.js`, `data/zones.js` är vanliga skript; gemensamma filer kopieras oförändrade från `template/`. `CONFIG` överst i `app.js`. Rendering med `textContent`/`el()`/SVG, aldrig HTML. Aldrig blank skärm vid fel.
 - Planlogiken (`goodStart()`) och prisberäkningar ligger i `store.js` och har enhetstester, inkl. sommartidsbyte (23/25 h) och fönster över midnatt.
 - Språk: källtexten svenska; ny text i UI → `i18n-en.js`. Valt språk i `pb.lang`.
@@ -19,3 +19,4 @@ Mobil-först PWA som visar elpriset (kvartspris) i SE1–SE4 och säger när det
 - Manualen: `docs/MANUAL.md` och `docs/MANUAL.en.md`; Hjälp byggs med `node tools/build-help.mjs`.
 - Tester (`tools/tests/`) använder aldrig nätet (fejkade prisfiler).
 - HTML-fil: `power-buddy.html` byggs av `tools/build-single.mjs`; bygg om den själv i varje commit (`node tools/build-single.mjs --out power-buddy.html`).
+- Gemensamma filer från `template/` (kopieras oförändrade, ändra bara där): `apps.js` (Alla mina appar, `self.appsRows(repo)`), `boot-guard.js` (startskydd, `data-prefix`), `tools/build-single.mjs`. Tester i alla appar på en gång: `node template/tools/test-all.mjs --ui` från mappen ovanför apparna (enhet, node:test, i18n-check, säkerhet, UI).

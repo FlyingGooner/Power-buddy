@@ -19,24 +19,9 @@ function helpCard() {
   if (sec) { sec.querySelector('h2')?.remove(); wrap.append(...sec.childNodes); }
   return wrap;
 }
-const APPS = [
-  ['Fitness buddy', 'simple-nutrition', 'simple-nutrition.html'],
-  ['Budget buddy', 'budget-buddy', 'budget-buddy.html'],
-  ['Football, not soccer', 'Football-not-soccer', 'Football-not-soccer.html'],
-  ['Shopping buddy', 'Shopping-buddy', 'shopping-buddy.html'],
-  ['Task buddy', 'Stress-control', 'Stress-control.html'],
-  ['Power buddy', 'Power-buddy', 'power-buddy.html'],
-  ['Template', 'Template', 'template.html'],
-];
 // Alla mina appar (STANDARD 8). el() släpper inte igenom href, så de fasta adresserna sätts med Object.assign (aldrig data).
 function appsList() {
-  return el('div', { class: 'dl-src' }, APPS.map(([name, repo, file]) => {
-    const me = repo === 'Power-buddy';
-    return el('div', { class: 'dl-app' }, el('b', { 'data-no-tr': '' }, name, me ? el('span', { class: 'muted', text: ` ${self.I18N.tr('(den här)')}` }) : null),
-      Object.assign(el('a', { class: 'link', target: '_blank', rel: 'noopener', text: 'Öppna' }), { href: `https://flyinggooner.github.io/${repo}/` }),
-      Object.assign(el('a', { class: 'link', download: file, text: 'Ladda ner (HTML)' }), { href: me ? file : `https://flyinggooner.github.io/${repo}/${file}` }),
-      Object.assign(el('a', { class: 'link', rel: 'noopener', target: '_blank', text: 'GitHub' }), { href: `https://github.com/FlyingGooner/${repo}` }));
-  }),
+  return el('div', { class: 'dl-src' }, self.appsRows('Power-buddy'),
   el('p', { class: 'small', text: 'Spara som app: Android (Chrome) – tryck ⋮ och välj Installera app. iPhone (Safari) – tryck Dela och välj Lägg till på hemskärmen.' }),
   el('p', { class: 'muted small', text: 'Ladda ner (HTML) ger hela appen i en enda fil. Priserna hämtas från appens sida, så filen visar bara priser den redan har sparat när den öppnas utan nät.' }));
 }

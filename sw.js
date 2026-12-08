@@ -2,7 +2,7 @@
 // Svarar bara på GET från egen origin och raderar bara egna 'pb-'-cacher: apparna delar origin på GitHub Pages.
 importScripts('version.js');
 const CACHE_VERSION = 'pb-' + self.APP_VERSION, DATA_CACHE = 'pb-data';
-const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'store.js', 'ui.js', 'nav.js', 'views/today.js', 'views/month.js', 'views/settings.js', 'views/data.js', 'views/chart.js',
+const ASSETS = ['./', 'apps.js', 'boot-guard.js', 'index.html', 'styles.css', 'app.js', 'store.js', 'ui.js', 'nav.js', 'views/today.js', 'views/month.js', 'views/settings.js', 'views/data.js', 'views/chart.js',
   'version.js', 'i18n.js', 'install.js', 'i18n-en.js', 'backup.js', 'data/zones.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

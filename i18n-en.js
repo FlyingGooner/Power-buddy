@@ -333,3 +333,4 @@ I18N.add({
   [/^(.+) nu$/, (g, tr) => `${tr(g[1])} now`],
   [/^(.+), (.+)$/, (g, tr) => { const a = tr(g[1]), b = tr(g[2]); return a !== g[1] || b !== g[2] ? `${a}, ${b}` : null; }],
 ]);
+I18N.add({ 'billigare el för dina program': 'cheaper electricity for your programs', 'öre': 'öre' });
