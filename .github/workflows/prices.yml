@@ -1,7 +1,9 @@
 # Hämtar elpriserna (SE1–SE4) från Elpriset just nu.se några gånger om dagen, kontrollerar dem (tools/fetch-prices.mjs)
 # och committar bara data/prices/ om något ändrats. Appen läser sedan filerna från sin egen sida (connect-src 'self').
 # Tider i UTC: varje timme 11:35–21:35 (12:35–23:35 svensk tid), eftersom GitHub ibland hoppar över körningar (en extra körning gör inget om inget ändrats).
-# GitHub kan försena schemalagda körningar. Historik: kör för hand med backfill = true (tools/backfill.mjs).
+# GitHub kan försena körningar flera timmar eller hoppa över dem (2026-12-07). Därför väntar varje körning kvar
+# (var 10:e minut, högst ca 4 h) tills morgondagens priser finns för alla zoner, så räcker det att en enda körning startar.
+# Historik: kör för hand med backfill = true (tools/backfill.mjs).
 name: Hämta elpriser
 on:
   schedule:
@@ -28,7 +30,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 300
     env:
       TZ: Europe/Stockholm
     steps:
@@ -40,6 +42,7 @@ jobs:
           TO: ${{ inputs.to }}
         run: |
           node --version
+          [ "$BACKFILL" = "true" ] || exit 0   # vanlig körning: allt sker i nästa steg
           if [ "$BACKFILL" = "true" ]; then
             if ! [[ "$FROM" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then echo "Ogiltigt datum"; exit 1; fi
             if [ -n "$TO" ]; then
@@ -49,16 +52,29 @@ jobs:
               node tools/backfill.mjs --from "$FROM" || echo "BACKFILL_FAILED=1" >> "$GITHUB_ENV"
             fi
           fi
-          node tools/fetch-prices.mjs
-      - name: Committa data/prices
+      - name: Hämta, committa och vänta tills morgondagen finns
         run: |
-          git add data/prices
-          if git diff --cached --quiet; then echo "Inga nya priser"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Elpriser $(date +%F' '%H:%M)"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          # Högst 25 varv à 10 min (ca 4 h). Varje varv: hämta, committa om något ändrats, sluta när imorgon är komplett i alla zoner.
+          fail=0
+          for i in $(seq 1 25); do
+            node tools/fetch-prices.mjs || { fail=1; echo "Hämtningen misslyckades (inget skrevs) – försöker igen"; }
+            git add data/prices
+            if ! git diff --cached --quiet; then
+              git commit -m "Elpriser $(date +%F' '%H:%M)"
+              git pull --rebase origin main
+              git push origin HEAD:main
+            fi
+            if node tools/has-tomorrow.mjs; then echo "Morgondagens priser finns"; exit 0; fi
+            if [ "$BACKFILL" = "true" ] || [ "$(date +%-H)" -lt 12 ]; then echo "Väntar inte (backfill eller före kl. 12)"; exit $fail; fi
+            echo "Morgondagens priser saknas än – nytt försök om 10 min (varv $i)"
+            sleep 600
+          done
+          echo "Morgondagens priser kom inte – nästa schemalagda körning försöker igen"
+          exit $fail
+        env:
+          BACKFILL: ${{ inputs.backfill }}
       # Backfill som stoppade: hela månader före felet är kontrollerade och committade ovan; körningen visas ändå som misslyckad.
       - name: Backfill stoppade
         if: env.BACKFILL_FAILED == '1'
