@@ -3,11 +3,14 @@
 # Tider i UTC: varje timme 11:35–21:35 (12:35–23:35 svensk tid), eftersom GitHub ibland hoppar över körningar (en extra körning gör inget om inget ändrats).
 # GitHub kan försena körningar flera timmar eller hoppa över dem (2026-12-07). Därför väntar varje körning kvar
 # (var 10:e minut, högst ca 4 h) tills morgondagens priser finns för alla zoner, så räcker det att en enda körning startar.
+# Kedja (2026-12-08): GitHub hoppade över alla eftermiddagens körningar. Nu väntar varje körning också före kl. 12, och
+# saknas morgondagen när körningen tar slut startar den en ny körning av sig själv (till kl. 23) – en enda start räcker.
 # Historik: kör för hand med backfill = true (tools/backfill.mjs).
 name: Hämta elpriser
 on:
   schedule:
     - cron: '35 11-21 * * *'
+    - cron: '17 4,7,9 * * *'   # tidiga körningar (2026-12-08): de startar kedjan om eftermiddagens körningar uteblir
   workflow_dispatch:
     inputs:
       backfill:
@@ -31,6 +34,9 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    permissions:
+      contents: write
+      actions: write   # starta nästa körning i kedjan
     env:
       TZ: Europe/Stockholm
     steps:
@@ -56,9 +62,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          # Högst 25 varv à 10 min (ca 4 h). Varje varv: hämta, committa om något ändrats, sluta när imorgon är komplett i alla zoner.
+          # Högst 27 varv à 10 min (ca 4,5 h). Varje varv: hämta, committa om något ändrats, sluta när imorgon är komplett i alla zoner.
           fail=0
-          for i in $(seq 1 25); do
+          for i in $(seq 1 27); do
             node tools/fetch-prices.mjs || { fail=1; echo "Hämtningen misslyckades (inget skrevs) – försöker igen"; }
             git add data/prices
             if ! git diff --cached --quiet; then
@@ -67,14 +73,20 @@ jobs:
               git push origin HEAD:main
             fi
             if node tools/has-tomorrow.mjs; then echo "Morgondagens priser finns"; exit 0; fi
-            if [ "$BACKFILL" = "true" ] || [ "$(date +%-H)" -lt 12 ]; then echo "Väntar inte (backfill eller före kl. 12)"; exit $fail; fi
+            if [ "$BACKFILL" = "true" ]; then echo "Väntar inte (backfill)"; exit $fail; fi
             echo "Morgondagens priser saknas än – nytt försök om 10 min (varv $i)"
             sleep 600
           done
-          echo "Morgondagens priser kom inte – nästa schemalagda körning försöker igen"
+          if [ "$(date +%-H)" -lt 23 ]; then
+            echo "Morgondagens priser kom inte – startar en ny körning"
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/prices.yml/dispatches" -f ref=main || echo "Kunde inte starta ny körning"
+          else
+            echo "Morgondagens priser kom inte – nästa schemalagda körning försöker igen"
+          fi
           exit $fail
         env:
           BACKFILL: ${{ inputs.backfill }}
+          GH_TOKEN: ${{ github.token }}
       # Backfill som stoppade: hela månader före felet är kontrollerade och committade ovan; körningen visas ändå som misslyckad.
       - name: Backfill stoppade
         if: env.BACKFILL_FAILED == '1'
