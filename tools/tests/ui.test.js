@@ -153,13 +153,9 @@ T.test('källhänvisning med länk under Inst.', async () => {
   T.ok(a && a.href.startsWith('https://www.elprisetjustnu.se'), 'länk till Elpriset just nu');
   document.querySelector('.tabbar [data-view="today"]').click(); await T.wait(200);
 });
-T.test('Månad → År: en stapel per månad, tryck → månaden; förbrukning ger kostnad (2026-12-08)', async () => {
-  await tab('month');
-  q('[data-act="mview"]').click(); await T.wait(300);
-  await T.until(() => qa('.y-strip .sc').length === 12, 'tolv månader');
-  T.ok(q('.y-strip .sc[data-act="ymonth"]'), 'månader med priser är tryckbara');
-  qa('.y-strip .sc[data-act="ymonth"]').pop().click(); await T.wait(300);
-  T.ok(q('.m-strip'), 'tillbaka i Månad');
+T.test('Månad: inget val för År; förbrukning ger kostnad (2026-12-08)', async () => {
+  await tab('month'); await T.wait(300);
+  T.ok(q('.m-strip') && !q('[data-act="mview"]'), 'bara Månad');
   await tab('settings'); change(q('input[data-act="kwh"]'), '1500'); await T.wait();
   T.eq(stored().kwh, 1500);
   await tab('month'); await T.wait(300);

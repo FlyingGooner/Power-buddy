@@ -24,7 +24,7 @@ Under rutorna visar ett linjediagram alla zoner i samma graf, så att skillnaden
 ## Månad
 Månad: varje dag grön mer än 10 % under månadens snitt, blå inom ±10 % och röd mer än 10 % över (förklaras under kalendern), med dagens medelpris i liten text. Under står lägsta dag, månadens snitt och högsta dag (med ▼/▲ % mot snittet), och jämförelse med förra månaden och samma månad i fjol (t.ex. Mot oktober, Mot november 2025).
 Byt månad med ‹ › eller genom att svepa. Tryck på rubriken för att komma tillbaka till nu. Tryck på en dag för att se den dagen.
-År (knappen bredvid månaden): en stapel per månad med årets lägsta, snitt och högsta; tryck på en månad för att öppna den. Skriv in din förbrukning per månad under Inställningar → Pris (kWh, valfritt) så visas ungefär vad elen kostar i månaden – bara elpriset, utan skatt och avgifter.
+Skriv in din förbrukning per månad under Inställningar → Pris (kWh, valfritt) så visas ungefär vad elen kostar i månaden – bara elpriset, utan skatt och avgifter.
 
 ## Program
 Under Inställningar → Program finns Hushållsel (disk, tvätt, torktumlare, dusch – allt som kan vänta till kvällen) och Ladda bil från början. Tryck på ett program för att ändra det, skriva egna exempel eller ange kW, eller + Nytt program.

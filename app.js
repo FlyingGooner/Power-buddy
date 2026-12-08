@@ -146,7 +146,6 @@ tabbar.addEventListener('click', (ev) => {
 function visibleDays() {
   const k = today();
   if (S.day) return [S.day];
-  if (view === 'month' && S.mview === 'year') { const y = S.year || Number(k.slice(0, 4)); return Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`).filter((m) => m <= k.slice(0, 7)).flatMap((m) => monthDays(m).days); }
   if (view === 'month') { const ym = S.month || k.slice(0, 7); return [ym, shiftMonth(ym, -1), shiftMonth(ym, -12)].flatMap((m) => monthDays(m).days); }
   const d = addDays(k, S.dayOff || 0);
   return [addDays(d, -1), d, addDays(d, 1), addDays(k, 1), lastYear(d)];   // + samma dag förra året
@@ -198,9 +197,6 @@ app.addEventListener('click', (ev) => {
     case 'zonemine': if (!ZONES.includes(id)) return; S.zone = null; S.setZone(id); scrollTo(0, 0); return;
     case 'day': if (!validDate(t.dataset.k)) return; S.day = t.dataset.k; render(); scrollTo(0, 0); refresh(); return;
     case 'dayclose': S.day = null; break;
-    case 'mview': S.mview = S.mview === 'year' ? null : 'year'; S.year = null; render(); refresh(); return;   // 2026-12-08: Månad/År
-    case 'year': { const cy = Number(today().slice(0, 4)); S.year = id === '0' ? cy : Math.min(cy, (S.year || cy) + Number(id)); render(); refresh(); return; }
-    case 'ymonth': if (!/^\d{4}-\d\d$/.test(id || '')) return; S.mview = null; S.month = id; render(); refresh(); return;
     case 'month': { const cur = today().slice(0, 7); S.month = id === '0' ? cur : shiftMonth(S.month || cur, Number(id)); if (S.month > cur) S.month = cur; render(); refresh(); return; }
     case 'pedit': {   // från Inställningar, eller från planens lager (då byts flik)
       if (!S.st.programs.some((x) => x.id === id)) return;
@@ -296,7 +292,7 @@ app.addEventListener('change', (ev) => {
     if (!t0 || S.day || S.bar) { t0 = null; return; }
     const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y; t0 = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
-    const act = view === 'month' ? (S.mview === 'year' ? 'year' : 'month') : view === 'today' || (view === 'zones' && S.zone) ? 'tday' : null;   // zonsidan som Dag (2026-12-05)
+    const act = view === 'month' ? 'month' : view === 'today' || (view === 'zones' && S.zone) ? 'tday' : null;   // zonsidan som Dag (2026-12-05)
     if (act) app.querySelector(`[data-act="${act}"][data-id="${dx < 0 ? 1 : -1}"]`)?.click();
   });
 })();

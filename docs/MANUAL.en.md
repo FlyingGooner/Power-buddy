@@ -23,7 +23,7 @@ Below the tiles a line chart shows all zones in one graph, so the difference bet
 ## Month
 Month: every day green more than 10 % below the month's average, blue within ±10 % and red more than 10 % above (explained below the calendar), with the day's average price in small text. Below are the lowest day, the month's average and the highest day (with ▼/▲ % against the average), and a comparison with last month and the same month last year (e.g. vs October, vs November 2025).
 Change month with ‹ › or by swiping. Tap the heading to go back to now. Tap a day to see that day.
-Year (the button next to the month): one bar per month with the year's lowest, average and highest; tap a month to open it. Enter your monthly use under Settings → Price (kWh, optional) to see roughly what the electricity costs per month – the spot price only, without tax and fees.
+Enter your monthly use under Settings → Price (kWh, optional) to see roughly what the electricity costs per month – the spot price only, without tax and fees.
 
 ## Programmes
 Under Settings → Programmes there are Household (dishwasher, washing, dryer, shower – anything that can wait until the evening) and Charge car from the start. Tap a programme to change it, write your own examples or set kW, or + New programme.
