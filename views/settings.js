@@ -66,6 +66,8 @@ export function viewSettings() {
       el('section', { class: 'card set-sec' }, el('div', { class: 'set-body' },
         billingSel(),   // 2026-12-01: flyttad hit från Allmänt → Elområde
         st.billing === 'fixed' ? [numIn('fixed', 'Ditt fasta pris (öre/kWh)', st.fixed ?? ''), el('p', { class: 'muted small', text: 'Elpriset i ditt avtal, utan elskatt och nätavgift. Jämförs med det rörliga priset på Dag.' })] : null,
+        numIn('kwh', 'Förbrukning per månad (kWh, valfritt)', st.kwh ?? '', '1'),
+        el('p', { class: 'muted small', text: 'Står på elräkningen. Ger en ungefärlig kostnad per månad under Månad: förbrukningen × månadens snittpris.' }),
         sel('mode', 'Visa', [['spot', 'Bara elpriset'], ['total', 'Med skatt och påslag (ungefär)']], st.mode),
         sel('graph', 'Grafen', [['h', 'Timpris (snitt)'], ['q', 'Kvartspris']], st.graph),
         el('p', { class: 'muted small', text: 'Bara elpriset = priset på elbörsen, utan skatt, moms och påslag. Med skatt och påslag = elpriset + ditt påslag + elskatt, med moms om du vill. Nätavgiften ingår inte.' }),

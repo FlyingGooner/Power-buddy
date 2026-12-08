@@ -1,6 +1,6 @@
 // Power buddy – export/import, backup-fil och backup-påminnelse (U5, bara inställningar och program). ES-modul, samma mönster som Task buddy/views/data.js.
 // app.js anropar initData() med sina hjälpfunktioner så att modulen aldrig importerar app.js (bygget stöder inte cirkulära importer).
-import { defaults, save, addDays, exportText, importText, MAX_IMPORT_CHARS, ownKeys, clearPrices, hasSettings, lookupZone, ZONES, ZONE_NAMES } from '../store.js';
+import { defaults, save, addDays, exportText, importText, MAX_IMPORT_CHARS, ownKeys, clearPrices, forgetTries, hasSettings, lookupZone, ZONES, ZONE_NAMES } from '../store.js';
 import { today, S, shortDate, el } from '../ui.js';
 const { lang, setLang, LANGS } = self.I18N;
 
@@ -274,7 +274,7 @@ export function initData(ctx) {
   // Radera all data: alla pb.-nycklar (inställningar, priser, kod, språk) och inget annat.
   $('cd-ok').addEventListener('click', () => {
     for (const k of ownKeys('pb.')) try { localStorage.removeItem(k); } catch { /* blocked */ }
-    clearPrices();
+    clearPrices(); forgetTries();
     S.st = defaults(); S.day = S.bar = S.prog = S.pedit = null;
     applyTheme(); render();
     snackbar('All data är raderad', null, null, 3000);

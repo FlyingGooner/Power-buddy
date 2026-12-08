@@ -146,13 +146,15 @@ tabbar.addEventListener('click', (ev) => {
 function visibleDays() {
   const k = today();
   if (S.day) return [S.day];
+  if (view === 'month' && S.mview === 'year') { const y = S.year || Number(k.slice(0, 4)); return Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`).filter((m) => m <= k.slice(0, 7)).flatMap((m) => monthDays(m).days); }
   if (view === 'month') { const ym = S.month || k.slice(0, 7); return [ym, shiftMonth(ym, -1), shiftMonth(ym, -12)].flatMap((m) => monthDays(m).days); }
   const d = addDays(k, S.dayOff || 0);
   return [addDays(d, -1), d, addDays(d, 1), addDays(k, 1), lastYear(d)];   // + samma dag förra året
 }
 let fetching = false;
+let again = false;
 async function refresh() {
-  if (fetching) return;
+  if (fetching) { again = true; return; }   // 2026-12-08: en ny vy under hämtning hämtas efteråt
   const k = today(), hour = new Date().getHours();
   const months = [...new Set(visibleDays().map((d) => d.slice(0, 7)))];
   const zones = view === 'zones' ? [S.st.zone, ...ZONES.filter((z) => z !== S.st.zone)] : [S.st.zone];   // Zoner: alla fyra
@@ -166,6 +168,7 @@ async function refresh() {
     changed = res.includes('ok');
     if (res.includes('error') && !navigator.onLine) updateOnline();
   } finally { fetching = false; }
+  if (again) { again = false; refresh(); }
   if (changed && !document.activeElement?.matches?.('input, textarea, select')) render();
   if (changed && todo.length > CONFIG.maxFetch) refresh();   // resten (varje månad försöks högst en gång per 5 min)
 }
@@ -195,6 +198,9 @@ app.addEventListener('click', (ev) => {
     case 'zonemine': if (!ZONES.includes(id)) return; S.zone = null; S.setZone(id); scrollTo(0, 0); return;
     case 'day': if (!validDate(t.dataset.k)) return; S.day = t.dataset.k; render(); scrollTo(0, 0); refresh(); return;
     case 'dayclose': S.day = null; break;
+    case 'mview': S.mview = S.mview === 'year' ? null : 'year'; S.year = null; render(); refresh(); return;   // 2026-12-08: Månad/År
+    case 'year': { const cy = Number(today().slice(0, 4)); S.year = id === '0' ? cy : Math.min(cy, (S.year || cy) + Number(id)); render(); refresh(); return; }
+    case 'ymonth': if (!/^\d{4}-\d\d$/.test(id || '')) return; S.mview = null; S.month = id; render(); refresh(); return;
     case 'month': { const cur = today().slice(0, 7); S.month = id === '0' ? cur : shiftMonth(S.month || cur, Number(id)); if (S.month > cur) S.month = cur; render(); refresh(); return; }
     case 'pedit': {   // från Inställningar, eller från planens lager (då byts flik)
       if (!S.st.programs.some((x) => x.id === id)) return;
@@ -256,6 +262,7 @@ app.addEventListener('change', (ev) => {
     case 'markup': { const v = numVal(t.value); if (v != null && v >= -100 && v <= 500) st.markup = Math.round(v * 10) / 10; break; }
     case 'tax': { const v = numVal(t.value); if (v != null && v >= 0 && v <= 200) st.tax = Math.round(v * 10) / 10; break; }
     case 'vat': st.vat = t.checked; break;
+    case 'kwh': { const v = numVal(t.value); if (v == null || t.value.trim() === '') delete st.kwh; else if (v >= 1 && v <= 20000) st.kwh = Math.round(v); break; }
     case 'margin': { const v = Number(t.value); if (v >= 0 && v <= 50) st.margin = v; break; }
     case 'billing': if (BILLING.includes(t.value)) st.billing = t.value; break;
     case 'res': st.res = t.value === 'h' ? 'h' : 'q'; break;
@@ -289,7 +296,7 @@ app.addEventListener('change', (ev) => {
     if (!t0 || S.day || S.bar) { t0 = null; return; }
     const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y; t0 = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
-    const act = view === 'month' ? 'month' : view === 'today' || (view === 'zones' && S.zone) ? 'tday' : null;   // zonsidan som Dag (2026-12-05)
+    const act = view === 'month' ? (S.mview === 'year' ? 'year' : 'month') : view === 'today' || (view === 'zones' && S.zone) ? 'tday' : null;   // zonsidan som Dag (2026-12-05)
     if (act) app.querySelector(`[data-act="${act}"][data-id="${dx < 0 ? 1 : -1}"]`)?.click();
   });
 })();

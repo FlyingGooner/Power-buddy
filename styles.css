@@ -747,3 +747,7 @@ html, body, main, header { touch-action: pan-y; }
 .zone-legend .g-legend .lg-vs { display: none; }   /* omg. 3: "mot snittet" står redan i raden ovanför */
 /* Omg. 4 (2026-12-05): Månad – dagens stapel med ram och siffran under i fet stil. */
 .m-strip .sc.now .sc-h { font-weight: 700; color: var(--on-surface); }
+/* År och kostnad (2026-12-08) */
+.m-mode { margin-left: auto; }
+.y-strip .sc { cursor: pointer; }
+.cost-row { margin: 10px 0 0; }

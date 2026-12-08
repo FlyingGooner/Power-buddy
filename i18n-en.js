@@ -334,3 +334,15 @@ I18N.add({
   [/^(.+), (.+)$/, (g, tr) => { const a = tr(g[1]), b = tr(g[2]); return a !== g[1] || b !== g[2] ? `${a}, ${b}` : null; }],
 ]);
 I18N.add({ 'billigare el för dina program': 'cheaper electricity for your programs', 'öre': 'öre' });
+I18N.add({
+  'År': 'Year', 'Månad': 'Month', 'Förra året': 'Previous year', 'Nästa år': 'Next year', 'Årets snitt': "Year's average", 'Inga priser för det här året': 'No prices for this year',
+  'Förbrukning per månad (kWh, valfritt)': 'Consumption per month (kWh, optional)',
+  'Står på elräkningen. Ger en ungefärlig kostnad per månad under Månad: förbrukningen × månadens snittpris.': "It's on your electricity bill. Gives an approximate cost per month under Month: consumption × the month's average price.",
+  'utan nätavgift': 'without grid fee', 'bara elpriset, utan skatt och avgifter': 'electricity price only, without tax and fees',
+}, [
+  [/^Med (\d+) kWh:$/, 'With $1 kWh:'], [/^Med (\d+) kWh\/mån:$/, 'With $1 kWh/month:'],
+  [/^ca ([\d  ]+) kr$/, 'about $1 kr'],
+  [/^för (\d+) månader$/, 'for $1 months'], [/^för 1 månad$/, 'for 1 month'],
+  [/^Lägst (\S+)$/, (g, tr) => `Lowest ${tr(g[1])}`], [/^Högst (\S+)$/, (g, tr) => `Highest ${tr(g[1])}`],
+  [/^(.+) · stapel = månadens snitt, tryck för månaden$/, (g, tr) => `${tr(g[1])} · bar = the month's average, tap for the month`],
+]);

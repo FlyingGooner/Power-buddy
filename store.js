@@ -94,6 +94,12 @@ export function shown(p, st) {
   const v = p + Math.round(st.markup * 100) + Math.round(st.tax * 100);
   return Math.round(st.vat ? v * 1.25 : v);
 }
+// Ungefärlig kostnad (2026-12-08): kWh × visat pris (hundradels öre/kWh) → hela kronor. Fast pris ersätter elpriset.
+export function monthCost(kwh, meanP, st) {
+  if (!kwh || meanP == null) return null;
+  const p = st && st.billing === 'fixed' && st.fixed != null ? shown(Math.round(st.fixed * 100), st) : shown(meanP, st);
+  return Math.round(kwh * p / 10000);
+}
 // Öre/kWh som text, heltal (en decimal under 10 öre).
 export function ore(p) {
   const v = p / 100;
@@ -270,6 +276,7 @@ export function validate(raw) {
   const fx = num(raw.fixed, 0, 1000); if (fx != null) s.fixed = fx;   // fast pris öre/kWh (2026-12-01)
   const tx = num(raw.tax, 0, 200); if (tx != null) s.tax = tx;
   if (typeof raw.vat === 'boolean') s.vat = raw.vat;
+  const kw = num(raw.kwh, 1, 20000, 0); if (kw != null) s.kwh = kw;   // förbrukning kWh per månad (2026-12-08), valfri
   const mg = num(raw.margin, 0, 50, 0); if (mg != null) s.margin = mg;
   if (['system', 'light', 'dark'].includes(raw.theme)) s.theme = raw.theme;
   if (Number.isInteger(raw.run) && raw.run >= 1 && raw.run <= 6) s.run = raw.run;
@@ -421,6 +428,7 @@ export const EXPORT_SCHEMA = {
   version: `tal, ${VERSION}`,
   zone: `elområde: ${ZONES.join(' | ')}`, billing: `hur elen debiteras: ${BILLING.map((b) => `"${b}"`).join(' | ')} (förval "quarter")`,
   res: '"q" (kvart) | "h" (timme)', graph: 'grafen på Dag: "h" timpris | "q" kvartspris', fixed: 'fast pris öre/kWh 0–1000 eller null (bara med billing "fixed")', mode: '"spot" | "total"', markup: 'påslag öre/kWh utan moms', tax: 'elskatt öre/kWh utan moms', vat: 'moms 25 % på totalpris: true | false',
+  kwh: 'valfri: förbrukning kWh per månad, heltal 1–20 000 (ger ungefärlig kostnad i Månad)',
   margin: 'marginal för "tidigast bra tid", procent 0–50', theme: '"system" | "light" | "dark"', run: 'billigaste timmar i följd, 1–6',
   programs: `lista { id, name ≤ ${LIM.name}, minutes (15–1440, kvartar), from: "HH:MM", to: "HH:MM", days: [0 = mån … 6 = sön], kw?: 0,1–50, note?: text ≤ ${LIM.note} (exempel) }, ≤ ${LIM.programs}`,
   backup: '{ remind: "week" | "month" | "off", last?: datum, asked?: datum }',

@@ -18,7 +18,7 @@ T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async 
 });
 T.test('Dag: överst priset nu med % mot snittet, bara tal under grafen', async () => {
   await tab('today');
-  T.ok(/^Aktuellt pris \d\d:00–\d\d:00\d+([▲▼] \d+ %)?$/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
+  T.ok(/^(Timpris|Kvartspris) ?\d\d:\d\d–\d\d:\d\d\d+([▲▼] \d+ %)?$/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);   // 2026-12-08: Timpris/Kvartspris i stället för Aktuellt pris
   T.ok(/g-(over|under|near|flat)/.test(q('.g-head-now').className), 'priset nu färgat som stapeln');
   T.ok(q('.g-legend .lg-lo') && q('.g-legend .lg-hi'), 'färgerna förklaras längst ner');
   T.ok(!/Över snittet|Under snittet/.test(q('.g-head').textContent), 'inga rader Över/Under snittet (grafen visar det)');
@@ -29,7 +29,7 @@ T.test('Dag: överst priset nu med % mot snittet, bara tal under grafen', async 
 T.test('remsa 24 h och raden om imorgon (före kl. 13: kommer ca kl. 13)', () => {
   T.ok(q('.sc.now') && qa('.sc').length >= 23 && qa('.sc').every((x) => /lvl-(low|norm|high|flat)/.test(x.className)), 'idag, ett dygn');
   T.ok(q('[data-act="tday"][data-id="1"]').disabled, 'ingen pil framåt från idag');
-  T.ok(q('.tm-wait') && /Priserna kommer ca kl\. 14/.test(q('.tm-wait').textContent) && !q('.tm-card:not(.tm-wait)'), 'före kl. 13: Imorgon säger när priserna kommer');
+  T.ok(q('.tm-wait') && /priser kommer ca 14/.test(q('.tm-wait').textContent) && !q('.tm-card:not(.tm-wait)'), 'före kl. 13: Imorgon säger när priserna kommer');
 });
 T.test('Dag: bakåt till igår och tidigare, rubriken tillbaka till idag', async () => {
   q('[data-act="tday"][data-id="-1"]').click(); await T.wait(300);
@@ -47,7 +47,7 @@ T.test('Alla zoner: fyra rutor, eget område markerat, ruta → zonens dygn, Gö
   T.eq(q('.zone-tile.me').dataset.id, 'SE3');
   T.eq(qa('.chart .zline').length, 4, 'linjediagram');
   q('.zone-tile[data-id="SE4"]').click(); await T.wait();
-  T.ok(/SE4/.test(q('.add-title').textContent) && q('.chart'));
+  T.ok(/SE4/.test(q('.add-title').textContent) && q('.graph-card .g-strip'), 'zonens dygn som Dag');
   await back();
   T.ok(q('.zone-grid'), 'Bakåt stänger');
   q('.zone-tile[data-id="SE1"]').click(); await T.wait();
@@ -63,11 +63,11 @@ T.test('Debitering: timpris ger hela timmar, fast pris ger raden om att inte spa
   change(q('select[data-act="billing"]'), 'hour'); await T.wait();
   T.eq(stored().billing, 'hour');
   await tab('today');
-  T.ok(/^Aktuellt pris \d\d:00–\d\d:00/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
+  T.ok(/^Timpris ?\d\d:00–\d\d:00/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
   change(q('select[data-act="billing"]'), 'fixed'); await T.wait();
   await tab('today');
-  T.ok(/^Aktuellt pris \d\d:00–\d\d:00/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
+  T.ok(/^Timpris ?\d\d:00–\d\d:00/.test(q('.g-head-now').textContent), q('.g-head-now').textContent);
   await tab('settings'); q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
   change(q('select[data-act="billing"]'), 'quarter'); await T.wait();
   await tab('today');
@@ -99,12 +99,14 @@ T.test('Program: lägg till, ändra, ta bort med Ångra', async () => {
 T.test('Elområde via postnummer: förslag, Ja sparar bara zonen', async () => {
   await tab('settings');
   q('details[data-sec="g-app"]').open = true; q('details[data-sec="zone"]').open = true; await T.wait();
-  q('.pc-in').value = '853 50'; q('.zone-pick .weigh-save').click(); await T.wait();
-  T.ok(/troligen i SE2/.test(q('.pc-out').textContent));
-  [...qa('.pc-out button')].find((b) => b.textContent === 'Ja').click(); await T.wait(300);
+  // 2026-12-08: uppslag medan man skriver; förslaget markeras bland områdesknapparna.
+  const pc = q('.pc-in'); pc.value = '853 50'; pc.dispatchEvent(new Event('input', { bubbles: true })); await T.wait();
+  T.ok(/Troligen SE2/.test(q('.pc-out').textContent), q('.pc-out').textContent);
+  T.ok(q('.zone-btn.hint[data-z="SE2"]'), 'förslaget markerat');
+  q('.zone-btn.hint').click(); await T.wait(300);
   T.eq(stored().zone, 'SE2');
   T.ok(!Object.keys(localStorage).filter((k) => !k.startsWith('pb.prices.')).some((k) => /853 ?50/.test(localStorage.getItem(k))), 'postnumret sparas inte');
-  q('.zone-btn:nth-child(3)').click(); await T.wait(200);
+  q('.zone-btn[data-z="SE3"]').click(); await T.wait(200);
   T.eq(stored().zone, 'SE3');
 });
 T.test('Totalpris: påslag, elskatt och moms', async () => {
@@ -150,4 +152,20 @@ T.test('källhänvisning med länk under Inst.', async () => {
   const a = document.querySelector('.source a');
   T.ok(a && a.href.startsWith('https://www.elprisetjustnu.se'), 'länk till Elpriset just nu');
   document.querySelector('.tabbar [data-view="today"]').click(); await T.wait(200);
+});
+T.test('Månad → År: en stapel per månad, tryck → månaden; förbrukning ger kostnad (2026-12-08)', async () => {
+  await tab('month');
+  q('[data-act="mview"]').click(); await T.wait(300);
+  await T.until(() => qa('.y-strip .sc').length === 12, 'tolv månader');
+  T.ok(q('.y-strip .sc[data-act="ymonth"]'), 'månader med priser är tryckbara');
+  qa('.y-strip .sc[data-act="ymonth"]').pop().click(); await T.wait(300);
+  T.ok(q('.m-strip'), 'tillbaka i Månad');
+  await tab('settings'); change(q('input[data-act="kwh"]'), '1500'); await T.wait();
+  T.eq(stored().kwh, 1500);
+  await tab('month'); await T.wait(300);
+  await T.until(() => q('.cost-row'), 'kostnadsrad i Månad');
+  T.ok(/Med 1500 kWh: ca [\d\s ]+ kr/.test(q('.cost-row').textContent), q('.cost-row').textContent);
+  await tab('settings'); change(q('input[data-act="kwh"]'), ''); await T.wait();
+  T.eq(stored().kwh, undefined);
+  await tab('today');
 });

@@ -3,7 +3,7 @@
 process.env.TZ = 'Europe/Stockholm';
 const S = await import('../../store.js');
 const { goodStart, quarters, hourly, slotsOf, dayStart, dayMinutes, expectedLens, validateMonth, validDayArr, completeDay, cheapestRun, stats, level, shown, ore,
-  validate, defaults, cleanProgram, lookupZone, importText, exportText, needMonth, putMonth, getMonth, dayPrices, loadMonth, clearPrices, priceUrl, wallTime, hhmm, weekNo, monthDays, savingKr } = S;
+  monthCost, validate, defaults, cleanProgram, lookupZone, importText, exportText, needMonth, putMonth, getMonth, dayPrices, loadMonth, clearPrices, priceUrl, wallTime, hhmm, weekNo, monthDays, savingKr } = S;
 
 const mem = new Map();
 globalThis.localStorage ??= { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k),
@@ -244,4 +244,12 @@ T.test('marginal runt snittet: fast 10 % (bandLevel med 0 = hård gräns), inget
   T.eq([S.bandLevel(13200, 12000, 10), S.bandLevel(13100, 12000, 10), S.bandLevel(10900, 12000, 10), S.bandLevel(10800, 12000, 10)], ['high', 'mid', 'mid', 'low']);
   T.eq([S.bandLevel(500, 300, 10), S.bandLevel(400, 300, 10)], ['high', 'high']);   // inget golv: 400 är 33 % över 300
   T.eq(S.BAND, 10, 'fast 10 %'); T.eq(S.bandLevel(13300, 12000), 'high'); T.eq(S.validate({ band: 0 }).band, undefined, 'ingen inställning');
+});
+T.test('förbrukning och ungefärlig kostnad (2026-12-08)', () => {
+  T.eq(validate({ kwh: 1500 }).kwh, 1500);
+  T.eq(validate({ kwh: 0 }).kwh, undefined); T.eq(validate({ kwh: 'x' }).kwh, undefined); T.eq(validate({ kwh: 99999 }).kwh, undefined);
+  T.eq(monthCost(1000, 5000, { mode: 'spot' }), 500, '1000 kWh × 50 öre = 500 kr');
+  T.eq(monthCost(1000, 5000, { mode: 'total', markup: 5, tax: 40, vat: true }), Math.round(1000 * Math.round((5000 + 500 + 4000) * 1.25) / 10000));
+  T.eq(monthCost(1000, 5000, { mode: 'spot', billing: 'fixed', fixed: 80 }), 800, 'fast pris');
+  T.eq(monthCost(null, 5000, {}), null); T.eq(monthCost(1000, null, {}), null);
 });
