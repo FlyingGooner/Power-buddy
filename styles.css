@@ -749,3 +749,4 @@ html, body, main, header { touch-action: pan-y; }
 .m-strip .sc.now .sc-h { font-weight: 700; color: var(--on-surface); }
 /* År och kostnad (2026-12-08) */
 .cost-row { margin: 10px 0 0; }
+/* 2026-12-10: Mot förra månaden + Mot samma period: tätt under varandra */ .graph-card .g-ly + .g-ly { margin-top: 6px; }

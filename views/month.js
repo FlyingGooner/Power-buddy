@@ -24,6 +24,14 @@ function lyMonth(m) {
   const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   return lyRow(`Mot samma period ${lastYear(m.per[0].k).slice(0, 4)}`, avg(pairs.map((p) => p[0])), avg(pairs.map((p) => p[1].mean)));
 }
+// Mot förra månaden (2026-12-10): innevarande månad mot samma dagnummer förra månaden, annars hela förra månaden.
+function lmMonth(m, ym) {
+  const pym = shiftMonth(ym, -1), n = m.per.filter((d) => d.s).length, full = ym < today().slice(0, 7);
+  const days = monthDays(pym).days.filter((k) => full || Number(k.slice(8)) <= Number(m.per.filter((d) => d.s).pop().k.slice(8)));
+  const pm = periodStats(days);
+  if (!n || pm.mean == null) return null;
+  return lyRow(`Mot ${monthName(pym).replace(/\s+\d{4}$/, '')}`, m.mean, pm.mean);
+}
 // Månad som Dag (2026-12-02): ett kort med Lägst · Månadens snitt · Högst, en stapel per dag (färg mot månadens snitt) och raderna mot förra månaden och samma dagar förra året.
 // Kostnad (2026-12-08): med förbrukning ifylld – förbrukningen × månadens snitt (med skatt och påslag om det är valt).
 function costRow(mean) {
@@ -54,7 +62,7 @@ export function viewMonth() {
     el('section', { class: 'card graph-card swipe month-graph' },
       el('div', { class: 'g-lohi g-3' }, mStat('g-lo', lo, `Lägst ${shortDate(lo.k)}`, m.mean), mStat('g-avg', { s: { mean: m.mean } }, 'Månadens snitt'), mStat('g-hi', hi, `Högst ${shortDate(hi.k)}`, m.mean)),
       el('div', { class: 'strip g-strip m-strip', role: 'img', 'aria-label': have.map((d) => `${shortDate(d.k)} ${ore(d.s.mean)}`).join(', ') }, cells),
-      lyMonth(m), costRow(m.mean)),
+      lmMonth(m, ym), lyMonth(m), costRow(m.mean)),
     el('div', { class: 'g-foot' }, legend(BAND), el('p', { class: 'g-unit muted small', text: `${unit()} · stapel = dagens snitt` })),
   ];
 }
