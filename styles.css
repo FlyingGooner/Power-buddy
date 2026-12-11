@@ -773,3 +773,8 @@ html, body, main, header { touch-action: pan-y; }
 .graph-card .g-lohi.g-3 .g-lo b, .tm-sum .g-lo b { color: var(--low); } .graph-card .g-lohi.g-3 .g-hi b, .tm-sum .g-hi b { color: var(--high); } .graph-card .g-lohi.g-3 .g-avg b, .tm-sum .g-avg b { color: var(--norm); }
 .graph-card .g-lohi.g-3.g-flat b, .tm-sum.g-flat b { color: var(--on-surface) !important; }
 .graph-card .g-lohi.g-3 .g-stat b { font-size: 26px; line-height: 32px; }
+/* 2026-12-11: symmetri – Imorgon-kortet har samma sidmarginal som dagens kort, och i Lägst · Snitt · Högst
+   står etiketter och tal på samma linje i alla tre kolumnerna (Snitt får en tom procentrad). */
+main .card.tm-card { padding-left: 8px; padding-right: 8px; }
+.tm-sum .tm-s, .graph-card .g-lohi.g-3 .g-stat { align-content: start !important; }
+.tm-sum .tm-s:not(:has(.g-vs))::after, .graph-card .g-lohi.g-3 .g-stat:not(:has(.g-vs))::after { content: '\00a0'; display: block; font-size: 11px; line-height: 14px; }
