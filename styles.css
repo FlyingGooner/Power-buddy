@@ -760,3 +760,16 @@ html, body, main, header { touch-action: pan-y; }
 .topbar .res-tog button { height: 26px !important; min-height: 0 !important; min-width: 34px; padding: 0 8px; font-size: .75rem; font-weight: 600; }
 .topbar .res-tog button.on { border-radius: 999px; }
 .topbar .version { padding: 0 8px !important; font-weight: 500 !important; opacity: .8; }
+/* 2026-12-11: rubrikraden rensad – versionen står i Inställningar (sist), här bara ordmärke, elområde och 15m/60m. */
+.topbar .version { display: none !important; }
+.topbar .top-r { gap: 8px; }
+/* 2026-12-11: Lägst · Snitt · Högst lugnare – en gemensam neutral yta med tunna avdelare, färgen bara i talet,
+   procenten som liten färgad text (ingen pill), ingen tom rad under Snitt. */
+.tm-sum, .graph-card .g-lohi.g-3 { gap: 0; padding: 10px 0; border-radius: var(--r-lg); background: var(--surface-container-high); }
+.tm-sum .tm-s, .graph-card .g-lohi.g-3 .g-stat, .graph-card .g-lohi.g-3.g-flat .g-stat, .tm-sum.g-flat .tm-s { background: none !important; padding: 2px 4px; border-radius: 0; align-content: center; gap: 2px; }
+.tm-sum .tm-s + .tm-s, .graph-card .g-lohi.g-3 .g-stat + .g-stat { border-left: 1px solid color-mix(in srgb, var(--outline-variant) 70%, transparent); }
+.tm-sum .tm-s:not(:has(.g-vs))::after, .graph-card .g-lohi.g-3 .g-stat:not(:has(.g-vs))::after { content: none; }
+.tm-sum .tm-vs, .graph-card .g-lohi.g-3 .g-vs { background: none; padding: 0; margin: 0; font-size: 11px; line-height: 14px; font-weight: 600; }
+.graph-card .g-lohi.g-3 .g-lo b, .tm-sum .g-lo b { color: var(--low); } .graph-card .g-lohi.g-3 .g-hi b, .tm-sum .g-hi b { color: var(--high); } .graph-card .g-lohi.g-3 .g-avg b, .tm-sum .g-avg b { color: var(--norm); }
+.graph-card .g-lohi.g-3.g-flat b, .tm-sum.g-flat b { color: var(--on-surface) !important; }
+.graph-card .g-lohi.g-3 .g-stat b { font-size: 26px; line-height: 32px; }
