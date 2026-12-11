@@ -750,3 +750,13 @@ html, body, main, header { touch-action: pan-y; }
 /* År och kostnad (2026-12-08) */
 .cost-row { margin: 10px 0 0; }
 /* 2026-12-10: Mot förra månaden + Mot samma period: tätt under varandra */ .graph-card .g-ly + .g-ly { margin-top: 6px; }
+/* Rubrikraden (2026-12-11, design v2): elområde, 15m/60m och version som en familj – samma höjd (28 px), form, text och tunna ram.
+   Versionen är minst framträdande. Ordmärket får aldrig trängas: knapparna krymper först. */
+.topbar { gap: 8px; }
+.top-r { gap: 6px; flex: none; }
+.topbar .zone-btn, .topbar .res-tog, .topbar .version { height: 28px !important; box-sizing: border-box; border-radius: 999px; font-size: .75rem !important; font-weight: 600 !important; letter-spacing: .01em; line-height: 1; }
+.topbar .zone-btn { padding: 0 10px; border-width: 1px; }
+.topbar .res-tog { border: 1px solid var(--outline-variant); }
+.topbar .res-tog button { height: 26px !important; min-height: 0 !important; min-width: 34px; padding: 0 8px; font-size: .75rem; font-weight: 600; }
+.topbar .res-tog button.on { border-radius: 999px; }
+.topbar .version { padding: 0 8px !important; font-weight: 500 !important; opacity: .8; }
