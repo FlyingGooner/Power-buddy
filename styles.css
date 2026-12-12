@@ -791,6 +791,8 @@ main .card.tm-card { padding-left: 8px; padding-right: 8px; }
     --inverse-surface: #343027; --inverse-on-surface: #f8f0e2; --inverse-primary: #e3c46d; --scrim: #000000;
     --shadow: #000000;
     --primary: #ffcc00; --on-primary: #2b2200;   /* appens nyckelfärg (CLAUDE.md), övriga roller ur fröet */
+    --surface: #ffffff; --surface-bright: #ffffff; --surface-dim: #dcdcdf; --surface-container-lowest: #ffffff; --surface-container-low: #f7f7f8;
+    --surface-container: #f1f1f3; --surface-container-high: #ebebed; --surface-container-highest: #e5e5e8;   /* ljust tema: alltid vit bakgrund och neutrala grå ytor, ingen färgton (användarens beslut 2026-12-12) */
     --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
   }
   :root[data-theme="dark"] {
