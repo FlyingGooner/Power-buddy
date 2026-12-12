@@ -536,7 +536,7 @@ main .now-card + .plan { margin-top: 10px; }
 .fpill.fup { background: var(--high-bg); color: var(--high); }
 /* Tidslinje (0.1.30) */
 .tl3 { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); position: relative; }
-.tl3::before { content: ''; position: absolute; left: 16.6%; right: 16.6%; top: 33px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--high), var(--low) 50%, var(--high)); opacity: .55; }
+.tl3::before { content: ''; position: absolute; left: 16.6%; right: 16.6%; top: 33px; height: 3px; border-radius: 2px; background: var(--outline-variant); }
 .tl-step { display: grid; justify-items: center; gap: 4px; text-align: center; position: relative; }
 .tl-lbl { font-size: .875rem; color: var(--on-surface-variant); white-space: nowrap; }
 .tl-dot { width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--card); box-sizing: content-box; position: relative; z-index: 1; }
@@ -546,7 +546,7 @@ main .now-card + .plan { margin-top: 10px; }
 .tl-low .tl-chg { background: var(--low-bg); color: var(--low); } .tl-high .tl-chg { background: var(--high-bg); color: var(--high); }
 .tl-open .tl-lbl { color: var(--low); font-weight: 600; }
 .tl-step { align-content: start; } .tl-lbl { height: 22px; line-height: 22px; overflow: hidden; } .tl3::before { top: 35px; }
-.tl3-open::before { background: linear-gradient(90deg, var(--high), var(--low) 50%, var(--low)); }
+.tl3-open::before { background: var(--outline-variant); }
 .tl-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 2px 6px 6px; }
 /* Remsa 24 h (0.1.37) */
 .strip-card { padding: 12px 14px 14px; } main .plan + .strip-card, main .card + .strip-card { margin-top: 10px; }
@@ -591,15 +591,15 @@ html, body, main, header { touch-action: pan-y; }
 
 /* Billigast nu (2026-11-28): Nu → billigt X h → när priset stiger. */
 .tl3::before { height: 4px; opacity: .8; }
-.tl-cheap::before { background: linear-gradient(90deg, var(--low), var(--low) 75%, var(--high)); }
+.tl-cheap::before { background: var(--outline-variant); }
 .tl-cheap.tl3-open::before { background: var(--low); }
 .tl-now .tl-dot { width: 20px; height: 20px; margin-top: -2px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--low) 30%, transparent); }
 .tl-mid { display: grid; justify-items: center; align-content: start; padding-top: 24px; }
 .tl-mid-t { position: relative; z-index: 1; padding: 1px 10px; border-radius: var(--r-full); background: var(--low-bg); color: var(--low); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
 /* Två steg när priser saknas efter den billiga starten (2026-11-28). */
 .tl3.tl2 { grid-template-columns: repeat(2, 1fr); }
-.tl3.tl2::before { left: 25%; right: 25%; background: linear-gradient(90deg, var(--high), var(--low)); }
-.tl3.tl2.tl2-up::before { background: linear-gradient(90deg, var(--low), var(--high)); }
+.tl3.tl2::before { left: 25%; right: 25%; background: var(--outline-variant); }
+.tl3.tl2.tl2-up::before { background: var(--outline-variant); }
 .day-tl { padding: 4px 0 8px; }
 /* Jämnt pris (2026-11-28): neutral färg när dygnets skillnad är under 10 öre. */
 .sc.lvl-flat .sc-bar { background: var(--outline); }
@@ -609,15 +609,15 @@ html, body, main, header { touch-action: pan-y; }
 /* Bäst nu men normalt pris (2026-11-29): gult som stapeln, inte grönt. */
 .tl-mid-lv .tl-dot { background: var(--bar-mid); }
 .tl-now.tl-mid-lv .tl-dot { box-shadow: 0 0 0 4px color-mix(in srgb, var(--bar-mid) 30%, transparent); }
-.tl-norm::before { background: linear-gradient(90deg, var(--bar-mid), var(--bar-mid) 70%, var(--high)); }
+.tl-norm::before { background: var(--outline-variant); }
 .tl-norm .tl-mid-t { background: var(--mid-bg); color: var(--mid); }
 /* Siffran över stapeln får kortets bakgrund så att den inte krockar med grannstapeln. */
 .sc-p { z-index: 2; padding: 0 3px; border-radius: 4px; background: var(--card); }
 .tl-cd { font-size: .8125rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
 .tl-mid-lv .tl-dot { background: var(--bar-mid); }
 .tl-mid-lv .tl-chg { background: var(--mid-bg); color: var(--mid); }
-.tl3.tl-px::before { background: linear-gradient(90deg, var(--c1), var(--c2) 50%, var(--c3)); }
-.tl3.tl2.tl-px::before { background: linear-gradient(90deg, var(--c1), var(--c2)); }
+.tl3.tl-px::before { background: var(--outline-variant); }
+.tl3.tl2.tl-px::before { background: var(--outline-variant); }
 .zone-legend { margin: 4px 0 8px; } .zone-legend .g-legend { margin: 0; }
 .zone-legend { text-align: center; } .zl-what { margin: 0 0 2px; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--on-surface-variant); }
 .chart .zend { font: 600 10px var(--font); } .chart .zend tspan { fill: var(--zc); } .chart .zend tspan.me { font-weight: 800; }
@@ -778,3 +778,45 @@ html, body, main, header { touch-action: pan-y; }
 main .card.tm-card { padding-left: 8px; padding-right: 8px; }
 .tm-sum .tm-s, .graph-card .g-lohi.g-3 .g-stat { align-content: start !important; }
 .tm-sum .tm-s:not(:has(.g-vs))::after, .graph-card .g-lohi.g-3 .g-stat:not(:has(.g-vs))::after { content: '\00a0'; display: block; font-size: 11px; line-height: 14px; }
+/* M3-tokens:start – Material 3-färgschema (SchemeTonalSpot) genererat med Googles Material Color Utilities ur fröet #ffcc00 (2026-12-12).
+   Alla färgroller enligt m3.material.io; skapas om med verktyget, ändra inte för hand. Ligger sist så att det gäller före äldre värden ovan. */
+  :root {
+    --primary: #735c0c; --on-primary: #ffffff; --primary-container: #ffe08b; --on-primary-container: #584400;
+    --secondary: #695d3f; --on-secondary: #ffffff; --secondary-container: #f2e1bb; --on-secondary-container: #50462a;
+    --tertiary: #47664a; --on-tertiary: #ffffff; --tertiary-container: #c8ecc9; --on-tertiary-container: #2f4d34;
+    --error: #ba1a1a; --on-error: #ffffff; --error-container: #ffdad6; --on-error-container: #93000a;
+    --surface: #fff8f1; --surface-dim: #e1d9cc; --surface-bright: #fff8f1; --surface-container-lowest: #ffffff;
+    --surface-container-low: #fbf3e5; --surface-container: #f5eddf; --surface-container-high: #f0e7d9; --surface-container-highest: #eae1d4;
+    --on-surface: #1f1b13; --on-surface-variant: #4c4639; --outline: #7e7667; --outline-variant: #cfc6b4;
+    --inverse-surface: #343027; --inverse-on-surface: #f8f0e2; --inverse-primary: #e3c46d; --scrim: #000000;
+    --shadow: #000000;
+    --primary: #ffcc00; --on-primary: #2b2200;   /* appens nyckelfärg (CLAUDE.md), övriga roller ur fröet */
+    --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
+  }
+  :root[data-theme="dark"] {
+    --primary: #e3c46d; --on-primary: #3d2f00; --primary-container: #584400; --on-primary-container: #ffe08b;
+    --secondary: #d5c5a1; --on-secondary: #392f15; --secondary-container: #50462a; --on-secondary-container: #f2e1bb;
+    --tertiary: #adcfae; --on-tertiary: #19361f; --tertiary-container: #2f4d34; --on-tertiary-container: #c8ecc9;
+    --error: #ffb4ab; --on-error: #690005; --error-container: #93000a; --on-error-container: #ffdad6;
+    --surface: #16130b; --surface-dim: #16130b; --surface-bright: #3d392f; --surface-container-lowest: #110e07;
+    --surface-container-low: #1f1b13; --surface-container: #231f17; --surface-container-high: #2d2a21; --surface-container-highest: #38342b;
+    --on-surface: #eae1d4; --on-surface-variant: #cfc6b4; --outline: #989080; --outline-variant: #4c4639;
+    --inverse-surface: #eae1d4; --inverse-on-surface: #343027; --inverse-primary: #735c0c; --scrim: #000000;
+    --shadow: #000000;
+    --primary: #ffd84d; --on-primary: #3a3000;
+    --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --primary: #e3c46d; --on-primary: #3d2f00; --primary-container: #584400; --on-primary-container: #ffe08b;
+    --secondary: #d5c5a1; --on-secondary: #392f15; --secondary-container: #50462a; --on-secondary-container: #f2e1bb;
+    --tertiary: #adcfae; --on-tertiary: #19361f; --tertiary-container: #2f4d34; --on-tertiary-container: #c8ecc9;
+    --error: #ffb4ab; --on-error: #690005; --error-container: #93000a; --on-error-container: #ffdad6;
+    --surface: #16130b; --surface-dim: #16130b; --surface-bright: #3d392f; --surface-container-lowest: #110e07;
+    --surface-container-low: #1f1b13; --surface-container: #231f17; --surface-container-high: #2d2a21; --surface-container-highest: #38342b;
+    --on-surface: #eae1d4; --on-surface-variant: #cfc6b4; --outline: #989080; --outline-variant: #4c4639;
+    --inverse-surface: #eae1d4; --inverse-on-surface: #343027; --inverse-primary: #735c0c; --scrim: #000000;
+    --shadow: #000000;
+    --primary: #ffd84d; --on-primary: #3a3000;
+    --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
+  } }
+/* M3-tokens:end */
