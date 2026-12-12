@@ -309,6 +309,7 @@ I18N.add({
   [/^Billigaste timmen: (.+)$/, 'Cheapest hour: $1'], [/^Billigaste (\d) timmarna i följd: (.+)$/, 'Cheapest $1 hours in a row: $2'],
   [/^(SE\d) \((.+)\): medel (.+), lägst (.+), högst (.+)$/, (g, tr) => `${g[1]} (${tr(g[2])}): average ${g[3]}, lowest ${g[4]}, highest ${g[5]}`],
   [/^Senast uppdaterad (.+)$/, (g, tr) => `Last updated ${tr(g[1])}`],
+  [/^Uppdaterad (.+)$/, (g, tr) => `Updated ${tr(g[1])}`], [/^Inte uppdaterad än · offline$/, 'Not updated yet · offline'],
   [/^Dygnets medel (.+)$/, "Day's average $1"], [/^Klar ca (\d\d:\d\d)( imorgon)?$/, (g) => `Done about ${g[1]}${g[2] ? ' tomorrow' : ''}`],
   [/^ca (.+) kr$/, 'about $1 kr'], [/^Startfönster (.+)$/, 'Start window $1'], [/^start (\d\d:\d\d–\d\d:\d\d)$/, 'start $1'],
   [/^([−\d,]+) (öre\/kWh, (?:spot|total)pris)$/, (g, tr) => `${g[1]} ${tr(g[2])}`],

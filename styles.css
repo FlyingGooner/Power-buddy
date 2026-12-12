@@ -832,3 +832,5 @@ main .card.tm-card { padding-left: 8px; padding-right: 8px; }
     --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
   } }
 /* M3-tokens:end */
+/* 2026-12-12: "Uppdaterad HH:MM" under datumraden på Dag. */
+.day-upd { margin: -6px 0 8px; text-align: center; font-size: .6875rem; line-height: 1rem; }

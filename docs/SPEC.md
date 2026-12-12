@@ -136,3 +136,4 @@ Mobil först, STIL.md. Nyckelfärg klar gul `#ffcc00` (2026-11-28); `--primary` 
 ## Framtida idéer
 - Påminnelse "billigt nu" (kräver notiser, troligen inte möjligt utan server).
 - Egen förbrukning (inmatad eller importerad CSV) → kostnad per månad.
+- **Uppdaterad på Dag (2026-12-12):** under datumraden (bara idag) står när priserna senast hämtades, "Uppdaterad HH:MM" (med datum om det inte var idag, " · offline" utan nät). Samma tid som "Senast uppdaterad" under Inställningar.
