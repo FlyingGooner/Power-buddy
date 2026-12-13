@@ -268,7 +268,7 @@ html, body { overflow-x: clip; }
 .btn, .btn-text, .btn-filled, .btn-danger, .primary, .weigh-save { border-radius: 999px; font-weight: 500; letter-spacing: 0.00714em; box-shadow: none; }
 .btn.text, .btn-text, button.link { border: 0; background: transparent; color: var(--primary-text); padding-inline: 12px; }
 .btn.text.danger, button.link.danger { color: var(--error, #ba1a1a); }
-.btn.text:hover, .btn-text:hover, button.link:hover { background: color-mix(in srgb, var(--primary-text) 8%, transparent); }
+@media (hover: hover) { .btn.text:hover, .btn-text:hover, button.link:hover { background: color-mix(in srgb, var(--primary-text) 8%, transparent); } }
 .btn.text:active, .btn-text:active, button.link:active { background: color-mix(in srgb, var(--primary-text) 12%, transparent); }
 
 /* Dialoger (Basic dialog): surface-container-high, 28 px hörn, 24 px luft, Headline small,
