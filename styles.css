@@ -834,3 +834,7 @@ main .card.tm-card { padding-left: 8px; padding-right: 8px; }
 /* M3-tokens:end */
 /* 2026-12-12: "Uppdaterad HH:MM" under datumraden på Dag. */
 .day-upd { margin: -6px 0 8px; text-align: center; font-size: .6875rem; line-height: 1rem; }
+/* 2026-12-14: luft mellan toppraden och datumraden (appnamnets bubbla låg mot datumet), och zon och 15m/60m lika höga som bubblan (32 px). */
+.topbar { padding-top: 10px !important; padding-bottom: 14px !important; }
+.topbar .zone-btn, .topbar .res-tog { height: 32px !important; }
+.topbar .res-tog button { height: 30px !important; }
