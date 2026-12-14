@@ -838,3 +838,5 @@ main .card.tm-card { padding-left: 8px; padding-right: 8px; }
 .topbar { padding-top: 10px !important; padding-bottom: 14px !important; }
 .topbar .zone-btn, .topbar .res-tog { height: 32px !important; }
 .topbar .res-tog button { height: 30px !important; }
+/* 2026-12-14: Månad – morgondagens stapel (priserna har kommit) lite ljusare: känd men inte än. */
+.m-strip .sc.tm .sc-bar { opacity: .6; }

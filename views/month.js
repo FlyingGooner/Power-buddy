@@ -1,13 +1,17 @@
 // Vy: Månad – kalenderrutnät, varje dag grön under månadens snitt och röd över (2026-11-29, som Dag) (med siffran i liten text). ‹ › och svep byter månad.
-import { bandLevel, monthDays, shiftMonth, level, pct, shown, stats, parseKey, monthCost } from '../store.js';
+import { bandLevel, monthDays, shiftMonth, level, pct, shown, stats, parseKey, monthCost, addDays } from '../store.js';
 import { S, el, today, monthName, shortDate, ore, timeline } from '../ui.js';
 import { unit, daySlots, legend, lyRow, lastYear } from './today.js';
 import { BAND } from '../store.js';
 
+// Sista dagen med kända priser: i morgon om dess priser finns, annars idag.
+const tomorrow = () => addDays(today(), 1);
+const lastKey = (zone = S.st.zone) => (daySlots(tomorrow(), zone).length ? tomorrow() : today());
 // Medel för en följd av dagar: medel av dagarnas medel (dagar utan priser hoppas över).
 function periodStats(keys, zone = S.st.zone) {
-  // Bara till och med idag (2026-12-05): morgondagens priser räknas inte in i månaden fast de finns.
-  const per = keys.map((k) => ({ k, s: k <= today() ? stats(daySlots(k, zone).map((x) => x.p)) : null }));
+  // Till och med i morgon när morgondagens priser har kommit (2026-12-14; förut bara till och med idag, 2026-12-05).
+  const last = lastKey(zone);
+  const per = keys.map((k) => ({ k, s: k <= last ? stats(daySlots(k, zone).map((x) => x.p)) : null }));
   const have = per.filter((d) => d.s);
   return { per, mean: have.length ? Math.round(have.reduce((a, d) => a + d.s.mean, 0) / have.length) : null, n: have.length };
 }
@@ -55,7 +59,7 @@ export function viewMonth() {
     const n = Number(d.k.slice(8)), bar = el('span', { class: 'sc-bar' });
     if (d.s) bar.style.height = `${(b > a ? Math.min(100, Math.max(5, 15 + 85 * (d.s.mean - a) / (b - a))) : 60).toFixed(0)}%`;
     else bar.style.height = '0';
-    return el('div', { class: `sc ${d.s ? 'lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(d.s.mean, m.mean)] : 'none'}${d.k === today() ? ' now' : ''}`, 'data-act': d.s ? 'day' : null, 'data-k': d.k, title: d.s ? `${shortDate(d.k)} · ${ore(d.s.mean)} öre/kWh` : shortDate(d.k) },
+    return el('div', { class: `sc ${d.s ? 'lvl-' + ({ low: 'low', high: 'high', mid: 'norm' })[bandLevel(d.s.mean, m.mean)] : 'none'}${d.k === today() ? ' now' : ''}${d.k > today() && d.s ? ' tm' : ''}`, 'data-act': d.s ? 'day' : null, 'data-k': d.k, title: d.s ? `${d.k > today() ? 'I morgon · ' : ''}${shortDate(d.k)} · ${ore(d.s.mean)} öre/kWh` : shortDate(d.k) },
       bar, el('span', { class: 'sc-h', text: d.k === today() || ((n === 1 || n % 5 === 0) && Math.abs(n - tn) > 1) ? String(n) : '' }));
   });
   return [nav,

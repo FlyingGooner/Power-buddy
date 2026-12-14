@@ -137,3 +137,4 @@ Mobil först, STIL.md. Nyckelfärg klar gul `#ffcc00` (2026-11-28); `--primary` 
 - Påminnelse "billigt nu" (kräver notiser, troligen inte möjligt utan server).
 - Egen förbrukning (inmatad eller importerad CSV) → kostnad per månad.
 - **Uppdaterad på Dag (2026-12-12):** under datumraden (bara idag) står när priserna senast hämtades, "Uppdaterad HH:MM" (med datum om det inte var idag, " · offline" utan nät). Samma tid som "Senast uppdaterad" under Inställningar.
+- **Månad med i morgon (2026-12-14):** när morgondagens priser har kommit visas dess stapel (lite ljusare, "I morgon" i titeln) och räknas in i Lägst, Högst, Månadens snitt och jämförelserna. Förut bara till och med idag (2026-12-05). Sista dagen i månaden syns morgondagen först i nästa månad.
