@@ -6,7 +6,7 @@ import { BAND } from '../store.js';
 
 // Sista dagen med kända priser: i morgon om dess priser finns, annars idag.
 const tomorrow = () => addDays(today(), 1);
-const lastKey = (zone = S.st.zone) => (daySlots(tomorrow(), zone).length ? tomorrow() : today());
+export const lastKey = (zone = S.st.zone) => (daySlots(tomorrow(), zone).length ? tomorrow() : today());
 // Medel för en följd av dagar: medel av dagarnas medel (dagar utan priser hoppas över).
 function periodStats(keys, zone = S.st.zone) {
   // Till och med i morgon när morgondagens priser har kommit (2026-12-14; förut bara till och med idag, 2026-12-05).
@@ -51,7 +51,7 @@ export function viewMonth() {
   const nav = el('div', { class: 'cal-nav' },
     el('button', { class: 'icon sm', 'data-act': 'month', 'data-id': '-1', 'aria-label': 'Förra månaden', text: '‹' }),
     el('button', { class: 'cal-month link', 'data-act': 'month', 'data-id': '0', text: monthName(ym) + (ym !== cur ? ' ↺' : '') }),
-    el('button', { class: 'icon sm', 'data-act': 'month', 'data-id': '1', 'aria-label': 'Nästa månad', text: '›', disabled: ym >= cur }));
+    el('button', { class: 'icon sm', 'data-act': 'month', 'data-id': '1', 'aria-label': 'Nästa månad', text: '›', disabled: ym >= lastKey().slice(0, 7) }));   // nästa månad när morgondagens priser hör dit (2026-12-15)
   if (!have.length) return [nav, el('section', { class: 'card graph-card swipe' }, el('p', { class: 'muted', text: 'Inga priser för den här månaden' }))];
   const a = lo.s.mean, b = hi.s.mean;
   const tn = today().startsWith(ym) ? Number(today().slice(8)) : 99;   // dagens siffra; grannsiffrorna döljs så de inte krockar

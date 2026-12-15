@@ -248,7 +248,7 @@ function fixedCard(k0) {
   return el('p', { class: 'fx-line' }, el('span', { text: `Fast ${ore(f)} · rörligt ${MON[Number(k0.slice(5, 7)) - 1]} ${ore(m)}` }),
     el('span', { class: 'g-vs g-vs-' + lv, text: d < 0 ? `fast ${-d} % billigare` : d > 0 ? `fast ${d} % dyrare` : 'lika' }));
 }
-// 2026-12-15: framåt till imorgon när morgondagens priser finns (pilen färgas då).
+// 2026-12-15: framåt till imorgon när morgondagens priser finns.
 export const maxDayOff = () => (daySlots(addDays(today(), 1)).length ? 1 : 0);
 export function viewToday() {
   const now = Date.now(), k0 = today();
@@ -260,7 +260,7 @@ export function viewToday() {
   const nav = el('div', { class: 'day-nav' },
     el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '-1', 'aria-label': 'Dagen före', text: '‹', disabled: k <= FIRST_DAY }),
     el('button', { class: 'day-title', 'data-act': 'tday', 'data-id': '0', text: name ? `${name} · ${longDate(k)}` : longDate(k), title: off ? 'Tillbaka till idag' : '' }),
-    el('button', { class: 'icon sm' + (off === 0 && mx === 1 ? ' nav-new' : ''), 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Dagen efter', text: '›', disabled: off >= mx }));   // framåt till idag, och till imorgon när priserna finns (2026-12-15, pilen färgad)
+    el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Dagen efter', text: '›', disabled: off >= mx }));   // framåt till idag, och till imorgon när priserna finns (2026-12-15)
   const flatDay = isFlat(daySlots(k));
   const pc = flatDay ? el('section', { class: 'card plan flat-card' }, el('p', { class: 'flat-big', text: '😌 Jämnt pris' }), el('p', { class: 'muted', text: FLAT_TXT }))
     : other ? (dayCard(k) || planCard(vnow, other)) : null, tl3 = pc && pc.querySelector('.tl3');

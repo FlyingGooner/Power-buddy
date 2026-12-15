@@ -5,7 +5,7 @@ import { BILLING, save, loadFailed, setSaveErrorHandler, uid, cleanProgram, clea
 import { today, S, setOpen } from './ui.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
 import { viewToday, maxDayOff, viewDay, viewBar, viewProg, viewZone, viewZones, lastYear, asZone } from './views/today.js';
-import { viewMonth } from './views/month.js';
+import { viewMonth, lastKey } from './views/month.js';
 import { viewSettings, viewProgEdit } from './views/settings.js';
 import { initData, saveBackup, maybeAskBackup, readBackup, openImport, rememberPassword, copyPassword, ownPassword, applyTheme } from './views/data.js';
 
@@ -197,7 +197,7 @@ app.addEventListener('click', (ev) => {
     case 'zonemine': if (!ZONES.includes(id)) return; S.zone = null; S.setZone(id); scrollTo(0, 0); return;
     case 'day': if (!validDate(t.dataset.k)) return; S.day = t.dataset.k; render(); scrollTo(0, 0); refresh(); return;
     case 'dayclose': S.day = null; break;
-    case 'month': { const cur = today().slice(0, 7); S.month = id === '0' ? cur : shiftMonth(S.month || cur, Number(id)); if (S.month > cur) S.month = cur; render(); refresh(); return; }
+    case 'month': { const cur = today().slice(0, 7); S.month = id === '0' ? cur : shiftMonth(S.month || cur, Number(id)); const top = lastKey().slice(0, 7); if (S.month > top) S.month = top; render(); refresh(); return; }
     case 'pedit': {   // från Inställningar, eller från planens lager (då byts flik)
       if (!S.st.programs.some((x) => x.id === id)) return;
       if (view !== 'settings') { closeLayers(); go('settings'); }
