@@ -4,7 +4,7 @@
 import { BILLING, save, loadFailed, setSaveErrorHandler, uid, cleanProgram, cleanText, LIM, ZONES, ZONE_NAMES, needMonth, loadMonth, addDays, shiftMonth, monthDays, clearPrices, forgetTries, validDate } from './store.js';
 import { today, S, setOpen } from './ui.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
-import { viewToday, viewDay, viewBar, viewProg, viewZone, viewZones, lastYear, asZone } from './views/today.js';
+import { viewToday, maxDayOff, viewDay, viewBar, viewProg, viewZone, viewZones, lastYear, asZone } from './views/today.js';
 import { viewMonth } from './views/month.js';
 import { viewSettings, viewProgEdit } from './views/settings.js';
 import { initData, saveBackup, maybeAskBackup, readBackup, openImport, rememberPassword, copyPassword, ownPassword, applyTheme } from './views/data.js';
@@ -187,7 +187,7 @@ app.addEventListener('click', (ev) => {
   const { act, id } = t.dataset;
   switch (act) {
     case 'tmtog': S.tmOpen = !S.tmOpen; break;
-    case 'tday': S.dayOff = id === '0' ? 0 : Math.min(0, S.dayOff + Number(id)); break;   // Dag: pilar och svep, bakåt hur långt som helst, framåt till idag (imorgon står under idag)
+    case 'tday': S.dayOff = id === '0' ? 0 : Math.min(view === 'zones' && S.zone ? asZone(maxDayOff) : maxDayOff(), S.dayOff + Number(id)); break;   // Dag: pilar och svep, bakåt hur långt som helst, framåt till imorgon när priserna finns (2026-12-15)
     case 'bar': { const i = Number(t.dataset.i), k = t.dataset.k; if (!validDate(k) || !Number.isInteger(i)) return; S.bar = { k, i }; break; }
     case 'barclose': S.bar = null; break;
     case 'prog': S.prog = id; break;
