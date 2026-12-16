@@ -106,7 +106,7 @@ export function viewToday() {
   const name = off === 0 ? 'Idag' : off === 1 ? 'Imorgon' : off === -1 ? 'Igår' : null;
   const nav = el('div', { class: 'day-nav' },
     el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '-1', 'aria-label': 'Dagen före', text: '‹', disabled: k <= FIRST_DAY }),
-    el('button', { class: 'day-title', 'data-act': 'tday', 'data-id': '0', text: name ? `${name} · ${longDate(k)}` : longDate(k), title: off ? 'Tillbaka till idag' : '' }),
+    el('button', { class: 'day-title', 'data-act': 'tday', 'data-id': '0', text: name ? `${name} · ${longDate(k)}` : longDate(k), title: off ? 'Tillbaka till idag' : '', 'data-m3-dir': off > 0 ? 'back' : off < 0 ? 'fwd' : null }),
     el('button', { class: 'icon sm', 'data-act': 'tday', 'data-id': '1', 'aria-label': 'Dagen efter', text: '›', disabled: off >= mx }));   // framåt till idag, och till imorgon när priserna finns (2026-12-15)
   const flatDay = isFlat(daySlots(k));
   const pc = flatDay ? el('section', { class: 'card plan flat-card' }, el('p', { class: 'flat-big', text: '😌 Jämnt pris' }), el('p', { class: 'muted', text: FLAT_TXT }))
