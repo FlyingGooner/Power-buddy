@@ -749,3 +749,12 @@ main .card.tm-card { padding-left: 8px; padding-right: 8px; }
 /* Kontrasttestet (2026-12-16, SPEC-V6 24): grå text på färgade rutor i mörkt läge blir ljusare (minst 4,5:1). */
 :root[data-theme="dark"] :is(.zone-tile .zt-sub, .zone-btn.on span) { color: #d1d1d6; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.zone-tile .zt-sub, .zone-btn.on span) { color: #d1d1d6; } }
+/* 2026-12-16: tiden i Timpris/Kvartspris delas aldrig (stor text på telefonen bröt efter "19.00–"); blir det trångt flyttar hela tiden ner. */
+.g-head-now .g-head-t:not(.g-head-tx) { display: inline-block; white-space: nowrap; }
+.now-lbl, .bar-time, .tl-lbl { white-space: nowrap; }   /* korta tidsetiketter "19:00–20:00" hålls ihop (2026-12-16) */
+/* Stor text (2026-12-16): priset och märket bryts aldrig, etiketten krymper i stället; toppraden får gå över två rader när den inte får plats. */
+.g-head-now b, .g-vs { white-space: nowrap; }
+.g-head-now .g-head-l { min-width: min-content; word-break: keep-all; overflow-wrap: normal; }
+.g-head-now { flex-wrap: wrap; row-gap: 4px; }
+.topbar { flex-wrap: wrap; row-gap: 6px; }
+.topbar .top-r { margin-left: auto; }
