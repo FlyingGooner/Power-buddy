@@ -83,12 +83,6 @@
         <p>Byt månad med ‹ › eller genom att svepa. Tryck på rubriken för att komma tillbaka till nu. Tryck på en dag för att se den dagen.</p>
         <p>Skriv in din förbrukning per månad under Inställningar → Pris (kWh, valfritt) så visas ungefär vad elen kostar i månaden – bara elpriset, utan skatt och avgifter.</p>
       </details>
-      <details><summary>Program</summary>
-        <p>Under Inställningar → Program finns Hushållsel (disk, tvätt, torktumlare, dusch – allt som kan vänta till kvällen) och Ladda bil från början. Tryck på ett program för att ändra det, skriva egna exempel eller ange kW, eller + Nytt program.</p>
-        <p>Per program: namn, hur länge det går (i kvartar), startfönster (start tidigast och senast), vilka dagar, och effekt i kW om du vill se besparingen i kronor.</p>
-        <p>Ett fönster kan gå över midnatt, t.ex. 22:00–02:00.</p>
-        <p>Ta bort ett program med Ta bort – Ångra finns direkt efteråt.</p>
-      </details>
       <details><summary>Pris</summary>
         <p>Appen visar först bara elpriset – priset på elbörsen, utan skatt, moms och påslag. Välj Med skatt och påslag för att lägga till ditt påslag, elskatten och moms. Nätavgiften ingår inte.</p>
         <p>Elskatten är förvald till 36 öre/kWh (2026, utan moms). Vissa kommuner i norra Sverige har lägre elskatt – ändra då värdet.</p>
@@ -104,13 +98,13 @@
         <p>Priserna sparas i telefonen, så appen fungerar utan nät med det som redan hämtats. Rensa dem under Inställningar → Data.</p>
       </details>
       <details><summary>Bakåt</summary>
-        <p>Bakåt stänger det som är öppet (en dag, en stapel, ett program) och går sedan tillbaka genom flikarna du besökt.</p>
+        <p>Bakåt stänger det som är öppet (en dag, en stapel, ett elområde) och går sedan tillbaka genom flikarna du besökt.</p>
       </details>
       <details><summary>Backup och flytt</summary>
-        <p>Backup-filen innehåller bara dina inställningar och program – priserna hämtas igen. Under Inställningar → Allmänt → Data: tryck Spara backup-fil.</p>
+        <p>Backup-filen innehåller bara dina inställningar – priserna hämtas igen. Under Inställningar → Allmänt → Data: tryck Spara backup-fil.</p>
         <p>Filen krypteras alltid med din kod, som appen skapar åt dig. Under Din kod finns Visa, Kopiera och Ny kod. Spara koden i din lösenordshanterare.</p>
         <p>Läs in backup-fil ersätter inställningarna – Ångra finns direkt efteråt.</p>
-        <p>Radera all data tar bort inställningar, program, sparade priser och koden från telefonen.</p>
+        <p>Radera all data tar bort inställningar, sparade priser och koden från telefonen.</p>
       </details>
       <details><summary>Installera som app</summary>
         <p>Android (Chrome): öppna appens länk, tryck ⋮ och välj Installera app.</p>
@@ -149,12 +143,6 @@
         <p>Change month with ‹ › or by swiping. Tap the heading to go back to now. Tap a day to see that day.</p>
         <p>Enter your monthly use under Settings → Price (kWh, optional) to see roughly what the electricity costs per month – the spot price only, without tax and fees.</p>
       </details>
-      <details><summary>Programmes</summary>
-        <p>Under Settings → Programmes there are Household (dishwasher, washing, dryer, shower – anything that can wait until the evening) and Charge car from the start. Tap a programme to change it, write your own examples or set kW, or + New programme.</p>
-        <p>Per programme: name, how long it runs (in quarters), start window (earliest and latest start), which days, and power in kW if you want to see the saving in kronor.</p>
-        <p>A window can cross midnight, e.g. 22:00–02:00.</p>
-        <p>Remove a programme with Remove – Undo is there right after.</p>
-      </details>
       <details><summary>Price</summary>
         <p>The app first shows the electricity price only – the power exchange price, without tax, VAT or mark-up. Choose With tax and mark-up to add your supplier's mark-up, the energy tax and VAT. The grid fee is not included.</p>
         <p>The energy tax is preset to 36 öre/kWh (2026, without VAT). Some municipalities in northern Sweden have a lower tax – change the value then.</p>
@@ -170,13 +158,13 @@
         <p>The prices are kept on the phone, so the app works offline with what it has already fetched. Clear them under Settings → Data.</p>
       </details>
       <details><summary>Back</summary>
-        <p>Back closes what is open (a day, a bar, a programme) and then goes back through the tabs you visited.</p>
+        <p>Back closes what is open (a day, a bar, a price zone) and then goes back through the tabs you visited.</p>
       </details>
       <details><summary>Backup and moving</summary>
-        <p>The backup file only holds your settings and programmes – the prices are fetched again. Under Settings → General → Data: tap Save backup file.</p>
+        <p>The backup file only holds your settings – the prices are fetched again. Under Settings → General → Data: tap Save backup file.</p>
         <p>The file is always encrypted with your code, which the app creates for you. Under Your code there are Show, Copy and New code. Keep the code in your password manager.</p>
         <p>Read backup file replaces the settings – Undo is there right after.</p>
-        <p>Delete all data removes settings, programmes, saved prices and the code from the phone.</p>
+        <p>Delete all data removes settings, saved prices and the code from the phone.</p>
       </details>
       <details><summary>Install as an app</summary>
         <p>Android (Chrome): open the app's link, tap ⋮ and choose Install app.</p>
@@ -190,7 +178,7 @@
   <dialog id="confirm-dialog" aria-labelledby="cd-title">
     <form method="dialog">
       <h2 id="cd-title">Radera all data?</h2>
-      <p class="muted">Inställningar, program, sparade priser och din kod tas bort från den här enheten. Det går inte att ångra – spara en backup-fil först om du vill kunna få tillbaka dem.</p>
+      <p class="muted">Inställningar, sparade priser och din kod tas bort från den här enheten. Det går inte att ångra – spara en backup-fil först om du vill kunna få tillbaka dem.</p>
       <div class="dlg-actions">
         <button type="submit" class="btn-text" value="cancel">Avbryt</button>
         <button type="submit" class="btn-danger" value="ok" id="cd-ok">Radera</button>
@@ -232,7 +220,7 @@
     <form method="dialog">
       <h2 id="imp-title">Ersätta inställningarna?</h2>
       <p id="imp-sum"></p>
-      <p class="muted" id="imp-note">Nuvarande inställningar och program ersätts. Du kan ångra direkt efteråt.</p>
+      <p class="muted" id="imp-note">Nuvarande inställningar ersätts. Du kan ångra direkt efteråt.</p>
       <div class="dlg-actions">
         <button type="submit" class="btn-text" value="cancel">Avbryt</button>
         <button type="submit" class="btn-filled" value="ok" id="imp-ok">Ersätt</button>
@@ -243,7 +231,7 @@
     <form method="dialog">
       <h2 id="bk-title">Dags för backup?</h2>
       <p id="bk-sum"></p>
-      <p class="muted">Inställningar och program finns bara på den här enheten. Påminnelsen ändrar du under Inställningar → Allmänt → Data.</p>
+      <p class="muted">Inställningarna finns bara på den här enheten. Påminnelsen ändrar du under Inställningar → Allmänt → Data.</p>
       <div class="dlg-actions">
         <button type="submit" class="btn-text" value="later" id="bk-later">Inte nu</button>
         <button type="submit" class="btn-filled" value="save" id="bk-ok">Spara backup</button>

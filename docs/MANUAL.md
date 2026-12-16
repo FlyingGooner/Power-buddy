@@ -26,12 +26,6 @@ Månad: varje dag grön mer än 10 % under månadens snitt, blå inom ±10 % och
 Byt månad med ‹ › eller genom att svepa. Tryck på rubriken för att komma tillbaka till nu. Tryck på en dag för att se den dagen.
 Skriv in din förbrukning per månad under Inställningar → Pris (kWh, valfritt) så visas ungefär vad elen kostar i månaden – bara elpriset, utan skatt och avgifter.
 
-## Program
-Under Inställningar → Program finns Hushållsel (disk, tvätt, torktumlare, dusch – allt som kan vänta till kvällen) och Ladda bil från början. Tryck på ett program för att ändra det, skriva egna exempel eller ange kW, eller + Nytt program.
-Per program: namn, hur länge det går (i kvartar), startfönster (start tidigast och senast), vilka dagar, och effekt i kW om du vill se besparingen i kronor.
-Ett fönster kan gå över midnatt, t.ex. 22:00–02:00.
-Ta bort ett program med Ta bort – Ångra finns direkt efteråt.
-
 ## Pris
 Appen visar först bara elpriset – priset på elbörsen, utan skatt, moms och påslag. Välj Med skatt och påslag för att lägga till ditt påslag, elskatten och moms. Nätavgiften ingår inte.
 Elskatten är förvald till 36 öre/kWh (2026, utan moms). Vissa kommuner i norra Sverige har lägre elskatt – ändra då värdet.
@@ -47,13 +41,13 @@ Har priserna inte uppdaterats (det saknas priser för idag) visar Dag en röd ru
 Priserna sparas i telefonen, så appen fungerar utan nät med det som redan hämtats. Rensa dem under Inställningar → Data.
 
 ## Bakåt
-Bakåt stänger det som är öppet (en dag, en stapel, ett program) och går sedan tillbaka genom flikarna du besökt.
+Bakåt stänger det som är öppet (en dag, en stapel, ett elområde) och går sedan tillbaka genom flikarna du besökt.
 
 ## Backup och flytt
-Backup-filen innehåller bara dina inställningar och program – priserna hämtas igen. Under Inställningar → Allmänt → Data: tryck Spara backup-fil.
+Backup-filen innehåller bara dina inställningar – priserna hämtas igen. Under Inställningar → Allmänt → Data: tryck Spara backup-fil.
 Filen krypteras alltid med din kod, som appen skapar åt dig. Under Din kod finns Visa, Kopiera och Ny kod. Spara koden i din lösenordshanterare.
 Läs in backup-fil ersätter inställningarna – Ångra finns direkt efteråt.
-Radera all data tar bort inställningar, program, sparade priser och koden från telefonen.
+Radera all data tar bort inställningar, sparade priser och koden från telefonen.
 
 ## Installera som app
 Android (Chrome): öppna appens länk, tryck ⋮ och välj Installera app.

@@ -1,4 +1,4 @@
-// Power buddy – datamodell, prisberäkningar och planlogik (goodStart). ES-modul; bara localStorage (prefix pb.). Se CLAUDE.md och docs/DATA.md.
+// Power buddy – datamodell och prisberäkningar. ES-modul; bara localStorage (prefix pb.). Se CLAUDE.md och docs/DATA.md.
 // Inställningar: defaults() → validate(raw) (opålitligt → giltigt, kastar aldrig) → load()/save().
 // Priser: heltal i hundradels öre/kWh utan moms, en månad per nyckel pb.prices.<zon>.<ÅÅÅÅ-MM> = { "DD": [p0, p1, …] } (24/96 värden, 23/25 resp. 92/100 vid sommartidsbyte).
 // Tider: appen räknar i enhetens lokala tid (Sverige). Ett dygns period i = dygnets start + i × 15 (eller 60) minuter i verklig tid, så 23/25-timmarsdygn blir rätt.
@@ -8,20 +8,14 @@ export const MAX_IMPORT_CHARS = 200000;
 export const ZONES = ['SE1', 'SE2', 'SE3', 'SE4'];
 export const ZONE_NAMES = { SE1: 'Luleå', SE2: 'Sundsvall', SE3: 'Stockholm', SE4: 'Malmö' };
 export const FIRST_DAY = '2022-11-01';
-export const LIM = { programs: 10, name: 30, note: 60 };
 export const P_MIN = -20000, P_MAX = 300000;   // −2 … 30 kr/kWh i hundradels öre (samma gräns som tools/fetch-prices.mjs)
 export const DAY_LENS = [23, 24, 25, 92, 96, 100];
 export const BILLING = ['quarter', 'hour', 'month', 'fixed'];   // hur elen debiteras (välkomstrutan, Inställningar)
 export const TAX_DEFAULT = 36;   // elskatt öre/kWh utan moms (2026, kan ändras i Inställningar)
 const Q = 900000, H = 3600000;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, YM_RE = /^\d{4}-(0[1-9]|1[0-2])$/, TIME_RE = /^([01]\d|2[0-3]):(00|15|30|45)$/, ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
-const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, YM_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-export function cleanText(v, max = 60) {
-  if (typeof v !== 'string') return '';
-  return v.replace(/[\u0000-\u001f\u007f-\u009f‎‏‪-‮⁦-⁩]/g, '').trim().slice(0, max);
-}
 const p2 = (n) => String(n).padStart(2, '0');
 export const dateKey = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 export function parseKey(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); }
@@ -140,127 +134,14 @@ export function cheapestRun(slots, hours) {
 }
 export const pct = (a, b) => (b ? Math.round(((a - b) / Math.abs(b)) * 100) : null);
 
-/* ---------- Planen: tidigast bra start (SPEC "Startskärmen: Planen") ----------
-   prog = { minutes, from, to, days }, tl = kvartar [{ t, p }] (igår/idag/imorgon, sorterade), now = ms.
-   Startfönster = när man kan trycka på start (from–to, till ingår; from > to = över midnatt). För varje kvart i fönstret räknas
-   snittpriset över programmets längd. Bästa snittet B; den tidigaste start vars snitt ≤ B + marginal (opt.margin %, minst opt.minOre öre).
-   Passerat fönster → nästa dags fönster. Saknade priser: snitt av de kända kvartarna och prel = true.
-   opt.hour (debitering per timme): priset = timmens snitt och bara hela timmar föreslås ("Disk fr. 23:00").
-   → { start, end, avg, best, now, tomorrow, prel, nowAvg } eller { nodata: true, start? } eller null (inga dagar). */
-export function hourAverage(tl) {
-  const by = new Map();
-  for (const s of tl) { const h = Math.floor(s.t / H) * H, b = by.get(h) || [0, 0]; b[0] += s.p; b[1]++; by.set(h, b); }
-  return tl.map((s) => { const b = by.get(Math.floor(s.t / H) * H); return { t: s.t, p: b[0] / b[1] }; });
-}
-export function goodStart(prog, tl, now, opt = {}) {
-  const margin = opt.margin ?? 10, floor = (opt.minOre ?? 2) * 100, step = opt.hour ? H : Q;
-  const n = Math.max(1, Math.round(prog.minutes / 15)), price = new Map((opt.hour ? hourAverage(tl) : tl).map((s) => [s.t, s.p]));
-  const nowQ = Math.floor(now / step) * step, today = dateKey(new Date(now));
-  const days = Array.isArray(prog.days) && prog.days.length ? prog.days : [0, 1, 2, 3, 4, 5, 6];
-  const avgAt = (t) => { let s = 0, k = 0; for (let j = 0; j < n; j++) { const p = price.get(t + j * Q); if (p != null) { s += p; k++; } } return k ? { avg: s / k, k } : null; };
-  let firstMissing = null;
-  for (const d of [addDays(today, -1), today, addDays(today, 1), addDays(today, 2)]) {
-    if (!days.includes(weekday(d))) continue;
-    const from = wallTime(d, prog.from), to = wallTime(prog.from <= prog.to ? d : addDays(d, 1), prog.to);
-    const cands = [];
-    for (let t = Math.ceil(Math.max(from, nowQ) / step) * step; t <= to; t += step) cands.push(t);
-    if (!cands.length) continue;   // fönstret har passerat
-    const rows = cands.map((t) => ({ t, a: avgAt(t) })).filter((r) => r.a);
-    if (!rows.length) { firstMissing ??= cands[0]; if (d > today) break; continue; }
-    const best = Math.min(...rows.map((r) => r.a.avg)), thr = best + Math.max(Math.abs(best) * margin / 100, floor);
-    const pick = rows.find((r) => r.a.avg <= thr + 1e-9 && (opt.at == null || r.t === opt.at));
-    if (!pick) return null;   // bara med opt.at: den tiden duger inte för programmet
-    const na = avgAt(nowQ);
-    return { start: pick.t, end: pick.t + n * Q, avg: Math.round(pick.a.avg), best: Math.round(best), now: pick.t === nowQ,
-      tomorrow: dateKey(new Date(pick.t)) > today, prel: rows.length < cands.length || rows.some((r) => r.a.k < n),
-      nowAvg: na && na.k === n ? Math.round(na.avg) : null };
-  }
-  return firstMissing != null ? { nodata: true, start: firstMissing, tomorrow: dateKey(new Date(firstMissing)) > today } : null;
-}
-// Hela planen. Kan alla program (med priser) starta vid samma tid och ändå ligga inom marginalen, används den
-// tidigaste sådana tiden för alla (common). Annars får varje program sin egen tid.
-export function planAll(progs, tl, now, opt = {}) {
-  const rs = progs.map((p) => goodStart(p, tl, now, opt)), real = (r) => r && !r.nodata;
-  const starts = [...new Set(rs.filter(real).map((r) => r.start))].sort((a, b) => a - b);
-  if (rs.filter(real).length >= 2 && starts.length > 1) {
-    for (const T of starts) {
-      const at = progs.map((p, i) => (real(rs[i]) ? goodStart(p, tl, now, { ...opt, at: T }) : rs[i]));
-      if (at.every((r, i) => !real(rs[i]) || r)) return { results: at, common: T };
-    }
-  }
-  return { results: rs, common: rs.filter(real).length >= 2 && starts.length === 1 ? starts[0] : null };
-}
-// Bakåttest (historik): för varje dag och program, jämför att starta när startfönstret öppnar (t.ex. 18:00) med planens tid.
-// tlFor(k) → tidslinje runt dagen k (kvartar, visade priser). Bara dagar där båda tiderna har kompletta priser räknas.
-// → { pct, kr (null om någon effekt saknas), n (antal körningar), per: [{ id, pct, kr, n }] }
-export function backtest(progs, tlFor, days, opt = {}) {
-  let A = 0, B = 0, kr = 0, krOk = true, n = 0;
-  const per = progs.map((p) => {
-    const kw = kwOf(p), e = (kw || 1) * p.minutes / 60, wd = Array.isArray(p.days) && p.days.length ? p.days : [0, 1, 2, 3, 4, 5, 6];
-    let a = 0, b = 0, k2 = 0, m = 0;
-    for (const k of days) {
-      if (!wd.includes(weekday(k))) continue;
-      const now = wallTime(k, p.from), r = goodStart(p, tlFor(k), now, opt);
-      if (!r || r.nodata || r.prel || r.nowAvg == null || r.tomorrow) continue;
-      a += r.avg * e; b += r.nowAvg * e; m++; if (kw) k2 += ((r.nowAvg - r.avg) / 10000) * kw * (p.minutes / 60);
-    }
-    A += a; B += b; n += m; if (kw) kr += k2; else if (m) krOk = false;
-    return { id: p.id, n: m, pct: b > 0 ? Math.round((1 - a / b) * 100) : null, kr: kw && m ? k2 : null };
-  });
-  return { pct: B > 0 && n ? Math.round((1 - A / B) * 100) : null, kr: krOk && n ? kr : null, n, per };
-}
-// Billig period från start: när priset vänder uppåt efter nattens botten. Botten = lägsta timsnittet inom 12 h från start;
-// slutet = första kvarten efter botten där timsnittet (4 kvartar framåt) och kvarten själv ligger mer än 10 % (minst 2 öre) över botten.
-// → slut (ms) eller null om priserna tar slut innan.
-export function cheapUntil(tl, start, margin = 10) {
-  const price = new Map(tl.map((s) => [s.t, s.p]));
-  const hr = (t) => { let a = 0; for (let j = 0; j < 4; j++) { const p = price.get(t + j * Q); if (p == null) return null; a += p; } return a / 4; };
-  if (hr(start) == null) return null;
-  let lo = Infinity, tLo = start;
-  for (let t = start; t < start + 12 * H; t += Q) { const h = hr(t); if (h == null) break; if (h < lo) { lo = h; tLo = t; } }
-  const thr = lo + Math.max(Math.abs(lo) * margin / 100, 200);
-  for (let t = tLo + Q; t < start + 24 * H; t += Q) { const h = hr(t); if (h == null) return null; if (h > thr && price.get(t) > thr) return t; }
-  return null;
-}
-// Besparing i kronor om programmet startas vid start i stället för nu: (nu − snitt) × kW × timmar.
-// Förvalsprogrammen utan angiven effekt räknas med en typisk effekt (kW) så att kronor kan visas.
-export const KW_GUESS = { hushall: 1.5, disk: 0.6, tvatt: 0.8, bil: 7 };
-export const kwOf = (prog) => prog.kw || KW_GUESS[prog.id] || null;
-export const savingKr = (prog, r) => (prog.kw && r && r.nowAvg != null ? ((r.nowAvg - r.avg) / 10000) * prog.kw * (prog.minutes / 60) : null);
-
-/* ---------- Inställningar och program ---------- */
-const okTime = (v) => typeof v === 'string' && TIME_RE.test(v);
-export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-export function defaultPrograms() {
-  return [
-    { id: 'hushall', name: 'Hushållsel', note: 'disk, tvätt, torktumlare, dusch', minutes: 120, from: '18:00', to: '23:00', days: [0, 1, 2, 3, 4, 5, 6] },
-    { id: 'bil', name: 'Ladda bil', minutes: 240, from: '18:00', to: '23:00', days: [0, 1, 2, 3, 4, 5, 6], kw: 7 },
-  ];
-}
-// 2026-11-28: förvalen Disk + Tvätt blev ett program, Hushållsel. Bara om båda är oförändrade förval byts de ut (egna ändringar behålls).
-const OLD = { disk: '{"id":"disk","name":"Disk","minutes":120,"from":"18:00","to":"23:00","days":[0,1,2,3,4,5,6]}', tvatt: '{"id":"tvatt","name":"Tvätt","minutes":120,"from":"07:00","to":"22:00","days":[0,1,2,3,4,5,6]}' };
-export function mergeOldDefaults(progs) {
-  const i = progs.findIndex((p) => p.id === 'disk'), j = progs.findIndex((p) => p.id === 'tvatt');
-  if (i < 0 || j < 0 || JSON.stringify(progs[i]) !== OLD.disk || JSON.stringify(progs[j]) !== OLD.tvatt || progs.some((p) => p.id === 'hushall')) return progs;
-  const out = progs.filter((p) => p.id !== 'tvatt');
-  out[out.findIndex((p) => p.id === 'disk')] = defaultPrograms()[0];
-  return out;
-}
+/* ---------- Inställningar ---------- */
+// 2026-12-16: programmen (disk, tvätt, laddning) och planlogiken (goodStart, planAll, backtest) togs bort. Gamla backuper med
+// "programs" och "margin" går fortfarande att läsa in – fälten hoppas över.
 export function defaults() {
-  return { version: VERSION, zone: 'SE3', billing: 'quarter', res: 'q', graph: 'h', fixed: null, mode: 'spot', markup: 0, tax: TAX_DEFAULT, vat: true, margin: 10, theme: 'system', run: 3,
-    programs: defaultPrograms(), backup: { remind: 'off' } };
+  return { version: VERSION, zone: 'SE3', billing: 'quarter', res: 'q', graph: 'h', fixed: null, mode: 'spot', markup: 0, tax: TAX_DEFAULT, vat: true, theme: 'system', run: 3,
+    backup: { remind: 'off' } };
 }
 const num = (v, lo, hi, dec = 1) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v * 10 ** dec) / 10 ** dec : null);
-export function cleanProgram(p) {
-  if (!isObj(p) || typeof p.id !== 'string' || !ID_RE.test(p.id) || BAD_KEYS.has(p.id)) return null;
-  const name = cleanText(p.name, LIM.name);
-  if (!name || !Number.isInteger(p.minutes) || p.minutes < 15 || p.minutes > 1440 || p.minutes % 15 || !okTime(p.from) || !okTime(p.to)) return null;
-  const days = Array.isArray(p.days) ? [...new Set(p.days.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [];
-  const out = { id: p.id, name, minutes: p.minutes, from: p.from, to: p.to, days: days.length ? days : [0, 1, 2, 3, 4, 5, 6] };
-  const kw = num(p.kw, 0.1, 50); if (kw != null) out.kw = kw;
-  const note = cleanText(p.note, LIM.note); if (note) out.note = note;
-  return out;
-}
 // Opålitligt objekt → giltiga inställningar. Ogiltiga delar ersätts med förval, inget kastas.
 export function validate(raw) {
   const s = defaults();
@@ -275,14 +156,8 @@ export function validate(raw) {
   const tx = num(raw.tax, 0, 200); if (tx != null) s.tax = tx;
   if (typeof raw.vat === 'boolean') s.vat = raw.vat;
   const kw = num(raw.kwh, 1, 20000, 0); if (kw != null) s.kwh = kw;   // förbrukning kWh per månad (2026-12-08), valfri
-  const mg = num(raw.margin, 0, 50, 0); if (mg != null) s.margin = mg;
   if (['system', 'light', 'dark'].includes(raw.theme)) s.theme = raw.theme;
   if (Number.isInteger(raw.run) && raw.run >= 1 && raw.run <= 6) s.run = raw.run;
-  if (Array.isArray(raw.programs)) {
-    const seen = new Set();
-    s.programs = raw.programs.map(cleanProgram).filter((p) => p && !seen.has(p.id) && seen.add(p.id)).slice(0, LIM.programs);
-    s.programs = mergeOldDefaults(s.programs);
-  }
   if (isObj(raw.backup)) {
     if (['week', 'month', 'off'].includes(raw.backup.remind)) s.backup.remind = raw.backup.remind;
     if (validDate(raw.backup.last)) s.backup.last = raw.backup.last;
@@ -407,7 +282,7 @@ export function lookupZone(code, table) {
   return null;
 }
 
-/* ---------- Export/import (U5): bara inställningar och program ---------- */
+/* ---------- Export/import (U5): bara inställningar ---------- */
 export function importText(text) {
   if (typeof text !== 'string' || !text.trim()) return { error: 'Klistra in en exporterad text först.' };
   if (text.length > MAX_IMPORT_CHARS) return { error: 'Texten är för lång.' };
@@ -417,21 +292,19 @@ export function importText(text) {
   if (env.format !== EXPORT_FORMAT) return { error: 'Okänt exportformat – uppdatera appen och försök igen.' };
   if (!isObj(env.data)) return { error: 'Exporten saknar data.' };
   const data = validate(env.data);
-  const raw = Array.isArray(env.data.programs) ? env.data.programs.length : 0;
-  return { data, programs: data.programs.length, skipped: Math.max(0, raw - data.programs.length),
+  return { data,
     exported: typeof env.exported === 'string' && DATE_RE.test(env.exported) ? env.exported : '' };
 }
-export const EXPORT_README = 'Backup från Power buddy: bara inställningar och program (priserna hämtas igen). Ändra bara inom "data". Ogiltiga delar ersätts med förval vid import. Tider: HH:MM i kvartar. id: A–Z a–z 0–9 _ -, högst 40 tecken.';
+export const EXPORT_README = 'Backup från Power buddy: bara inställningar (priserna hämtas igen). Ändra bara inom "data". Ogiltiga delar ersätts med förval vid import.';
 export const EXPORT_SCHEMA = {
   version: `tal, ${VERSION}`,
   zone: `elområde: ${ZONES.join(' | ')}`, billing: `hur elen debiteras: ${BILLING.map((b) => `"${b}"`).join(' | ')} (förval "quarter")`,
   res: '"q" (kvart) | "h" (timme)', graph: 'grafen på Dag: "h" timpris | "q" kvartspris', fixed: 'fast pris öre/kWh 0–1000 eller null (bara med billing "fixed")', mode: '"spot" | "total"', markup: 'påslag öre/kWh utan moms', tax: 'elskatt öre/kWh utan moms', vat: 'moms 25 % på totalpris: true | false',
   kwh: 'valfri: förbrukning kWh per månad, heltal 1–20 000 (ger ungefärlig kostnad i Månad)',
-  margin: 'marginal för "tidigast bra tid", procent 0–50', theme: '"system" | "light" | "dark"', run: 'billigaste timmar i följd, 1–6',
-  programs: `lista { id, name ≤ ${LIM.name}, minutes (15–1440, kvartar), from: "HH:MM", to: "HH:MM", days: [0 = mån … 6 = sön], kw?: 0,1–50, note?: text ≤ ${LIM.note} (exempel) }, ≤ ${LIM.programs}`,
+  theme: '"system" | "light" | "dark"', run: 'billigaste timmar i följd, 1–6',
   backup: '{ remind: "week" | "month" | "off", last?: datum, asked?: datum }',
 };
-export const EXPORT_EXAMPLE = { version: VERSION, zone: 'SE3', programs: [{ id: 'disk', name: 'Disk', minutes: 120, from: '18:00', to: '23:00', days: [0, 1, 2, 3, 4, 5, 6] }] };
+export const EXPORT_EXAMPLE = { version: VERSION, zone: 'SE3', billing: 'quarter', mode: 'spot', theme: 'system' };
 export function exportText(st, today) {
   const J = JSON.stringify;
   return `{\n "app": ${J(EXPORT_APP)},\n "format": ${EXPORT_FORMAT},\n "exported": ${J(today)},\n "appVersion": ${J(globalThis.APP_VERSION ?? null)},\n` +

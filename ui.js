@@ -7,15 +7,13 @@ export const dfmt = (d, o, l = 'sv-SE') => { const k = l + JSON.stringify(o); le
 
 export const today = () => dateKey(new Date());
 export const S = {
-  st: load(),      // inställningar och program (pb.settings)
+  st: load(),      // inställningar (pb.settings)
   dayOff: 0,       // Dag: 0 = idag, 1 = imorgon, -1 = igår …
   week: null,      // Vecka: måndagen som visas
   month: null,     // Månad: 'ÅÅÅÅ-MM'
   day: null,       // dagsvy (lager): 'ÅÅÅÅ-MM-DD'
   bar: null,       // stapel (lager): { k, i }
-  prog: null,      // program i planen (lager): id
   zone: null,      // en zons dygn (lager, från rutorna på Idag): 'SE1'…'SE4'
-  pedit: null,     // redigera program (lager, Inställningar): id
   showPwd: false,
   installPrompt: null,
 };

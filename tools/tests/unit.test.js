@@ -2,8 +2,8 @@
 // Tiden räknas i Europe/Stockholm (sätts här, före första Date). Inget nät: priserna är påhittade listor.
 process.env.TZ = 'Europe/Stockholm';
 const S = await import('../../store.js');
-const { goodStart, quarters, hourly, slotsOf, dayStart, dayMinutes, expectedLens, validateMonth, validDayArr, completeDay, cheapestRun, stats, level, shown, ore,
-  monthCost, validate, defaults, cleanProgram, lookupZone, importText, exportText, needMonth, putMonth, getMonth, dayPrices, loadMonth, clearPrices, priceUrl, wallTime, hhmm, weekNo, monthDays, savingKr } = S;
+const { quarters, hourly, slotsOf, dayStart, dayMinutes, expectedLens, validateMonth, validDayArr, completeDay, cheapestRun, stats, level, shown, ore,
+  monthCost, validate, defaults, lookupZone, importText, exportText, needMonth, putMonth, getMonth, dayPrices, loadMonth, clearPrices, priceUrl, wallTime, hhmm, weekNo, monthDays } = S;
 
 const mem = new Map();
 globalThis.localStorage ??= { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k),
@@ -11,7 +11,6 @@ globalThis.localStorage ??= { getItem: (k) => (mem.has(k) ? mem.get(k) : null), 
 const at = (k, hm) => wallTime(k, hm);
 // Tidslinje av kvartar för dagarna, pris = fn(dag, kvartsindex).
 const tl = (days, fn) => days.flatMap((k) => quarters(k, Array.from({ length: dayMinutes(k) / 15 }, (_, i) => fn(k, i))));
-const prog = (from, to, minutes = 120, days) => ({ minutes, from, to, days: days || [0, 1, 2, 3, 4, 5, 6] });
 
 T.test('dygnets längd: 23 h vid sommartid, 25 h vid vintertid, annars 24', () => {
   T.eq([dayMinutes('2026-03-29'), dayMinutes('2026-10-25'), dayMinutes('2026-11-20')], [1380, 1500, 1440]);
@@ -42,91 +41,7 @@ T.test('validering av prisfiler: bara heltal i rätt intervall och rätt antal',
   T.ok(completeDay('2026-03-29', Array(92).fill(1)) && !completeDay('2026-03-29', Array(96).fill(1)) && completeDay('2026-10-25', Array(25).fill(1)));
 });
 
-T.test('förval: Hushållsel + Ladda bil; gamla oförändrade Disk + Tvätt slås ihop, ändrade behålls', () => {
-  T.eq(defaults().programs.map((p) => p.id).join(), 'hushall,bil');
-  const old = [{ id: 'disk', name: 'Disk', minutes: 120, from: '18:00', to: '23:00', days: [0, 1, 2, 3, 4, 5, 6] }, { id: 'tvatt', name: 'Tvätt', minutes: 120, from: '07:00', to: '22:00', days: [0, 1, 2, 3, 4, 5, 6] }, { id: 'bil', name: 'Ladda bil', minutes: 240, from: '18:00', to: '23:00', days: [0, 1, 2, 3, 4, 5, 6], kw: 7 }];
-  T.eq(validate({ zone: 'SE3', programs: old }).programs.map((p) => p.id).join(), 'hushall,bil');
-  T.eq(validate({ zone: 'SE3', programs: [{ ...old[0], kw: 1 }, old[1]] }).programs.map((p) => p.id).join(), 'disk,tvatt', 'ändrad disk behålls');
-  T.eq(cleanProgram({ ...old[0], note: '  dusch <b> ' }).note, 'dusch <b>');
-});
-T.test('cheapUntil: billigt från 22 tills priset stiger på morgonen; slut på priser → null', () => {
-  const line = tl(['2026-11-20', '2026-11-21'], (k, i) => (k === '2026-11-20' ? (i >= 88 ? 8000 : 15000) : i < 24 ? 7000 : 14000));
-  T.eq(hhmm(S.cheapUntil(line, at('2026-11-20', '22:00'))), '06:00', 'när priset stiger och håller i sig');
-  T.eq(S.cheapUntil(line.filter((s) => s.t < at('2026-11-21', '03:00')), at('2026-11-20', '22:00')), null);
-});
-/* ---------- backtest (historik) ---------- */
-T.test('backtest: dyrt när fönstret öppnar, billigt senare → besparing; dag utan priser hoppas över', () => {
-  const days = ['2026-11-16', '2026-11-17', '2026-11-18'];
-  const line = tl(['2026-11-15', ...days, '2026-11-19'], (k, i) => (k === '2026-11-18' ? null : i >= 88 ? 5000 : 10000));
-  const t = line.filter((s) => s.p != null);
-  const r = S.backtest([{ id: 'disk', minutes: 60, from: '18:00', to: '23:00', days: [0, 1, 2, 3, 4, 5, 6] }], () => t, days, { margin: 10 });
-  T.eq(r.per[0].n, 2, 'dagen utan priser räknas inte'); T.eq(r.pct, 50); T.ok(Math.abs(r.kr - 2 * 0.5 * 0.6) < 1e-9, 'kr med typisk effekt för disk');
-  T.eq(S.backtest([{ id: 'x', minutes: 60, from: '18:00', to: '23:00' }], () => t, days).kr, null, 'okänd effekt: inga kronor');
-});
-/* ---------- goodStart (Planen) ---------- */
-const flat = (k, i) => 5000;
-T.test('planen: tidigast bra tid inom marginalen, inte den absolut billigaste', () => {
-  // Disk 18–23, 2 h. Dyrt före 20, 21:00 lite dyrare än det billigaste (22:00).
-  const t = tl(['2026-11-20', '2026-11-21'], (k, i) => (k === '2026-11-20' && i >= 84 && i < 92 ? 4000 : k === '2026-11-20' && i >= 80 ? 4200 : 9000));
-  const r = goodStart(prog('18:00', '23:00'), t, at('2026-11-20', '10:00'));
-  T.eq(hhmm(r.start), '20:00', '20:00 (snitt 41) ligger inom 10 % av bästa (40 kl. 21:00)'); T.eq([r.now, r.tomorrow, r.prel], [false, false, false]);
-  T.ok(r.avg <= r.best * 1.1 + 1, 'inom 10 %');
-  const strict = goodStart(prog('18:00', '23:00'), t, at('2026-11-20', '10:00'), { margin: 0, minOre: 0 });
-  T.eq(hhmm(strict.start), '21:00');
-});
-T.test('planen: förslag utanför startfönstret ges aldrig, även om natten är billigast', () => {
-  const t = tl(['2026-11-20', '2026-11-21'], (k, i) => (k === '2026-11-21' && i < 24 ? 100 : 8000));
-  const r = goodStart(prog('18:00', '23:00'), t, at('2026-11-20', '12:00'));
-  T.ok(r.start >= at('2026-11-20', '18:00') && r.start <= at('2026-11-20', '23:00'), hhmm(r.start));
-  T.eq(hhmm(r.start), '23:00', 'senaste start i fönstret – går längst in i natten');
-});
-T.test('planen: "nu" när den aktuella kvarten är bra', () => {
-  const t = tl(['2026-11-20', '2026-11-21'], flat);
-  const r = goodStart(prog('18:00', '23:00'), t, at('2026-11-20', '19:07'));
-  T.eq([hhmm(r.start), r.now], ['19:00', true]);
-});
-T.test('planen: passerat fönster → imorgon', () => {
-  const t = tl(['2026-11-20', '2026-11-21', '2026-11-22'], flat);
-  const r = goodStart(prog('07:00', '22:00'), t, at('2026-11-20', '22:30'));
-  T.eq([r.tomorrow, hhmm(r.start)], [true, '07:00']);
-});
-T.test('planen: fönster över midnatt (22–02) gäller även efter midnatt', () => {
-  const t = tl(['2026-11-20', '2026-11-21'], (k, i) => (k === '2026-11-21' && i >= 4 && i < 12 ? 1000 : 6000));
-  const r1 = goodStart(prog('22:00', '02:00', 60), t, at('2026-11-20', '20:00'));
-  T.eq([hhmm(r1.start), r1.tomorrow], ['01:00', true]);
-  const r2 = goodStart(prog('22:00', '02:00', 60), t, at('2026-11-21', '00:20'));
-  T.eq([hhmm(r2.start), r2.tomorrow, r2.now], ['01:00', false, false]);
-});
-T.test('planen: saknade nattpriser → kända priser och prel.', () => {
-  const t = tl(['2026-11-20'], (k, i) => (i >= 88 ? 2000 : 7000));   // imorgon saknas
-  const r = goodStart(prog('18:00', '23:00'), t, at('2026-11-20', '11:00'));
-  T.ok(r.prel); T.eq(hhmm(r.start), '22:00');
-});
-T.test('planen: inga priser alls → nodata; inga dagar → null', () => {
-  T.eq(goodStart(prog('18:00', '23:00'), [], at('2026-11-20', '11:00')).nodata, true);
-  T.eq(goodStart(prog('18:00', '23:00', 120, [6]), tl(['2026-11-20'], flat), at('2026-11-18', '11:00')), null, 'bara söndag, onsdag idag');
-  T.eq(goodStart({ ...prog('18:00', '23:00'), days: [] }, tl(['2026-11-20'], flat), at('2026-11-20', '11:00')).now, false, 'tom lista = alla dagar');
-});
-T.test('planen: bara valda dagar (lördag) – hoppar över fredag', () => {
-  const t = tl(['2026-11-20', '2026-11-21'], flat);   // fre, lör
-  const r = goodStart(prog('09:00', '12:00', 60, [5]), t, at('2026-11-20', '08:00'));
-  T.eq([dayStart('2026-11-21') <= r.start, hhmm(r.start), r.tomorrow], [true, '09:00', true]);
-});
-T.test('planen vid sommartid: 2 h över 02:00–03:00 som inte finns', () => {
-  // 2026-03-29: billigt 01:00–01:45 och 03:00–03:45 (kvart 4–11 i verklig tid).
-  const t = tl(['2026-03-28', '2026-03-29'], (k, i) => (k === '2026-03-29' && i >= 4 && i < 12 ? 500 : 9000));
-  const r = goodStart(prog('23:00', '04:00'), t, at('2026-03-28', '20:00'));
-  T.eq([hhmm(r.start), (r.end - r.start) / 60000, hhmm(r.end)], ['01:00', 120, '04:00']);
-});
-T.test('planen vid vintertid: 25-timmarsdygnet, 02:00 finns två gånger', () => {
-  const t = tl(['2026-10-24', '2026-10-25'], (k, i) => (k === '2026-10-25' && i >= 12 && i < 16 ? 500 : 9000));   // andra 02:00–02:45
-  const r = goodStart(prog('00:00', '05:00', 60), t, at('2026-10-24', '23:00'), { margin: 0, minOre: 0 });
-  T.eq([hhmm(r.start), r.start - dayStart('2026-10-25')], ['02:00', 3 * 3600000], 'andra 02:00 = 3 h efter midnatt');
-});
-T.test('besparing i kronor och prisvisning', () => {
-  T.eq(savingKr({ minutes: 240, kw: 7 }, { avg: 3000, nowAvg: 8000 }), 14);
-  T.eq(savingKr({ minutes: 240 }, { avg: 3000, nowAvg: 8000 }), null);
-  T.eq(S.kwOf({ id: 'disk', minutes: 120 }), 0.6); T.eq(S.kwOf({ id: 'x', minutes: 60 }), null); T.eq(S.kwOf({ id: 'disk', kw: 2 }), 2);
+T.test('prisvisning', () => {
   const st = { mode: 'total', markup: 5, tax: 36, vat: true };
   T.eq(shown(4000, st), Math.round((4000 + 500 + 3600) * 1.25)); T.eq(shown(4000, { mode: 'spot' }), 4000);
   T.eq([ore(8432), ore(-150), ore(520), ore(1000)], ['84', '−1,5', '5,2', '10']);
@@ -142,35 +57,20 @@ T.test('vecka och månad: ISO-vecka och kalender', () => {
   T.eq(monthDays('2026-11').lead, 6); T.eq(monthDays('2026-02').days.length, 28);
 });
 
-T.test('planen vid timpris: timsnitt och bara hela timmar', () => {
-  // 21:45 är billigaste kvarten, men timmen 22:00 är billigast i snitt.
-  const t = tl(['2026-11-20', '2026-11-21'], (k, i) => (k !== '2026-11-20' ? 9000 : i === 87 ? 100 : i >= 88 && i < 92 ? 3000 : 9000));
-  const q = goodStart(prog('18:00', '23:00', 15), t, at('2026-11-20', '10:00'), { margin: 0, minOre: 0 });
-  T.eq(hhmm(q.start), '21:45', 'kvartspris');
-  const h = goodStart(prog('18:00', '23:00', 60), t, at('2026-11-20', '10:00'), { hour: true, margin: 0, minOre: 0 });
-  T.eq(hhmm(h.start), '22:00', 'timpris');
-  const n = goodStart(prog('18:15', '23:00', 60), tl(['2026-11-20', '2026-11-21'], flat), at('2026-11-20', '19:20'), { hour: true });
-  T.eq([hhmm(n.start), n.now], ['19:00', true], 'nu = innevarande timme');
-  const f = goodStart(prog('18:15', '23:00', 60), tl(['2026-11-20', '2026-11-21'], flat), at('2026-11-20', '10:00'), { hour: true });
-  T.eq(hhmm(f.start), '19:00', 'fönster från 18:15 → första hela timme 19:00');
-});
-
 /* ---------- Inställningar ---------- */
-T.test('validering av inställningar: ogiltigt → förval, program rensas', () => {
+T.test('validering av inställningar: ogiltigt → förval; gamla program och marginal hoppas över (2026-12-16)', () => {
   const s = validate({ zone: 'SE9', billing: 'yearly', res: 'x', mode: 'total', markup: 1e9, tax: 40, vat: 'ja', margin: 15, theme: 'dark', run: 9,
-    programs: [{ id: 'a', name: ' Disk‮ ', minutes: 125, from: '18:00', to: '23:00' }, { id: 'b', name: 'Bil', minutes: 240, from: '18:00', to: '23:15', days: [9, 1, 1], kw: 7.25 },
-      { id: 'b', name: 'Dubblett', minutes: 60, from: '18:00', to: '19:00' }, { id: '__proto__', name: 'x', minutes: 60, from: '18:00', to: '19:00' }, { id: 'c', name: 'Fel tid', minutes: 60, from: '18:10', to: '19:00' }] });
-  T.eq([s.zone, s.billing, s.res, s.mode, s.markup, s.tax, s.vat, s.margin, s.theme, s.run], ['SE3', 'quarter', 'q', 'total', 0, 40, true, 15, 'dark', 3]);
+    programs: [{ id: 'b', name: 'Bil', minutes: 240, from: '18:00', to: '23:15' }] });
+  T.eq([s.zone, s.billing, s.res, s.mode, s.markup, s.tax, s.vat, s.theme, s.run], ['SE3', 'quarter', 'q', 'total', 0, 40, true, 'dark', 3]);
+  T.ok(!('programs' in s) && !('margin' in s), 'inga program eller marginal i inställningarna');
   T.eq([validate({}).graph, validate({ graph: 'q' }).graph, validate({ graph: 'x' }).graph], ['h', 'q', 'h'], 'grafen: timpris som förval');
   T.eq([validate({}).fixed, validate({ fixed: 89.5 }).fixed, validate({ fixed: -1 }).fixed, validate({ fixed: 'x' }).fixed], [null, 89.5, null, null], 'fast pris');
-  T.eq(s.programs, [{ id: 'b', name: 'Bil', minutes: 240, from: '18:00', to: '23:15', days: [1], kw: 7.3 }]);
-  T.eq(validate(null), defaults()); T.eq(validate({ billing: 'hour' }).billing, 'hour'); T.eq(defaults().programs.map((p) => p.name), ['Hushållsel', 'Ladda bil']);
-  T.eq(cleanProgram({ id: 'x', name: 'A', minutes: 15, from: '22:00', to: '02:00' }).days.length, 7);
+  T.eq(validate(null), defaults()); T.eq(validate({ billing: 'hour' }).billing, 'hour');
 });
 T.test('export/import: bara inställningar, kuvert kontrolleras', () => {
   const st = defaults(); st.zone = 'SE2';
   const r = importText(exportText(st, '2026-11-20'));
-  T.eq([r.data.zone, r.programs, r.exported], ['SE2', 2, '2026-11-20']);
+  T.eq([r.data.zone, r.exported], ['SE2', '2026-11-20']);
   T.ok(importText('{"app":"stress-kontroll","format":1,"data":{}}').error && importText('{').error && importText('').error);
   T.ok(!exportText(st, '2026-11-20').includes('pb.prices'));
 });

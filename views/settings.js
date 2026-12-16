@@ -1,14 +1,10 @@
-// Vy: Inställningar – hopfällbara grupper (som Task buddy): Program, Pris, Allmänt (språk, tema, elområde, data, hjälp, alla mina appar).
-// Lager: redigera ett program (S.pedit).
-import { stats, addDays, storageUsed, STORAGE_QUOTA, ZONE_NAMES, BILLING, LIM, ownKeys, PRICE_PREFIX, TAX_DEFAULT } from '../store.js';
+// Vy: Inställningar – hopfällbara grupper (som Task buddy): Pris, Allmänt (språk, tema, elområde, data, hjälp, alla mina appar).
+// Programmen (planering av disk, tvätt, laddning) togs bort 2026-12-16.
+import { stats, addDays, storageUsed, STORAGE_QUOTA, ZONE_NAMES, BILLING, ownKeys, PRICE_PREFIX, TAX_DEFAULT } from '../store.js';
 import { S, setOpen, el, today, shortDate, ore } from '../ui.js';
 import { hasData, savedPassword, zonePicker } from './data.js';
-import { durText, source, updated, daySlots } from './today.js';
+import { source, updated, daySlots } from './today.js';
 
-const WD = ['mån', 'tis', 'ons', 'tor', 'fre', 'lör', 'sön'];
-const TIMES = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`);
-const LENS = Array.from({ length: 48 }, (_, i) => (i + 1) * 15);
-export const daysText = (d) => (d.length === 7 ? 'alla dagar' : d.length === 5 && d.every((x) => x < 5) ? 'vardagar' : d.length === 2 && d[0] === 5 && d[1] === 6 ? 'helger' : d.map((x) => WD[x]).join(', '));
 
 // In-app manual: <template id="help-tpl"> i index.html (byggd från docs/MANUAL.md), klonas – tolkas aldrig som HTML-text.
 function helpCard() {
@@ -42,7 +38,7 @@ const numIn = (act, label, val, step = '0.1') => el('label', { class: 'goal-row'
 
 export const BILLING_NAMES = { quarter: 'Per kvart', hour: 'Per timme', month: 'Månadssnitt', fixed: 'Fast pris' };
 export const billingSel = () => sel('billing', 'Hur debiteras din el?', BILLING.map((b) => [b, BILLING_NAMES[b]]), S.st.billing);
-// Profilhuvud (Design v6, mönster från Instagram): appens ikon i en ring och tre tal – snitt och lägsta idag i ditt område, antal program.
+// Profilhuvud (Design v6, mönster från Instagram): appens ikon i en ring och tre tal – snitt, lägsta och högsta idag i ditt område.
 function profile() {
   const sl = daySlots(today()), s = stats(sl.map((x) => x.p)), st = S.st;
   const ico = self.Glass ? self.Glass.icon('bolt') : null;
@@ -51,7 +47,7 @@ function profile() {
     el('div', { class: 'g-pstats' },
       el('div', {}, el('b', { text: s ? ore(s.mean) : '–', 'data-no-tr': '' }), el('span', { text: 'snitt idag' })),
       el('div', {}, el('b', { text: s ? ore(s.min) : '–', 'data-no-tr': '' }), el('span', { text: 'lägst idag' })),
-      el('div', {}, el('b', { text: String(st.programs.length), 'data-no-tr': '' }), el('span', { text: 'program' }))),
+      el('div', {}, el('b', { text: s ? ore(s.max) : '–', 'data-no-tr': '' }), el('span', { text: 'högst idag' }))),
     el('p', { class: 'g-pname' }, el('b', { text: 'Power buddy' }), el('span', { text: `${st.zone} ${ZONE_NAMES[st.zone]} · öre/kWh` })));
 }
 export function viewSettings() {
@@ -69,12 +65,6 @@ export function viewSettings() {
   return [
     el('h1', { class: 'view-title', text: 'Inställningar' }),
     profile(),
-    group('prog', 'Program', st.programs.length ? st.programs.map((p) => p.name).join(', ') : 'Inga',
-      el('section', { class: 'card set-sec' }, el('div', { class: 'set-body' },
-        el('p', { class: 'muted small', text: 'Det appen planerar. Startfönstret är när du kan trycka på start – inte när maskinen får gå.' }),
-        st.programs.length ? el('ul', { class: 'prog-list' }, st.programs.map((p) => el('li', {}, el('button', { class: 'prog-row', 'data-act': 'pedit', 'data-id': p.id },
-          el('b', { text: p.name }), el('span', { class: 'muted small', text: `${durText(p.minutes)} · start ${p.from}–${p.to} · ${daysText(p.days)}${p.kw ? ` · ${String(p.kw).replace('.', ',')} kW` : ''}` }))))) : null,
-        st.programs.length < LIM.programs ? el('button', { class: 'link', 'data-act': 'padd', text: '+ Nytt program' }) : null))),
     group('price', 'Pris', `${BILLING_NAMES[st.billing]} · ${st.mode === 'total' ? 'med skatt och påslag' : 'bara elpriset'}`,
       el('section', { class: 'card set-sec' }, el('div', { class: 'set-body' },
         billingSel(),   // 2026-12-01: flyttad hit från Allmänt → Elområde
@@ -104,7 +94,7 @@ export function viewSettings() {
       sec('data', 'Data', 'Backup, priser, radera',
         installed ? null : el('p', { class: 'small bk-warn', text: 'Appen är inte installerad. På iPhone kan Safari rensa datan för sidor du inte besökt på ett tag – lägg appen på hemskärmen och spara backup ibland.' }),
         el('p', { class: 'bk-status' + (old && hasData() ? ' bk-old' : '') }, last ? `Senaste backup: ${shortDate(last)}` : 'Ingen backup sparad än',
-          el('small', { text: 'Backupen innehåller bara inställningar och program – priserna hämtas igen.' })),
+          el('small', { text: 'Backupen innehåller bara inställningar – priserna hämtas igen.' })),
         el('div', { class: 'data-actions' },
           el('button', { class: 'btn-file btn-filled', 'data-act': 'backupsave', text: 'Spara backup-fil' }),
           el('label', { class: 'btn-file' }, 'Läs in backup-fil', el('input', { type: 'file', id: 'import-file', accept: '.txt,.json', 'data-act': 'importfile' }))),
@@ -126,31 +116,5 @@ export function viewSettings() {
       helpCard()),
     source(), updated(),
     el('p', { class: 'muted small center', text: `Power buddy v${self.APP_VERSION} · inget konto, skickar inget om dig` }),
-  ];
-}
-
-// Lager: redigera ett program. Ändringar sparas direkt när fältet lämnas.
-export function viewProgEdit() {
-  const p = S.st.programs.find((x) => x.id === S.pedit);
-  if (!p) return [el('p', { class: 'muted', text: 'Programmet finns inte längre.' }), el('button', { class: 'link', 'data-act': 'peditclose', text: 'Tillbaka' })];
-  return [
-    el('div', { class: 'add-top' }, el('button', { class: 'icon sm', 'data-act': 'peditclose', 'aria-label': 'Tillbaka', text: '←' }), el('h2', { class: 'add-title', text: 'Program' })),
-    el('section', { class: 'card prog-edit' },
-      el('label', { class: 'field' }, el('span', { text: 'Namn' }), el('input', { type: 'text', id: 'pe-name', maxlength: LIM.name, value: p.name, 'data-act': 'pname', autocomplete: 'off' })),
-      el('label', { class: 'field' }, el('span', { text: 'Exempel (frivilligt)' }), el('input', { type: 'text', maxlength: LIM.note, value: p.note || '', 'data-act': 'pnote', placeholder: 't.ex. disk, tvätt, dusch', autocomplete: 'off', 'data-no-tr': '' })),
-      el('label', { class: 'field' }, el('span', { text: 'Hur länge det går' }),
-        el('select', { 'data-act': 'pmin' }, LENS.map((m) => el('option', { value: m, selected: m === p.minutes, text: durText(m) })))),
-      el('div', { class: 'two' },
-        el('label', { class: 'field' }, el('span', { text: 'Start tidigast' }), el('select', { 'data-act': 'pfrom' }, TIMES.map((t) => el('option', { value: t, selected: t === p.from, text: t })))),
-        el('label', { class: 'field' }, el('span', { text: 'Start senast' }), el('select', { 'data-act': 'pto' }, TIMES.map((t) => el('option', { value: t, selected: t === p.to, text: t }))))),
-      p.from > p.to ? el('p', { class: 'muted small', text: 'Fönstret går över midnatt.' }) : null,
-      el('fieldset', { class: 'days' }, el('legend', { class: 'small', text: 'Dagar' }),
-        WD.map((w, i) => el('label', { class: 'day-chip' + (p.days.includes(i) ? ' on' : '') }, el('input', { type: 'checkbox', 'data-act': 'pday', 'data-i': i, checked: p.days.includes(i) }), el('span', { text: w })))),
-      el('label', { class: 'field' }, el('span', { text: 'Effekt i kW (frivilligt, ger besparing i kronor)' }),
-        el('input', { type: 'number', inputmode: 'decimal', step: '0.1', min: '0', max: '50', value: p.kw != null ? String(p.kw) : '', 'data-act': 'pkw', placeholder: 't.ex. 7' })),
-      el('p', { class: 'import-error small', id: 'pe-error', role: 'alert' }),
-      el('div', { class: 'save-row' },
-        el('button', { class: 'btn-text danger', 'data-act': 'pdel', 'data-id': p.id, text: 'Ta bort' }),
-        el('button', { class: 'btn-filled pill', 'data-act': 'peditclose', text: 'Klar' }))),
   ];
 }

@@ -1,4 +1,4 @@
-// Power buddy – export/import, backup-fil och backup-påminnelse (U5, bara inställningar och program). ES-modul, samma mönster som Task buddy/views/data.js.
+// Power buddy – export/import, backup-fil och backup-påminnelse (U5, bara inställningar). ES-modul, samma mönster som Task buddy/views/data.js.
 // app.js anropar initData() med sina hjälpfunktioner så att modulen aldrig importerar app.js (bygget stöder inte cirkulära importer).
 import { defaults, save, addDays, exportText, importText, MAX_IMPORT_CHARS, ownKeys, clearPrices, forgetTries, hasSettings, lookupZone, ZONES, ZONE_NAMES } from '../store.js';
 import { today, S, shortDate, el } from '../ui.js';
@@ -15,7 +15,7 @@ export function startImport(text) {
   errText('import-error', '');
   if (r.error) { importError(r.error); return; }
   pendingImport = r.data;
-  $('imp-sum').textContent = `${r.programs} program` + (r.exported ? `. Exporterad ${r.exported}.` : '.') + (r.skipped ? ` ${r.skipped} ogiltiga hoppas över.` : '');
+  $('imp-sum').textContent = `Elområde ${r.data.zone}` + (r.exported ? `. Exporterad ${r.exported}.` : '.');
   $('import-dialog').showModal();
 }
 const BACKUP_MSG = {
@@ -104,7 +104,7 @@ export async function saveBackup() {
 // Förfallen när det gått en vecka/månad sedan senaste backup (eller sedan första posten). "Inte nu" frågar igen om 3 dagar.
 // Visas högst en gång per session, aldrig utan data och aldrig när ett lager eller en dialog är öppen.
 let backupAsked = false;
-export const hasData = () => true;   // inställningar och program finns alltid
+export const hasData = () => true;   // inställningarna finns alltid
 function backupDue() {
   const b = S.st.backup, days = b.remind === 'week' ? 7 : b.remind === 'month' ? 30 : 0;
   if (!days || !hasData()) return false;
@@ -113,7 +113,7 @@ function backupDue() {
   return !(b.asked && addDays(b.asked, 3) > today());
 }
 export function maybeAskBackup() {
-  if (backupAsked || S.day || S.bar || S.prog || S.pedit || document.querySelector('dialog[open]') || !backupDue()) return;
+  if (backupAsked || S.day || S.bar || document.querySelector('dialog[open]') || !backupDue()) return;
   backupAsked = true;
   const last = S.st.backup.last;
   $('bk-sum').textContent = last
@@ -263,7 +263,7 @@ export function initData(ctx) {
     if (!next) return;
     if (!save(next)) { status('Kunde inte spara – lagringen är full eller blockerad. Inget ändrades.', true); return; }
     const before = S.st;
-    S.st = next; S.day = S.bar = S.prog = S.pedit = null;
+    S.st = next; S.day = S.bar = null;
     applyTheme(); render(); closeWelcome(); refresh();
     snackbar('Inställningarna är inlästa', 'Ångra', () => { S.st = before; persist(); applyTheme(); render(); });
   });
@@ -271,7 +271,7 @@ export function initData(ctx) {
   $('cd-ok').addEventListener('click', () => {
     for (const k of ownKeys('pb.')) try { localStorage.removeItem(k); } catch { /* blocked */ }
     clearPrices(); forgetTries();
-    S.st = defaults(); S.day = S.bar = S.prog = S.pedit = null;
+    S.st = defaults(); S.day = S.bar = null;
     applyTheme(); render();
     snackbar('All data är raderad', null, null, 3000);
     setTimeout(welcomeCheck, 0);

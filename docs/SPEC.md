@@ -34,6 +34,8 @@ Frivilligt (Inställningar):
 Inget annat frågas (ingen förbrukning, inget elavtal, ingen adress).
 
 ## Startskärmen: Planen (1 sekund)
+
+> **Borttagen 2026-12-16** på användarens begäran: programmen, planen och bakåttestet finns inte längre. Dag visar priset nu och grafen. Avsnittet nedan är historik.
 Öppna appen → läs → stäng. Överst, stor text, en rad per program, inget annat behövs:
 - **Disk fr. 22:45**
 - **Ladda bil fr. 23:15**

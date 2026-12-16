@@ -25,12 +25,6 @@ Month: every day green more than 10 % below the month's average, blue within ±1
 Change month with ‹ › or by swiping. Tap the heading to go back to now. Tap a day to see that day.
 Enter your monthly use under Settings → Price (kWh, optional) to see roughly what the electricity costs per month – the spot price only, without tax and fees.
 
-## Programmes
-Under Settings → Programmes there are Household (dishwasher, washing, dryer, shower – anything that can wait until the evening) and Charge car from the start. Tap a programme to change it, write your own examples or set kW, or + New programme.
-Per programme: name, how long it runs (in quarters), start window (earliest and latest start), which days, and power in kW if you want to see the saving in kronor.
-A window can cross midnight, e.g. 22:00–02:00.
-Remove a programme with Remove – Undo is there right after.
-
 ## Price
 The app first shows the electricity price only – the power exchange price, without tax, VAT or mark-up. Choose With tax and mark-up to add your supplier's mark-up, the energy tax and VAT. The grid fee is not included.
 The energy tax is preset to 36 öre/kWh (2026, without VAT). Some municipalities in northern Sweden have a lower tax – change the value then.
@@ -46,13 +40,13 @@ If the prices have not been updated (today's are missing) Day shows a red box at
 The prices are kept on the phone, so the app works offline with what it has already fetched. Clear them under Settings → Data.
 
 ## Back
-Back closes what is open (a day, a bar, a programme) and then goes back through the tabs you visited.
+Back closes what is open (a day, a bar, a price zone) and then goes back through the tabs you visited.
 
 ## Backup and moving
-The backup file only holds your settings and programmes – the prices are fetched again. Under Settings → General → Data: tap Save backup file.
+The backup file only holds your settings – the prices are fetched again. Under Settings → General → Data: tap Save backup file.
 The file is always encrypted with your code, which the app creates for you. Under Your code there are Show, Copy and New code. Keep the code in your password manager.
 Read backup file replaces the settings – Undo is there right after.
-Delete all data removes settings, programmes, saved prices and the code from the phone.
+Delete all data removes settings, saved prices and the code from the phone.
 
 ## Install as an app
 Android (Chrome): open the app's link, tap ⋮ and choose Install app.

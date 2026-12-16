@@ -315,6 +315,7 @@ I18N.add({
   [/^([−\d,]+) (öre\/kWh, (?:spot|total)pris)$/, (g, tr) => `${g[1]} ${tr(g[2])}`],
   [/^Vecka (\d+)( ↺)?$/, (g) => `Week ${g[1]}${g[2] || ''}`],
   [/^(.+), medel (.+)$/, (g, tr) => `${tr(g[1])}, average ${g[2]}`],
+  [/^Elområde (SE\d)\. Exporterad (.+)\.$/, 'Bidding zone $1. Exported $2.'], [/^Elområde (SE\d)\.$/, 'Bidding zone $1.'],   // 2026-12-16: importrutan
   [/^Elområde (SE\d)$/, 'Bidding zone $1'], [/^Högst (\d+) program$/, 'At most $1 programmes'], [/^(.+) togs bort$/, (g, tr) => `${tr(g[1])} was removed`],
   [/^(\d+) program$/, (g) => `${g[1]} programme${g[1] === '1' ? '' : 's'}`], [/^(\d+) program\. Exporterad (.+)\.$/, (g) => `${g[1]} programme${g[1] === '1' ? '' : 's'}. Exported ${g[2]}.`],
   [/^(\d+) månader sparade$/, '$1 months saved'], [/^([\d,]+) MB av cirka ([\d,]+) MB$/, '$1 MB of about $2 MB'],
@@ -349,3 +350,7 @@ I18N.add({
 ]);
 I18N.add({ 'Elområden': 'Price zones', 'snitt idag': 'avg today', 'lägst idag': 'lowest today', 'program': 'programs', 'Översikt': 'Overview', '· mitt': '· mine', 'Genomskinligt glas': 'Translucent glass',
   'Av = menyraden och rutorna blir helt täckande. Stängs också av när telefonen har Minska genomskinlighet på.': 'Off = the menu bar and sheets become solid. Also off when the phone has Reduce Transparency on.' });   // Design v6 (2026-12-16)
+// 2026-12-16: programmen borttagna – nya texter.
+I18N.add({ 'högst idag': 'highest today', 'Backupen innehåller bara inställningar – priserna hämtas igen.': 'The backup only holds settings – the prices are fetched again.',
+  'Nuvarande inställningar ersätts. Du kan ångra direkt efteråt.': 'The current settings are replaced. You can undo right after.',
+  'Inställningarna finns bara på den här enheten. Påminnelsen ändrar du under Inställningar → Allmänt → Data.': 'The settings are only on this device. Change the reminder under Settings → General → Data.' });

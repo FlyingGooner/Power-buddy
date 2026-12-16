@@ -7,7 +7,7 @@ const tab = async (v) => { q(`.tabbar [data-view="${v}"]`).click(); await T.wait
 const change = (e, v) => { if (e.type === 'checkbox') e.checked = v; else e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
 const back = async () => { history.back(); await T.real(200); };
 
-T.test('startar i Idag: en rad per program i planen, priset nu, diagram', async () => {
+T.test('startar i Idag: priset nu och diagram', async () => {
   await T.until(() => qa('.strip .sc').length >= 2, 'priserna hämtade');
   T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
   T.ok(!q('.tl3'), 'ingen tidslinje på Dag');
@@ -81,20 +81,11 @@ T.test('Månad: dagar färgade efter medel, tryck → dagsvy', async () => {
   await back();
   T.ok(q('.month-graph'));
 });
-T.test('Program: lägg till, ändra, ta bort med Ångra', async () => {
+T.test('Program finns inte längre (2026-12-16): inget i Inställningar, gamla program sparas inte', async () => {
   await tab('settings');
-  q('details[data-sec="g-prog"]').open = true; await T.wait();
-  q('[data-act="padd"]').click(); await T.wait();
-  change(q('#pe-name'), 'Torktumlare'); await T.wait();
-  change(q('select[data-act="pmin"]'), '90'); await T.wait();
-  change(q('select[data-act="pfrom"]'), '22:00'); change(q('select[data-act="pto"]'), '01:00'); await T.wait();
-  const p = stored().programs.at(-1);
-  T.eq([p.name, p.minutes, p.from, p.to], ['Torktumlare', 90, '22:00', '01:00']);
-  T.ok(/över midnatt/.test(q('#app').textContent));
-  q('[data-act="pdel"]').click(); await T.wait(300);
-  T.eq(stored().programs.length, 2);
-  q('#snack-action').click(); await T.wait();
-  T.eq(stored().programs.length, 3, 'Ångra');
+  T.ok(!q('details[data-sec="g-prog"]') && !q('[data-act="padd"]') && !/Nytt program/.test(q('#app').textContent), 'inget programkort');
+  T.ok(!/program/i.test(qa('.g-pstats span').map((x) => x.textContent).join()), 'profilen räknar inte program');
+  await tab('today'); T.ok(!q('.plan-row') && !q('.plan-list'), 'ingen plan på Dag');
 });
 T.test('Elområde via postnummer: förslag, Ja sparar bara zonen', async () => {
   await tab('settings');
