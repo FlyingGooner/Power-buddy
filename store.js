@@ -31,7 +31,6 @@ export function validDate(k) { return typeof k === 'string' && DATE_RE.test(k) &
 export const validYm = (m) => typeof m === 'string' && YM_RE.test(m);
 // Veckan börjar måndag. weekday: 0 = måndag … 6 = söndag.
 export const weekday = (k) => (parseKey(k).getDay() + 6) % 7;
-export const weekStart = (k) => addDays(k, -weekday(k));
 export function monthDays(m) {
   const first = m + '-01', d = parseKey(first), len = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
   return { lead: weekday(first), days: Array.from({ length: len }, (_, i) => addDays(first, i)) };
@@ -49,7 +48,6 @@ export const expectedLens = (k) => { const m = dayMinutes(k); return [m / 60, m 
 // Klockslag "HH:MM" en viss dag → tidpunkt (ms).
 export function wallTime(k, hm) { const [y, mo, d] = k.split('-').map(Number), [h, mi] = hm.split(':').map(Number); return new Date(y, mo - 1, d, h, mi, 0, 0).getTime(); }
 export const hhmm = (ms) => { const d = new Date(ms); return `${p2(d.getHours())}:${p2(d.getMinutes())}`; };
-export const quarterFloor = (ms) => Math.floor(ms / Q) * Q;
 
 /* ---------- Prisdata: validering (filerna från GitHub Action och cachen) ---------- */
 export function validDayArr(a) {

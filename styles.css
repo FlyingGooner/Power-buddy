@@ -7,7 +7,7 @@
   --surface: #f1f1f4; --surface-container: #ffffff; --surface-container-high: #e8e8ed;
   --secondary-container: #ffe680; --on-secondary-container: #221b00;
   --on-surface: #1c1b1f; --on-surface-variant: #47464f; --outline: #78767f; --outline-variant: #c9c7cf; --error: #ba1a1a;
-  --low: #2e7d32; --low-bg: #c8e6c9; --mid: #8a6d00; --mid-bg: #fff0b3; --high: #c62828; --high-bg: #ffcdd2; --bar-mid: #f2b705; --norm: #2b5ea7; --norm-bg: #d6e3ff;
+  --low: #1b6e20; --low-bg: #c8e6c9; --mid: #8a6d00; --mid-bg: #fff0b3; --high: #b71c1c; --high-bg: #ffcdd2; --bar-mid: #f2b705; --norm: #2b5ea7; --norm-bg: #d6e3ff;
   --bg: var(--surface); --card: var(--surface-container); --fg: var(--on-surface); --muted: var(--on-surface-variant);
   --line: var(--outline-variant); --accent: var(--primary); --accent-soft: var(--primary-container);
   --ok: var(--low); --dev: #8a5a00; --cheat: var(--error); --skip: #707973;
@@ -390,7 +390,7 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .zone-lines { margin-top: 10px; }
 .chart .zline { fill: none; stroke-width: 1.6; stroke-linejoin: round; }
 .chart .zline.me { stroke-width: 3; }
-.zl-SE1 { --zc: #0d47a1; } .zl-SE2 { --zc: #2e7d32; } .zl-SE3 { --zc: #7b1fa2; } .zl-SE4 { --zc: #e65100; }
+.zl-SE1 { --zc: #0d47a1; } .zl-SE2 { --zc: #1b5e20; } .zl-SE3 { --zc: #7b1fa2; } .zl-SE4 { --zc: #a63c00; }   /* 2026-12-16: mörkare grön/orange – minst 4,5:1 mot rutornas färg (kontrasttestet) */
 :root[data-theme="dark"] .zl-SE1 { --zc: #64b5f6; } :root[data-theme="dark"] .zl-SE2 { --zc: #a5d6a7; } :root[data-theme="dark"] .zl-SE3 { --zc: #ce93d8; } :root[data-theme="dark"] .zl-SE4 { --zc: #ffb74d; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .zl-SE1 { --zc: #64b5f6; } :root:not([data-theme="light"]) .zl-SE2 { --zc: #a5d6a7; } :root:not([data-theme="light"]) .zl-SE3 { --zc: #ce93d8; } :root:not([data-theme="light"]) .zl-SE4 { --zc: #ffb74d; } }
 .chart .zline { stroke: var(--zc); }
@@ -745,3 +745,7 @@ main .card.tm-card { padding-left: 8px; padding-right: 8px; }
 .topbar .zone-btn, .topbar .res-tog { height: 32px !important; }
 .topbar .res-tog button { height: 30px !important; }
 /* 2026-12-14: Månad – morgondagens stapel (priserna har kommit) lite ljusare: känd men inte än. */
+
+/* Kontrasttestet (2026-12-16, SPEC-V6 24): grå text på färgade rutor i mörkt läge blir ljusare (minst 4,5:1). */
+:root[data-theme="dark"] :is(.zone-tile .zt-sub, .zone-btn.on span) { color: #d1d1d6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.zone-tile .zt-sub, .zone-btn.on span) { color: #d1d1d6; } }
