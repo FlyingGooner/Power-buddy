@@ -347,3 +347,5 @@ I18N.add({
   [/^Lägst (\S+)$/, (g, tr) => `Lowest ${tr(g[1])}`], [/^Högst (\S+)$/, (g, tr) => `Highest ${tr(g[1])}`],
   [/^(.+) · stapel = månadens snitt, tryck för månaden$/, (g, tr) => `${tr(g[1])} · bar = the month's average, tap for the month`],
 ]);
+I18N.add({ 'Elområden': 'Price zones', 'snitt idag': 'avg today', 'lägst idag': 'lowest today', 'program': 'programs', 'Översikt': 'Overview', '· mitt': '· mine', 'Genomskinligt glas': 'Translucent glass',
+  'Av = menyraden och rutorna blir helt täckande. Stängs också av när telefonen har Minska genomskinlighet på.': 'Off = the menu bar and sheets become solid. Also off when the phone has Reduce Transparency on.' });   // Design v6 (2026-12-16)

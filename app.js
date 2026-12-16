@@ -30,6 +30,10 @@ function updateOnline() {
 addEventListener('online', () => { updateOnline(); forgetTries(); refresh(); });
 addEventListener('offline', () => { updateOnline(); render(); });
 
+/* ---------- Dra nedåt för att uppdatera (Design v6, glass.js) ---------- */
+document.documentElement.dataset.ptr = '';
+document.addEventListener('glass:refresh', () => { forgetTries(); refresh(); });
+
 /* ---------- Snackbar ---------- */
 let snackTimer = null;
 function snackbar(text, actionText, action, ms = 5000) {
@@ -192,7 +196,8 @@ app.addEventListener('click', (ev) => {
     case 'barclose': S.bar = null; break;
     case 'prog': S.prog = id; break;
     case 'progclose': S.prog = null; break;
-    case 'zone': if (!ZONES.includes(id)) return; S.zone = id; S.dayOff = 0; render(); scrollTo(0, 0); return;
+    case 'zone': if (!ZONES.includes(id)) return; if (view !== 'zones') go('zones'); S.zone = id;   // cirkelraden på Dag öppnar zonen under Sverige (v6)
+      S.dayOff = 0; render(); scrollTo(0, 0); return;
     case 'zoneclose': S.zone = null; break;
     case 'zonemine': if (!ZONES.includes(id)) return; S.zone = null; S.setZone(id); scrollTo(0, 0); return;
     case 'day': if (!validDate(t.dataset.k)) return; S.day = t.dataset.k; render(); scrollTo(0, 0); refresh(); return;
@@ -262,6 +267,7 @@ app.addEventListener('change', (ev) => {
     case 'margin': { const v = Number(t.value); if (v >= 0 && v <= 50) st.margin = v; break; }
     case 'billing': if (BILLING.includes(t.value)) st.billing = t.value; break;
     case 'res': st.res = t.value === 'h' ? 'h' : 'q'; break;
+    case 'glass': self.Glass?.set(t.checked); return;   // Design v6: Utseende → Genomskinligt glas (sparas i pb.glass av glass.js)
     case 'theme': st.theme = ['light', 'dark'].includes(t.value) ? t.value : 'system'; applyTheme(); break;
     case 'lang': self.I18N.setLang(t.value); return;
     case 'bkremind': if (['week', 'month', 'off'].includes(t.value)) { st.backup.remind = t.value; st.backup.asked = null; } break;

@@ -1,9 +1,9 @@
 // Vy: Inställningar – hopfällbara grupper (som Task buddy): Program, Pris, Allmänt (språk, tema, elområde, data, hjälp, alla mina appar).
 // Lager: redigera ett program (S.pedit).
-import { addDays, storageUsed, STORAGE_QUOTA, ZONE_NAMES, BILLING, LIM, ownKeys, PRICE_PREFIX, TAX_DEFAULT } from '../store.js';
-import { S, setOpen, el, today, shortDate } from '../ui.js';
+import { stats, addDays, storageUsed, STORAGE_QUOTA, ZONE_NAMES, BILLING, LIM, ownKeys, PRICE_PREFIX, TAX_DEFAULT } from '../store.js';
+import { S, setOpen, el, today, shortDate, ore } from '../ui.js';
 import { hasData, savedPassword, zonePicker } from './data.js';
-import { durText, source, updated } from './today.js';
+import { durText, source, updated, daySlots } from './today.js';
 
 const WD = ['mån', 'tis', 'ons', 'tor', 'fre', 'lör', 'sön'];
 const TIMES = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`);
@@ -42,6 +42,18 @@ const numIn = (act, label, val, step = '0.1') => el('label', { class: 'goal-row'
 
 export const BILLING_NAMES = { quarter: 'Per kvart', hour: 'Per timme', month: 'Månadssnitt', fixed: 'Fast pris' };
 export const billingSel = () => sel('billing', 'Hur debiteras din el?', BILLING.map((b) => [b, BILLING_NAMES[b]]), S.st.billing);
+// Profilhuvud (Design v6, mönster från Instagram): appens ikon i en ring och tre tal – snitt och lägsta idag i ditt område, antal program.
+function profile() {
+  const sl = daySlots(today()), s = stats(sl.map((x) => x.p)), st = S.st;
+  const ico = self.Glass ? self.Glass.icon('bolt') : null;
+  return el('section', { class: 'g-profile', 'aria-label': 'Översikt' },
+    el('div', { class: 'g-avatar', 'aria-hidden': 'true' }, el('span', {}, ico || '⚡')),
+    el('div', { class: 'g-pstats' },
+      el('div', {}, el('b', { text: s ? ore(s.mean) : '–', 'data-no-tr': '' }), el('span', { text: 'snitt idag' })),
+      el('div', {}, el('b', { text: s ? ore(s.min) : '–', 'data-no-tr': '' }), el('span', { text: 'lägst idag' })),
+      el('div', {}, el('b', { text: String(st.programs.length), 'data-no-tr': '' }), el('span', { text: 'program' }))),
+    el('p', { class: 'g-pname' }, el('b', { text: 'Power buddy' }), el('span', { text: `${st.zone} ${ZONE_NAMES[st.zone]} · öre/kWh` })));
+}
 export function viewSettings() {
   const st = S.st;
   const sec = (id, title, hint, ...kids) => el('details', { class: 'card set-sec', 'data-sec': id, open: setOpen.has(id) },
@@ -56,6 +68,7 @@ export function viewSettings() {
   try { installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { /* old browser */ }
   return [
     el('h1', { class: 'view-title', text: 'Inställningar' }),
+    profile(),
     group('prog', 'Program', st.programs.length ? st.programs.map((p) => p.name).join(', ') : 'Inga',
       el('section', { class: 'card set-sec' }, el('div', { class: 'set-body' },
         el('p', { class: 'muted small', text: 'Det appen planerar. Startfönstret är när du kan trycka på start – inte när maskinen får gå.' }),
@@ -84,7 +97,10 @@ export function viewSettings() {
         el('label', { class: 'goal-row' }, el('span', { text: 'Språk' }),
           el('select', { 'data-act': 'lang', 'aria-label': 'Språk' },
             Object.entries(self.I18N.LANGS).map(([v, l]) => el('option', { value: v, selected: self.I18N.lang() === v, text: l, 'data-no-tr': '' })))),
-        sel('theme', 'Tema', [['system', 'Som telefonen'], ['light', 'Ljust'], ['dark', 'Mörkt']], st.theme)),
+        sel('theme', 'Tema', [['system', 'Som telefonen'], ['light', 'Ljust'], ['dark', 'Mörkt']], st.theme),
+        el('label', { class: 'goal-row' }, el('span', { text: 'Genomskinligt glas' }),
+          el('input', { type: 'checkbox', role: 'switch', 'data-act': 'glass', checked: self.Glass ? self.Glass.on : true, 'aria-label': 'Genomskinligt glas' })),
+        el('p', { class: 'muted small', text: 'Av = menyraden och rutorna blir helt täckande. Stängs också av när telefonen har Minska genomskinlighet på.' })),
       sec('data', 'Data', 'Backup, priser, radera',
         installed ? null : el('p', { class: 'small bk-warn', text: 'Appen är inte installerad. På iPhone kan Safari rensa datan för sidor du inte besökt på ett tag – lägg appen på hemskärmen och spara backup ibland.' }),
         el('p', { class: 'bk-status' + (old && hasData() ? ' bk-old' : '') }, last ? `Senaste backup: ${shortDate(last)}` : 'Ingen backup sparad än',
