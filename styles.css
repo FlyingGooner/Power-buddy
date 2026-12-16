@@ -720,8 +720,6 @@ html, body, main, header { touch-action: pan-y; }
 .topbar .res-tog button { height: 26px !important; min-height: 0 !important; min-width: 34px; padding: 0 8px; font-size: .75rem; font-weight: 600; }
 .topbar .res-tog button.on { border-radius: 999px; }
 .topbar .version { padding: 0 8px !important; font-weight: 500 !important; opacity: .8; }
-/* 2026-12-11: rubrikraden rensad – versionen står i Inställningar (sist), här bara ordmärke, elområde och 15m/60m. */
-.topbar .version { display: none !important; }
 .topbar .top-r { gap: 8px; }
 /* 2026-12-11: Lägst · Snitt · Högst lugnare – en gemensam neutral yta med tunna avdelare, färgen bara i talet,
    procenten som liten färgad text (ingen pill), ingen tom rad under Snitt. */
