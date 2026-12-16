@@ -129,17 +129,6 @@ function zoneLines(k, now) {
     // omg. 3 (2026-12-05): ingen förklaringsrad – zonnamnen står vid linjernas slut.
     el('p', { class: 'muted small center', text: `Dagens pris i alla zoner · ${unit()}` }));
 }
-// Cirkelrad överst på Dag (Design v6, mönster från Instagram): SE1–SE4 med priset nu i ringen, ringens färg = nivån mot zonens snitt.
-function zoneStories(now) {
-  const k = today();
-  return el('div', { class: 'g-stories zone-stories no-swipe', role: 'list', 'aria-label': 'Elområden' }, ZONES.map((z) => {
-    const sl = daySlots(k, z), s = stats(sl.map((x) => x.p)), c = curOf(sl, now), me = z === S.st.zone;
-    const lv = c && s ? (isFlat(sl) ? 'flat' : ({ low: 'low', mid: 'norm', high: 'high' })[bandLevel(c.p, s.mean)]) : 'none';
-    return el('button', { class: `g-story zs-${lv}${me ? ' g-me' : ''}`, role: 'listitem', 'data-act': 'zone', 'data-id': z, 'aria-label': `${z} ${ZONE_NAMES[z]}${c ? ', ' + ore(c.p) + ' ' + unit() : ''}${me ? ', mitt område' : ''}` },
-      el('span', { class: 'g-story-ring' }, el('span', { class: 'g-story-in' }, el('span', { text: c ? ore(c.p) : '–', 'data-no-tr': '' }), el('small', { text: 'öre' }))),
-      el('span', { class: 'g-story-lbl' }, el('span', { text: z, 'data-no-tr': '' }), me ? el('span', { text: ' · mitt' }) : null));
-  }));
-}
 // Priset nu som en egen ruta överst: stort tal, nivå som etikett, område.
 function nowLine(now) {
   const k = today(), sl = daySlots(k), cur = sl.find((s) => now >= s.t && now < s.t + s.min * 60000);
@@ -293,7 +282,7 @@ export function viewToday() {
   }
   // 2026-12-12: när priserna senast hämtades, en liten rad under datumraden (bara idag; offline syns också).
   const lu = lastUpdated(S.st.zone), upd = other ? null : el('p', { class: 'day-upd muted small', text: (lu ? `Uppdaterad ${new Date(lu).toDateString() === new Date().toDateString() ? '' : dfmt(new Date(lu), { day: 'numeric', month: 'short' }, self.I18N?.locale?.() || 'sv-SE') + ' '}${hhmm(lu)}` : 'Inte uppdaterad än') + (navigator.onLine ? '' : ' · offline') });
-  const out = [off === 0 && !S.zone ? zoneStories(now) : null, nav, upd, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nextTitle, open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'muted small', text: new Date().getHours() < 14 ? 'Morgondagens priser kommer ca 14.00' : 'Morgondagens priser visas här när de finns' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
+  const out = [nav, upd, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nextTitle, open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'muted small', text: new Date().getHours() < 14 ? 'Morgondagens priser kommer ca 14.00' : 'Morgondagens priser visas här när de finns' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
   if (!other && S.st.billing === 'fixed') out.push(fixedCard(k0));
   // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
   out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: `${unit()} · 60m = timmens snitt` })));   // 2026-11-30

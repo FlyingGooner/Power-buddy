@@ -745,11 +745,3 @@ main .card.tm-card { padding-left: 8px; padding-right: 8px; }
 .topbar .zone-btn, .topbar .res-tog { height: 32px !important; }
 .topbar .res-tog button { height: 30px !important; }
 /* 2026-12-14: Månad – morgondagens stapel (priserna har kommit) lite ljusare: känd men inte än. */
-/* Design v6 (2026-12-16): cirkelraden på Dag – ringens färg = priset nu mot zonens snitt (som rutorna under Sverige). */
-.zone-stories { justify-content: space-between; margin-bottom: 6px; }
-.zone-stories .g-story-ring { background: var(--outline-variant); }
-.zone-stories .zs-low .g-story-ring { background: var(--low); }
-.zone-stories .zs-norm .g-story-ring { background: var(--norm); }
-.zone-stories .zs-high .g-story-ring { background: var(--high); }
-.zone-stories .g-me .g-story-ring { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
-.zone-stories .g-story-in > span { font-size: 1.125rem; }
