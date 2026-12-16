@@ -281,8 +281,8 @@ export function viewToday() {
       el('p', { class: 'muted small', text: 'Hämtningen sker automatiskt flera gånger om dagen. Prova igen om en stund.' }));
   }
   // 2026-12-12: när priserna senast hämtades, en liten rad under datumraden (bara idag; offline syns också).
-  const lu = lastUpdated(S.st.zone), upd = other ? null : el('p', { class: 'day-upd muted small', text: (lu ? `Uppdaterad ${new Date(lu).toDateString() === new Date().toDateString() ? '' : dfmt(new Date(lu), { day: 'numeric', month: 'short' }, self.I18N?.locale?.() || 'sv-SE') + ' '}${hhmm(lu)}` : 'Inte uppdaterad än') + (navigator.onLine ? '' : ' · offline') });
-  const out = [nav, upd, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nextTitle, open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'muted small', text: new Date().getHours() < 14 ? 'Morgondagens priser kommer ca 14.00' : 'Morgondagens priser visas här när de finns' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
+  // 2026-12-16: "Uppdaterad …" står inte längre under datumet (syntes knappt) – tiden finns längst ner i Inställningar (updated()).
+  const out = [nav, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nextTitle, open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'muted small', text: new Date().getHours() < 14 ? 'Morgondagens priser kommer ca 14.00' : 'Morgondagens priser visas här när de finns' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
   if (!other && S.st.billing === 'fixed') out.push(fixedCard(k0));
   // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
   out.push(el('div', { class: 'g-foot' }, isFlat(daySlots(k)) && !tm ? null : legend(BAND), el('p', { class: 'g-unit muted small', text: `${unit()} · 60m = timmens snitt` })));   // 2026-11-30
