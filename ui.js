@@ -1,5 +1,9 @@
 // Delat UI-tillstånd och hjälpare för app.js och views/*.js. Rendering bara via el()/svg() (Trusted Types).
 import { load, dateKey, parseKey, addDays, hhmm, ore, dayPrices, quarters, ZONES } from './store.js';
+// 2026-12-16 (snabbare): toLocaleDateString med inställningar bygger en ny Intl-formaterare vid varje anrop (ca 20× långsammare).
+// dfmt återanvänder en formaterare per språk och inställningar.
+const fmts = new Map();
+export const dfmt = (d, o, l = 'sv-SE') => { const k = l + JSON.stringify(o); let f = fmts.get(k); if (!f) fmts.set(k, (f = new Intl.DateTimeFormat(l, o))); return f.format(d); };
 
 export const today = () => dateKey(new Date());
 export const S = {
@@ -17,9 +21,9 @@ export const S = {
 };
 export const setOpen = new Set();   // Inställningar: öppna sektioner
 const loc = () => self.I18N?.locale?.() || 'sv-SE';
-export const longDate = (k) => parseKey(k).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' });
-export const shortDate = (k) => parseKey(k).toLocaleDateString(loc(), { day: 'numeric', month: 'short' });
-export const monthName = (ym) => parseKey(ym + '-01').toLocaleDateString(loc(), { month: 'long', year: 'numeric' });
+export const longDate = (k) => dfmt(parseKey(k), { weekday: 'long', day: 'numeric', month: 'long' }, loc());
+export const shortDate = (k) => dfmt(parseKey(k), { day: 'numeric', month: 'short' }, loc());
+export const monthName = (ym) => dfmt(parseKey(ym + '-01'), { month: 'long', year: 'numeric' }, loc());
 export const timeOf = hhmm;
 export { ore };
 // Tidslinje för planen: igår, idag, imorgon (kvartar) i valt område.

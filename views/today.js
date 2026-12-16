@@ -1,7 +1,7 @@
 // Vy: Idag (dashboard) – Planen överst (en rad per program), priset nu och dygnets diagram i mitt område, alla zoner (2×2-rutor + linjediagram).
 // Lager: dagsvy (från Vecka/Månad), en stapel, ett program i planen och en zons dygn (S.zone). Rendering: el()/svg(), aldrig HTML.
 import { BAND, bandLevel, addDays, wallTime, FIRST_DAY, planAll, cheapUntil, savingKr, kwOf, backtest, shown, stats, level, cheapestRun, bySetting, dayPrices, hhmm, ZONE_NAMES, ZONES, lastUpdated, pct, dayStart } from '../store.js';
-import { S, el, today, longDate, ore, timeline } from '../ui.js';
+import { S, el, today, longDate, ore, timeline, dfmt } from '../ui.js';
 import { dayChart, zonesChart } from './chart.js';
 
 const LVL = { low: '▼ lägre', mid: '● normalt', norm: '● normalt', high: '▲ högre', flat: '● jämnt' };   // jämfört med dygnets snitt (2026-11-28: inte billigt/dyrt)
@@ -233,7 +233,7 @@ export function source() {
 }
 export function updated() {
   const t = lastUpdated(S.st.zone);
-  const txt = t ? `Senast uppdaterad ${new Date(t).toLocaleDateString(self.I18N?.locale?.() || 'sv-SE', { day: 'numeric', month: 'short' })} ${hhmm(t)}` : 'Inte uppdaterad än';
+  const txt = t ? `Senast uppdaterad ${dfmt(new Date(t), { day: 'numeric', month: 'short' }, self.I18N?.locale?.() || 'sv-SE')} ${hhmm(t)}` : 'Inte uppdaterad än';
   return el('p', { class: 'muted small center', text: txt + (navigator.onLine ? '' : ' · offline') });
 }
 
@@ -281,7 +281,7 @@ export function viewToday() {
       el('p', { class: 'muted small', text: 'Hämtningen sker automatiskt flera gånger om dagen. Prova igen om en stund.' }));
   }
   // 2026-12-12: när priserna senast hämtades, en liten rad under datumraden (bara idag; offline syns också).
-  const lu = lastUpdated(S.st.zone), upd = other ? null : el('p', { class: 'day-upd muted small', text: (lu ? `Uppdaterad ${new Date(lu).toDateString() === new Date().toDateString() ? '' : new Date(lu).toLocaleDateString(self.I18N?.locale?.() || 'sv-SE', { day: 'numeric', month: 'short' }) + ' '}${hhmm(lu)}` : 'Inte uppdaterad än') + (navigator.onLine ? '' : ' · offline') });
+  const lu = lastUpdated(S.st.zone), upd = other ? null : el('p', { class: 'day-upd muted small', text: (lu ? `Uppdaterad ${new Date(lu).toDateString() === new Date().toDateString() ? '' : dfmt(new Date(lu), { day: 'numeric', month: 'short' }, self.I18N?.locale?.() || 'sv-SE') + ' '}${hhmm(lu)}` : 'Inte uppdaterad än') + (navigator.onLine ? '' : ' · offline') });
   const out = [nav, upd, stale, graphCard(now, k, !other, !tm), tm ? graphCard(now, kn, nOff === 0, true, { tm: nextTitle, open: false, prev: hoursOf(k) }) : nOff === 1 ? el('section', { class: 'card tm-card tm-wait' }, el('p', { class: 'muted small', text: new Date().getHours() < 14 ? 'Morgondagens priser kommer ca 14.00' : 'Morgondagens priser visas här när de finns' })) : null];   // idag före ca kl. 14: när morgondagens priser kommer
   if (!other && S.st.billing === 'fixed') out.push(fixedCard(k0));
   // Färgförklaringen och enheten under korten – de gäller för båda (2026-11-30). Inte vid jämn dag utan dagen efter.
