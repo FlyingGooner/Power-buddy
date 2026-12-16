@@ -756,3 +756,11 @@ main .card.tm-card { padding-left: 8px; padding-right: 8px; }
 .g-head-now { flex-wrap: wrap; row-gap: 4px; }
 .topbar { flex-wrap: wrap; row-gap: 6px; }
 .topbar .top-r { margin-left: auto; }
+/* 2026-12-16: versionen som liten grå rad under namnet (inte en etikett bland knapparna), så att SE3 och 15m/60m
+   alltid får plats på samma rad som namnet – annars hamnade de under det på telefoner smalare än ~410 px. */
+.topbar .brand-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+html:not([data-theme="chalk"]) .topbar .brand-col #version { height: auto !important; margin: 1px 0 0 !important; padding: 0 !important; background: none !important; border-radius: 0 !important;
+  font-size: .6875rem !important; line-height: 1 !important; font-weight: 500 !important; color: var(--on-surface-variant) !important; }
+html:not([data-theme="chalk"]) .topbar .brand-col .brand { transform-origin: left bottom; }
+.topbar .top-r { gap: 6px; }
+@media (max-width: 340px) { .topbar .zone-btn { padding: 0 8px !important; } .topbar .res-tog button { min-width: 30px !important; padding: 0 6px !important; } .topbar { gap: 6px !important; } }
