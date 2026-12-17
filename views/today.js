@@ -28,10 +28,11 @@ function zoneTiles(now) {
       return el('button', { class: `zone-tile zl-${z}${lv ? ' lvl-' + lv : ''}${me ? ' me' : ''}`, 'data-act': 'zone', 'data-id': z, 'aria-label': `${z} ${ZONE_NAMES[z]}${me ? ', mitt område' : ''}${lv ? ', ' + LVL[lv] : ''}` },
         el('span', { class: 'zt-head' }, el('b', { class: `zl zl-${z}`, text: z }), me ? el('span', { text: 'mitt' }) : null),
         el('span', { class: 'zt-now', text: c ? ore(c.p) : '–' }),
-        lv ? null : el('span', { class: 'zt-lvl', text: 'Priser saknas' }),   // färgen visar nivån; förklaringen står under rutorna (2026-11-29)
+        // 2026-12-17: rutan är neutral (användaren ogillade den fyllda färgen) – nivån visas som färgad pil och % mot zonens snitt.
+        lv ? el('span', { class: 'zt-lvl', 'data-no-tr': '', text: `${{ low: '▼', high: '▲' }[lv] || '●'} ${(p => (p > 0 ? '+' : p < 0 ? '−' : '±') + Math.abs(p))(pct(c.p, s.mean))} %` }) : el('span', { class: 'zt-lvl', text: 'Priser saknas' }),
         s ? el('span', { class: 'zt-sub', text: `Snitt ${ore(s.mean)} · ${ore(s.min)}–${ore(s.max)}` }) : null);
     })),
-    el('div', { class: 'zone-legend' }, el('p', { class: 'zl-what', text: 'Färg = priset nu mot zonens snitt' }), legend(BAND)),   // färgförklaringen direkt under rutorna
+    el('div', { class: 'zone-legend' }, el('p', { class: 'zl-what', text: 'Pilen = priset nu mot zonens snitt' }), legend(BAND)),   // färgförklaringen direkt under rutorna
     zoneLines(k, now));
 }
 function zoneLines(k, now) {

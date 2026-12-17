@@ -16,7 +16,7 @@ The 10 % limit was chosen from a year of real prices: it gives about 9 red and 1
 Prices are excluding tax and fees, unless you chose With tax and mark-up under Settings → Price.
 
 ## Sweden
-The Sweden tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, coloured as on Day against the zone's own average: green below, blue normal (±10 %), red above, grey when the price is even. The colours are explained below the tiles. Your zone has a frame.
+The Sweden tab shows all four zones as tiles: the price now (large), today's average and lowest–highest, and an arrow showing how far the price now is from the zone's own average: green ▼ below, blue ● normal (±10 %), red ▲ above. The arrows are explained below the tiles. Your zone has a frame.
 Tap a tile to see that zone's day. There you find Make it my zone.
 Below the tiles a line chart shows all zones in one graph, so the difference between e.g. SE1 and SE4 is visible.
 

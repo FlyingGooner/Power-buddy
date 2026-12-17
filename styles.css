@@ -253,7 +253,7 @@ html, body { overflow-x: clip; }
 .g-unit { margin: 12px 0 0; text-align: center; font-size: 12px; line-height: 16px; letter-spacing: .4px; }
 .card.sum .g-lohi { margin: 4px 0 8px; }
 /* Inom marginalen runt snittet (Inställningar → Pris): neutral stapel och dag. */
-.zone-tile.lvl-norm { background: var(--norm-bg); } .zone-tile.lvl-norm .zt-lvl { color: var(--norm); }
+.zone-tile.lvl-norm .zt-lvl { color: var(--norm); }
 .sc.lvl-norm .sc-bar { background: var(--norm); } .cal-cell.lvl-norm { background: var(--norm-bg); }
 .cmp-dd { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-variant-numeric: tabular-nums; }
 
@@ -380,7 +380,8 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .zones > h2 { margin: 0 4px 8px; }
 .zone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .zone-tile { display: grid; gap: 2px; justify-items: start; padding: 10px 12px; border: 0; border-radius: var(--r-lg); background: var(--surface-container); color: var(--on-surface); text-align: left; min-height: 112px; }
-.zone-tile.lvl-low { background: var(--low-bg); } .zone-tile.lvl-mid { background: var(--mid-bg); } .zone-tile.lvl-high { background: var(--high-bg); }
+/* 2026-12-17: ingen fyllning – rutan har appens vanliga kortfärg, nivån syns i pilen (.zt-lvl) */
+.zone-tile.lvl-low .zt-lvl { color: var(--low); } .zone-tile.lvl-high .zt-lvl { color: var(--high); } .zone-tile.lvl-flat .zt-lvl { color: var(--on-surface-variant); }
 .zone-tile.me { box-shadow: inset 0 0 0 2px var(--on-surface); }
 .zt-head { display: flex; gap: 6px; align-items: baseline; font-size: .8125rem; color: var(--on-surface-variant); }
 .zt-head b { color: var(--on-surface); font-size: .9375rem; }
@@ -563,7 +564,7 @@ html, body, main, header { touch-action: pan-y; }
 .day-tl { padding: 4px 0 8px; }
 /* Jämnt pris (2026-11-28): neutral färg när dygnets skillnad är under 10 öre. */
 .sc.lvl-flat .sc-bar { background: var(--outline); }
-.zone-tile.lvl-flat { background: var(--outline-variant); }
+
 .lvl-badge.lvl-flat { background: var(--outline-variant); color: var(--on-surface-variant); }
 .flat-card { padding: 14px 16px; } .flat-big { font-size: 1.5rem; font-weight: 600; margin: 0 0 4px; }
 /* Bäst nu men normalt pris (2026-11-29): gult som stapeln, inte grönt. */

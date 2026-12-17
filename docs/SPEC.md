@@ -61,7 +61,7 @@ Flikar: **Idag**, **Vecka**, **Månad**, **Inställningar**.
    - Lägst, högst, medel. "Billigaste 3 timmarna i följd: 02–05" (längden går att välja: 1–6 h).
    - Växla Idag/Imorgon; Imorgon är grå med texten "Kommer ca kl. 13" tills priserna finns.
    - Tryck på en stapel → lager med tid och pris (Bakåt stänger).
-   - **Dashboard (2026-11-28)**, uppifrån: Planen, priset nu + dagens kurva i mitt område, sedan **Alla zoner**: 2×2-rutor SE1–SE4 med pris nu (stort), dagens snitt, lägst–högst, färg billig/medel/dyr mot zonens eget snitt, eget område markerat. Tryck på en ruta → zonens dagskurva som lager (Bakåt stänger) med "Gör till mitt område". Under rutorna ett linjediagram med alla fyra zonernas dygn (fyra linjer, legend). Ersätter "Jämför med område", som är struken.
+   - **Dashboard (2026-11-28)**, uppifrån: Planen, priset nu + dagens kurva i mitt område, sedan **Alla zoner**: 2×2-rutor SE1–SE4 med pris nu (stort), dagens snitt, lägst–högst, färg billig/medel/dyr mot zonens eget snitt (2026-12-17: ingen fyllning i rutan – färgad pil ▼/●/▲ och % mot snittet under priset), eget område markerat. Tryck på en ruta → zonens dagskurva som lager (Bakåt stänger) med "Gör till mitt område". Under rutorna ett linjediagram med alla fyra zonernas dygn (fyra linjer, legend). Ersätter "Jämför med område", som är struken.
 2. **Vecka**
    - Mån–sön, en stapel per dag (medelpris), min–max som tunn linje. Pilar ‹ › byter vecka, svep fungerar också.
    - Summering: veckans medel, jämfört med förra veckan (+/− %).
