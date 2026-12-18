@@ -760,3 +760,7 @@ main .card.tm-card { padding-left: 8px; padding-right: 8px; }
 /* 2026-12-16: versionen under namnet – regeln ligger i glass.css (.brand-col), gemensam för alla appar. */
 .topbar .top-r { gap: 6px; }
 @media (max-width: 340px) { .topbar .zone-btn { padding: 0 8px !important; } .topbar .res-tog button { min-width: 30px !important; padding: 0 6px !important; } .topbar { gap: 6px !important; } }
+/* 2026-12-18: små knappar behåller sitt utseende men tar emot tryck på minst 44 px (HIG) */
+.top-r .zone-btn, .res-tog button, .day-nav button { position: relative; }
+.top-r .zone-btn::after, .res-tog button::after { content: ''; position: absolute; inset: -7px -2px; }
+.day-nav button::after { content: ''; position: absolute; inset: -6px -4px; }
