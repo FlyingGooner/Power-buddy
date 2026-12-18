@@ -764,3 +764,5 @@ main .card.tm-card { padding-left: 8px; padding-right: 8px; }
 .top-r .zone-btn, .res-tog button, .day-nav button { position: relative; }
 .top-r .zone-btn::after, .res-tog button::after { content: ''; position: absolute; inset: -7px -2px; }
 .day-nav button::after { content: ''; position: absolute; inset: -6px -4px; }
+/* 2026-12-18: datumraden får plats utan "…" på smala skärmar (Idag · fredag 20 november) */
+.day-nav .day-title { font-size: clamp(.9375rem, 4.2vw, 1.0625rem); }
